@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Teacher AI Platform
 
 Converts a raw educational document (NCERT chapter, lecture notes, slides, a
@@ -70,7 +69,7 @@ is what makes the test suite hermetic and lets a reviewer verify the
 architecture in under a minute:
 
 ```bash
-pytest -q          # 23 tests, no network, no key
+pytest -q          # 27 tests, no network, no key
 ```
 
 ---
@@ -395,7 +394,8 @@ Two details that matter:
 | On-disk response cache | keyed by `(provider mode, model, prompt, schema)` | Re-runs and repairs are free; mock responses can never satisfy a later real-key run |
 | Model tiering | `LLM_MODEL` / `LLM_STRONG_MODEL` | Cheap model for classification and formative items; strong model for extraction, planning, content |
 | Windowed extraction | Stage 3 | Avoids the mid-context loss that kills recall on 30k-char prompts |
-| Retry with jittered backoff | LLM client | Survives 429/5xx without a thundering herd |
+| Retry with jittered backoff | LLM client + API embedder | Survives 429/5xx without a thundering herd |
+| Model fallback chain | `LLM_FALLBACK_MODELS` | A dead or exhausted model fails over to the next instead of killing the run |
 | Per-stage accounting | `RunManifest.stage_timings` | Every run reports seconds, calls, tokens and USD per stage |
 
 Every package carries its own receipt:
@@ -470,21 +470,35 @@ and the trailing slash both matter:
 ```dotenv
 LLM_API_KEY=AIza...
 LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
-LLM_MODEL=gemini-2.0-flash
-LLM_STRONG_MODEL=gemini-2.5-pro
+LLM_MODEL=gemini-3.5-flash
+LLM_STRONG_MODEL=gemini-3.5-pro
+LLM_FALLBACK_MODELS=gemini-3.5-flash,gemini-3.5-flash-lite
 LLM_MAX_CONCURRENCY=2      # free tier is rate-limited per minute
-EMBEDDING_BACKEND=local
+EMBEDDING_BACKEND=api
+EMBEDDING_MODEL=gemini-embedding-001
+EMBEDDING_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+EMBEDDING_API_KEY=AIza...  # same key
 ```
+
+> **Google retires model generations for new keys.** The 2.x series
+> (`gemini-2.5-flash`, …) returns 404 *"no longer available to new users"* on
+> recently created keys, and free-tier quotas vary wildly per model
+> (`gemini-3.5-flash` ≈ 20 requests/day vs. the lite models' ≈ 1,500). Run
+> `python scripts/check_llm.py` and pick models from the list **your** key can
+> see — don't copy names blindly, including from this README.
 
 Stage 5 fans out one call per period, so on a free tier keep
 `LLM_MAX_CONCURRENCY=2` — the client already retries 429s with jittered backoff,
-but staying under the limit is faster than being throttled.
+but staying under the limit is faster than being throttled. If the primary
+model's daily quota is exhausted mid-run, the client walks
+`LLM_FALLBACK_MODELS` in order instead of aborting the pipeline.
 
 | Variable | Default | Notes |
 |---|---|---|
 | `LLM_API_KEY` | — | Empty ⇒ deterministic offline mock |
 | `LLM_BASE_URL` | `https://openrouter.ai/api/v1` | Any OpenAI-compatible base |
 | `LLM_MODEL` / `LLM_STRONG_MODEL` | flash / sonnet | Cheap tier / quality tier |
+| `LLM_FALLBACK_MODELS` | — | Comma-separated backups, tried in order on 429/5xx |
 | `LLM_MAX_CONCURRENCY` | `4` | Fan-out ceiling |
 | `EMBEDDING_BACKEND` | `auto` | `auto` · `api` · `local` |
 | `FAITHFULNESS_THRESHOLD` | `0.35` | Tuned for the local embedder |
@@ -496,12 +510,12 @@ but staying under the limit is faster than being throttled.
 ## Testing
 
 ```bash
-pytest -q        # 23 tests, hermetic — no network, no API key
+pytest -q        # 27 tests, hermetic — no network, no API key
 ```
 
 | File | Covers |
 |---|---|
-| `test_parsing.py` | Heading detection, equation density, stable section ids, unsupported files |
+| `test_parsing.py` | Heading detection, equation density, stable section ids, unsupported files, **NCERT-style PDF structure preserved through both parse tiers** |
 | `test_rag.py` | Every chunk anchors to a real section; retrieval hits the right section; citations are the chunks the model saw |
 | `test_faithfulness.py` | Grounded > fabricated by a margin; fabrications flagged; **pedagogy exempted**; mixed text split correctly |
 | `test_pipeline.py` | All ten stages produce output; package round-trips its schema; teacher constraints honoured; activities fit their periods; marks add up; manifest timings; PDFs render; **progress monotonic to 100** |
@@ -523,8 +537,22 @@ render blueprint launch        # set LLM_API_KEY in the dashboard
 docker build -t teacher-ai . && docker run -p 8000:8000 --env-file .env teacher-ai
 ```
 
-**Streamlit Cloud:** point it at `ui/streamlit_app.py` and set `LLM_API_KEY` +
-`EMBEDDING_BACKEND=local` in secrets.
+**Streamlit Cloud** (recommended for the demo — one free service, no separate
+API server): New app → pick the repo → main file `ui/streamlit_app.py`. The UI
+bridges `st.secrets` into the environment at startup, so paste your config as
+TOML under *Advanced settings → Secrets*:
+
+```toml
+LLM_API_KEY = "AIza..."
+LLM_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+LLM_MODEL = "gemini-3.5-flash"
+LLM_STRONG_MODEL = "gemini-3.5-pro"
+LLM_FALLBACK_MODELS = "gemini-3.5-flash,gemini-3.5-flash-lite"
+EMBEDDING_BACKEND = "api"
+EMBEDDING_MODEL = "gemini-embedding-001"
+EMBEDDING_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+EMBEDDING_API_KEY = "AIza..."
+```
 
 The Streamlit UI calls `run_pipeline` in-process rather than looping back
 through HTTP. Streamlit Cloud gives one process; running a uvicorn server
@@ -547,8 +575,10 @@ artifact · Pydantic-schema-constrained generation with a bounded self-repair
 loop · a calibrated grounding check with pedagogy carve-out · ~20 deterministic
 cross-artifact rule checks · SSE progress streaming with weighted monotonic
 progress · concurrent per-period generation · disk response cache · retry with
-jittered backoff · per-stage token/cost accounting · JSON + 3 rendered PDFs ·
-FastAPI + Streamlit + CLI · 23 hermetic tests.
+jittered backoff · **model fallback chain across providers/quota pools** ·
+embedding retry with graceful degradation to local scoring · per-stage
+token/cost accounting · JSON + 3 rendered PDFs ·
+FastAPI + Streamlit + CLI · 27 hermetic tests.
 
 ### Deliberately not built
 
@@ -636,8 +666,5 @@ app/
 ui/streamlit_app.py
 scripts/generate_samples.py
 samples/                    committed sample packages
-tests/                      23 hermetic tests + STEM & humanities fixtures
+tests/                      27 hermetic tests + STEM, humanities & PDF fixtures
 ```
-=======
-# Teacher-AI-Platform
->>>>>>> 800cd044997461e3bf5025f3e7bcd3b764932ef8
