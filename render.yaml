@@ -1,0 +1,34 @@
+# Render blueprint: the API and the Streamlit UI as two services.
+services:
+  - type: web
+    name: teacher-ai-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12"
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_BASE_URL
+        value: https://openrouter.ai/api/v1
+      - key: LLM_MODEL
+        value: google/gemini-2.0-flash-001
+      - key: EMBEDDING_BACKEND
+        value: local
+
+  - type: web
+    name: teacher-ai-ui
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run ui/streamlit_app.py --server.port $PORT --server.address 0.0.0.0
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12"
+      - key: LLM_API_KEY
+        sync: false
+      - key: EMBEDDING_BACKEND
+        value: local

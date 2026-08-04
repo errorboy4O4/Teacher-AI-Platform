@@ -1,0 +1,857 @@
+{
+  "tkp_version": "1.0",
+  "run": {
+    "run_id": "11916d58291c",
+    "created_at": "2026-08-02T06:15:17.160534Z",
+    "model": "mock:deterministic",
+    "embedding_backend": "local:tfidf",
+    "orchestrator": "langgraph",
+    "stage_timings": [
+      {
+        "stage": "document_intelligence",
+        "seconds": 1.006,
+        "llm_calls": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached": 0
+      },
+      {
+        "stage": "classification",
+        "seconds": 0.006,
+        "llm_calls": 1,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached": 0
+      },
+      {
+        "stage": "knowledge_extraction",
+        "seconds": 0.006,
+        "llm_calls": 1,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached": 0
+      },
+      {
+        "stage": "teaching_planner",
+        "seconds": 0.002,
+        "llm_calls": 1,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached": 0
+      },
+      {
+        "stage": "content_generation",
+        "seconds": 0.01,
+        "llm_calls": 2,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached": 0
+      },
+      {
+        "stage": "activity_generation",
+        "seconds": 0.005,
+        "llm_calls": 1,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached": 0
+      },
+      {
+        "stage": "assessment_generation",
+        "seconds": 0.009,
+        "llm_calls": 2,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached": 0
+      },
+      {
+        "stage": "gap_analysis",
+        "seconds": 0.005,
+        "llm_calls": 1,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached": 0
+      },
+      {
+        "stage": "validation",
+        "seconds": 0.013,
+        "llm_calls": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached": 0
+      },
+      {
+        "stage": "publishing",
+        "seconds": 0.074,
+        "llm_calls": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached": 0
+      }
+    ],
+    "total_seconds": 1.16,
+    "estimated_cost_usd": 0.0,
+    "stubbed_features": [
+      "OCR for scanned PDFs (routing exists, extraction not implemented)",
+      "curriculum board alignment (config flag only)",
+      "multilingual generation (prompt-level only, unevaluated)",
+      "figure/equation semantic extraction (inventory + density only)"
+    ]
+  },
+  "document": {
+    "filename": "stem_life_processes.txt",
+    "file_type": "txt",
+    "page_count": 1,
+    "word_count": 277,
+    "has_embedded_images": false,
+    "has_tables": false,
+    "equation_density": 0.0,
+    "detected_profile": "mostly_text",
+    "parser_used": "plaintext",
+    "title": "6.1 What are Life Processes?"
+  },
+  "classification": {
+    "subject": "[mock] subject: glucose / respiration",
+    "sub_discipline": "[mock] sub discipline: transportation / dioxide",
+    "grade": "Class 10",
+    "grade_confidence": 1.0,
+    "difficulty": "foundational",
+    "topic": "[mock] topic: dioxide / language",
+    "chapter": "[mock] chapter: glucose / respiration",
+    "category": "[mock] category: language / life -- textbook_chapter | research_paper | lecture_notes | slides | other",
+    "language": "[mock] language: language / life",
+    "domain_type": "stem",
+    "rationale": "[mock] rationale: processes / excretion"
+  },
+  "knowledge": {
+    "learning_objectives": [
+      "[mock] learning objectives: energy / page"
+    ],
+    "prerequisites": [
+      "[mock] prerequisites: excretion / which"
+    ],
+    "concepts": [
+      {
+        "source_section_ids": [
+          "[mock] source section ids: dioxide / none",
+          "[mock] source section ids: dioxide / none"
+        ],
+        "source_quote": "[mock] source quote: none / section -- Verbatim span from the source document supporting this item.",
+        "name": "[mock] name: excretion / which",
+        "explanation": "[mock] explanation: respiration / processes",
+        "depth": "enrichment",
+        "prerequisite_concepts": [
+          "[mock] prerequisite concepts: none / section",
+          "[mock] prerequisite concepts: none / section"
+        ]
+      }
+    ],
+    "definitions": [
+      {
+        "source_section_ids": [
+          "[mock] source section ids: none / section",
+          "[mock] source section ids: none / section"
+        ],
+        "source_quote": "[mock] source quote: section / nutrition -- Verbatim span from the source document supporting this item.",
+        "term": "[mock] term: which / energy",
+        "definition": "[mock] definition: page / excretion"
+      }
+    ],
+    "formulae": [
+      {
+        "source_section_ids": [
+          "[mock] source section ids: dioxide / none",
+          "[mock] source section ids: dioxide / none"
+        ],
+        "source_quote": "[mock] source quote: none / section -- Verbatim span from the source document supporting this item.",
+        "name": "[mock] name: excretion / which",
+        "expression": "[mock] expression: energy / page",
+        "variables": {},
+        "conditions": "[mock] conditions: energy / page"
+      }
+    ],
+    "keywords": [
+      "[mock] keywords: respiration / processes"
+    ],
+    "examples": [
+      {
+        "source_section_ids": [
+          "[mock] source section ids: dioxide / none",
+          "[mock] source section ids: dioxide / none"
+        ],
+        "source_quote": "[mock] source quote: none / section -- Verbatim span from the source document supporting this item.",
+        "title": "[mock] title: life / carbon",
+        "problem": "[mock] problem: which / energy",
+        "solution_outline": "[mock] solution outline: excretion / which"
+      }
+    ],
+    "applications": [
+      "[mock] applications: section / nutrition"
+    ],
+    "misconceptions": [
+      {
+        "source_section_ids": [
+          "[mock] source section ids: section / nutrition",
+          "[mock] source section ids: section / nutrition"
+        ],
+        "source_quote": "[mock] source quote: nutrition / dioxide -- Verbatim span from the source document supporting this item.",
+        "statement": "[mock] statement: section / nutrition -- What students wrongly believe.",
+        "correction": "[mock] correction: excretion / which",
+        "why_it_happens": "[mock] why it happens: carbon / respiration"
+      }
+    ]
+  },
+  "teaching_plan": {
+    "period_count": 2,
+    "default_period_minutes": 40,
+    "periods": [
+      {
+        "period_number": 1,
+        "title": "[mock] title: concept / mock",
+        "duration_minutes": 40,
+        "objectives": [
+          "[mock] objectives: prerequisites / chapter",
+          "[mock] objectives: prerequisites / chapter"
+        ],
+        "concepts_covered": [
+          "[mock] concepts covered: count / concepts",
+          "[mock] concepts covered: count / concepts"
+        ],
+        "bloom_focus": "analyze",
+        "pedagogical_strategy": "[mock] pedagogical strategy: mock / learning -- e.g. 'concrete-to-abstract via demonstration then formalism'",
+        "rationale": "[mock] rationale: period / objectives"
+      },
+      {
+        "period_number": 2,
+        "title": "[mock] title: concept / mock",
+        "duration_minutes": 40,
+        "objectives": [
+          "[mock] objectives: prerequisites / chapter",
+          "[mock] objectives: prerequisites / chapter"
+        ],
+        "concepts_covered": [
+          "[mock] concepts covered: count / concepts",
+          "[mock] concepts covered: count / concepts"
+        ],
+        "bloom_focus": "analyze",
+        "pedagogical_strategy": "[mock] pedagogical strategy: mock / learning -- e.g. 'concrete-to-abstract via demonstration then formalism'",
+        "rationale": "[mock] rationale: period / objectives"
+      }
+    ],
+    "sequencing_rationale": "[mock] sequencing rationale: period / objectives",
+    "pacing_notes": "[mock] pacing notes: prerequisites / chapter",
+    "prerequisite_recap_needed": [
+      "[mock] prerequisite recap needed: concept / mock",
+      "[mock] prerequisite recap needed: concept / mock"
+    ],
+    "total_minutes": 80
+  },
+  "classroom_content": [
+    {
+      "period_number": 1,
+      "entry_ticket": "[mock] entry ticket: processes / none -- 3-5 minute warm-up that activates prior knowledge",
+      "teacher_script": "[mock] teacher script: energy / life -- What the teacher actually says/does, in sequence",
+      "blackboard_notes": [
+        "[mock] blackboard notes: excretion / period",
+        "[mock] blackboard notes: excretion / period"
+      ],
+      "classroom_activity_ref": "a01",
+      "checkpoint_questions": [
+        {
+          "question": "[mock] question: which / respiration",
+          "expected_answer": "[mock] expected answer: none / mock",
+          "timing": "[mock] timing: mock / page -- when to ask it",
+          "if_students_struggle": "[mock] if students struggle: which / respiration"
+        },
+        {
+          "question": "[mock] question: which / respiration",
+          "expected_answer": "[mock] expected answer: none / mock",
+          "timing": "[mock] timing: mock / page -- when to ask it",
+          "if_students_struggle": "[mock] if students struggle: which / respiration"
+        }
+      ],
+      "exit_ticket": "[mock] exit ticket: respiration / energy",
+      "homework": "[mock] homework: which / respiration",
+      "mentor_moment": "[mock] mentor moment: section / nutrition -- Short motivational anecdote tied to the topic",
+      "teaching_aids": [
+        "[mock] teaching aids: nutrition / excretion",
+        "[mock] teaching aids: nutrition / excretion"
+      ]
+    },
+    {
+      "period_number": 2,
+      "entry_ticket": "[mock] entry ticket: respiration / energy -- 3-5 minute warm-up that activates prior knowledge",
+      "teacher_script": "[mock] teacher script: section / nutrition -- What the teacher actually says/does, in sequence",
+      "blackboard_notes": [
+        "[mock] blackboard notes: mock / page",
+        "[mock] blackboard notes: mock / page"
+      ],
+      "classroom_activity_ref": "a02",
+      "checkpoint_questions": [
+        {
+          "question": "[mock] question: excretion / period",
+          "expected_answer": "[mock] expected answer: energy / life",
+          "timing": "[mock] timing: life / which -- when to ask it",
+          "if_students_struggle": "[mock] if students struggle: excretion / period"
+        },
+        {
+          "question": "[mock] question: excretion / period",
+          "expected_answer": "[mock] expected answer: energy / life",
+          "timing": "[mock] timing: life / which -- when to ask it",
+          "if_students_struggle": "[mock] if students struggle: excretion / period"
+        }
+      ],
+      "exit_ticket": "[mock] exit ticket: period / section",
+      "homework": "[mock] homework: excretion / period",
+      "mentor_moment": "[mock] mentor moment: processes / none -- Short motivational anecdote tied to the topic",
+      "teaching_aids": [
+        "[mock] teaching aids: none / mock",
+        "[mock] teaching aids: none / mock"
+      ]
+    }
+  ],
+  "activities": {
+    "activities": [
+      {
+        "activity_id": "a01",
+        "period_number": 1,
+        "title": "[mock] title: nutrition / activity",
+        "kind": "map_work",
+        "duration_minutes": 20,
+        "grouping": "pairs",
+        "materials_needed": [
+          "[mock] materials needed: processes / concepts",
+          "[mock] materials needed: processes / concepts"
+        ],
+        "teacher_instructions": [
+          "[mock] teacher instructions: mock / section",
+          "[mock] teacher instructions: mock / section"
+        ],
+        "student_task": "[mock] student task: period / life",
+        "success_criteria": [
+          "[mock] success criteria: processes / concepts",
+          "[mock] success criteria: processes / concepts"
+        ],
+        "low_resource_variant": "[mock] low resource variant: activity / mock -- Fallback if the listed materials are unavailable",
+        "concepts_reinforced": [
+          "[mock] concepts reinforced: concepts / respiration",
+          "[mock] concepts reinforced: concepts / respiration"
+        ]
+      },
+      {
+        "activity_id": "a02",
+        "period_number": 2,
+        "title": "[mock] title: nutrition / activity",
+        "kind": "map_work",
+        "duration_minutes": 20,
+        "grouping": "pairs",
+        "materials_needed": [
+          "[mock] materials needed: processes / concepts",
+          "[mock] materials needed: processes / concepts"
+        ],
+        "teacher_instructions": [
+          "[mock] teacher instructions: mock / section",
+          "[mock] teacher instructions: mock / section"
+        ],
+        "student_task": "[mock] student task: period / life",
+        "success_criteria": [
+          "[mock] success criteria: processes / concepts",
+          "[mock] success criteria: processes / concepts"
+        ],
+        "low_resource_variant": "[mock] low resource variant: activity / mock -- Fallback if the listed materials are unavailable",
+        "concepts_reinforced": [
+          "[mock] concepts reinforced: concepts / respiration",
+          "[mock] concepts reinforced: concepts / respiration"
+        ]
+      }
+    ]
+  },
+  "assessment": {
+    "title": "[mock] title: answer / excretion",
+    "total_marks": 6,
+    "suggested_duration_minutes": 3,
+    "items": [
+      {
+        "item_id": "[mock] item id: life / page",
+        "item_type": "long_answer",
+        "question": "[mock] question: answer / excretion",
+        "options": [
+          "[mock] options: page / section",
+          "[mock] options: page / section"
+        ],
+        "answer_key": "[mock] answer key: page / section",
+        "marks": 3,
+        "bloom_level": "analyze",
+        "difficulty": "easy",
+        "rubric": [
+          "[mock] rubric: mock / respiration",
+          "[mock] rubric: mock / respiration"
+        ],
+        "concepts_tested": [
+          "[mock] concepts tested: processes / mock",
+          "[mock] concepts tested: processes / mock"
+        ],
+        "solution_steps": "[mock] solution steps: which / nutrition"
+      },
+      {
+        "item_id": "[mock] item id: life / page",
+        "item_type": "long_answer",
+        "question": "[mock] question: answer / excretion",
+        "options": [
+          "[mock] options: page / section",
+          "[mock] options: page / section"
+        ],
+        "answer_key": "[mock] answer key: page / section",
+        "marks": 3,
+        "bloom_level": "analyze",
+        "difficulty": "easy",
+        "rubric": [
+          "[mock] rubric: mock / respiration",
+          "[mock] rubric: mock / respiration"
+        ],
+        "concepts_tested": [
+          "[mock] concepts tested: processes / mock",
+          "[mock] concepts tested: processes / mock"
+        ],
+        "solution_steps": "[mock] solution steps: which / nutrition"
+      }
+    ],
+    "formative_items": [
+      {
+        "item_id": "[mock] item id: processes / page",
+        "item_type": "numerical",
+        "question": "[mock] question: items / excretion",
+        "options": [
+          "[mock] options: page / respiration",
+          "[mock] options: page / respiration"
+        ],
+        "answer_key": "[mock] answer key: page / respiration",
+        "marks": 4,
+        "bloom_level": "create",
+        "difficulty": "hard",
+        "rubric": [
+          "[mock] rubric: mock / period",
+          "[mock] rubric: mock / period"
+        ],
+        "concepts_tested": [
+          "[mock] concepts tested: nutrition / mock",
+          "[mock] concepts tested: nutrition / mock"
+        ],
+        "solution_steps": "[mock] solution steps: section / none"
+      },
+      {
+        "item_id": "[mock] item id: processes / page",
+        "item_type": "numerical",
+        "question": "[mock] question: items / excretion",
+        "options": [
+          "[mock] options: page / respiration",
+          "[mock] options: page / respiration"
+        ],
+        "answer_key": "[mock] answer key: page / respiration",
+        "marks": 4,
+        "bloom_level": "create",
+        "difficulty": "hard",
+        "rubric": [
+          "[mock] rubric: mock / period",
+          "[mock] rubric: mock / period"
+        ],
+        "concepts_tested": [
+          "[mock] concepts tested: nutrition / mock",
+          "[mock] concepts tested: nutrition / mock"
+        ],
+        "solution_steps": "[mock] solution steps: section / none"
+      }
+    ],
+    "marking_guidance": "[mock] marking guidance: life / page"
+  },
+  "gap_analysis": {
+    "gaps": [
+      {
+        "gap_id": "g01",
+        "misconception": "[mock] misconception: processes / chapter",
+        "severity": "low",
+        "why_it_happens": "[mock] why it happens: life / dioxide",
+        "diagnostic_question": "[mock] diagnostic question: none / which",
+        "diagnostic_answer": "[mock] diagnostic answer: dioxide / respiration",
+        "tell_tale_signs": [
+          "[mock] tell tale signs: excretion / section",
+          "[mock] tell tale signs: excretion / section"
+        ],
+        "remedial_action": "[mock] remedial action: carbon / excretion",
+        "remediation_time_minutes": 2,
+        "related_concepts": [
+          "[mock] related concepts: none / which",
+          "[mock] related concepts: none / which"
+        ]
+      },
+      {
+        "gap_id": "g02",
+        "misconception": "[mock] misconception: processes / chapter",
+        "severity": "low",
+        "why_it_happens": "[mock] why it happens: life / dioxide",
+        "diagnostic_question": "[mock] diagnostic question: none / which",
+        "diagnostic_answer": "[mock] diagnostic answer: dioxide / respiration",
+        "tell_tale_signs": [
+          "[mock] tell tale signs: excretion / section",
+          "[mock] tell tale signs: excretion / section"
+        ],
+        "remedial_action": "[mock] remedial action: carbon / excretion",
+        "remediation_time_minutes": 2,
+        "related_concepts": [
+          "[mock] related concepts: none / which",
+          "[mock] related concepts: none / which"
+        ]
+      }
+    ],
+    "prerequisite_risks": [
+      "[mock] prerequisite risks: processes / chapter",
+      "[mock] prerequisite risks: processes / chapter"
+    ]
+  },
+  "citations": {
+    "knowledge": [
+      {
+        "citation_id": "cite01",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "6.1 What are Life Processes?",
+        "page": null,
+        "quote": "6.1 What are Life Processes? The maintenance functions of living organisms must go on even when they are not doing anything particular. The processes which tog…",
+        "relevance": 1.0
+      },
+      {
+        "citation_id": "cite02",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "6.2 Nutrition",
+        "page": null,
+        "quote": "6.2 Nutrition Autotrophic nutrition is the mode in which organisms make their own food from simple inorganic substances. Green plants carry out photosynthesis…",
+        "relevance": 1.0
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "6.3 Respiration",
+        "page": null,
+        "quote": "6.3 Respiration Respiration is the process of breaking down glucose to release energy. In aerobic respiration glucose is broken down completely in the presence…",
+        "relevance": 1.0
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "6.4 Transportation",
+        "page": null,
+        "quote": "6.4 Transportation In human beings blood is the fluid connective tissue that transports substances. The heart is a muscular organ with four chambers which prev…",
+        "relevance": 1.0
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "6.5 Excretion",
+        "page": null,
+        "quote": "6.5 Excretion Excretion is the biological process of removing harmful metabolic wastes from the body. The kidney is the basic excretory organ in human beings;…",
+        "relevance": 1.0
+      }
+    ],
+    "period_1_content": [
+      {
+        "citation_id": "cite01",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "6.4 Transportation",
+        "page": null,
+        "quote": "6.4 Transportation In human beings blood is the fluid connective tissue that transports substances. The heart is a muscular organ with four chambers which prevents the mixing of oxygenated and deoxygenated blood. In plants, xylem transport…",
+        "relevance": 0.3622
+      },
+      {
+        "citation_id": "cite02",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "6.3 Respiration",
+        "page": null,
+        "quote": "6.3 Respiration Respiration is the process of breaking down glucose to release energy. In aerobic respiration glucose is broken down completely in the presence of oxygen, releasing carbon dioxide, water and a large amount of energy. In ana…",
+        "relevance": 0.3574
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "6.2 Nutrition",
+        "page": null,
+        "quote": "6.2 Nutrition Autotrophic nutrition is the mode in which organisms make their own food from simple inorganic substances. Green plants carry out photosynthesis using carbon dioxide and water in the presence of sunlight and chlorophyll. The…",
+        "relevance": 0.3569
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "6.5 Excretion",
+        "page": null,
+        "quote": "6.5 Excretion Excretion is the biological process of removing harmful metabolic wastes from the body. The kidney is the basic excretory organ in human beings; the filtration unit of the kidney is the nephron.",
+        "relevance": 0.3521
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "6.1 What are Life Processes?",
+        "page": null,
+        "quote": "6.1 What are Life Processes? The maintenance functions of living organisms must go on even when they are not doing anything particular. The processes which together perform this maintenance job are called life processes. Nutrition, respira…",
+        "relevance": 0.3517
+      }
+    ],
+    "period_2_content": [
+      {
+        "citation_id": "cite01",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "6.4 Transportation",
+        "page": null,
+        "quote": "6.4 Transportation In human beings blood is the fluid connective tissue that transports substances. The heart is a muscular organ with four chambers which prevents the mixing of oxygenated and deoxygenated blood. In plants, xylem transport…",
+        "relevance": 0.3622
+      },
+      {
+        "citation_id": "cite02",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "6.3 Respiration",
+        "page": null,
+        "quote": "6.3 Respiration Respiration is the process of breaking down glucose to release energy. In aerobic respiration glucose is broken down completely in the presence of oxygen, releasing carbon dioxide, water and a large amount of energy. In ana…",
+        "relevance": 0.3574
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "6.2 Nutrition",
+        "page": null,
+        "quote": "6.2 Nutrition Autotrophic nutrition is the mode in which organisms make their own food from simple inorganic substances. Green plants carry out photosynthesis using carbon dioxide and water in the presence of sunlight and chlorophyll. The…",
+        "relevance": 0.3569
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "6.5 Excretion",
+        "page": null,
+        "quote": "6.5 Excretion Excretion is the biological process of removing harmful metabolic wastes from the body. The kidney is the basic excretory organ in human beings; the filtration unit of the kidney is the nephron.",
+        "relevance": 0.3521
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "6.1 What are Life Processes?",
+        "page": null,
+        "quote": "6.1 What are Life Processes? The maintenance functions of living organisms must go on even when they are not doing anything particular. The processes which together perform this maintenance job are called life processes. Nutrition, respira…",
+        "relevance": 0.3517
+      }
+    ],
+    "activities": [
+      {
+        "citation_id": "cite01",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "6.1 What are Life Processes?",
+        "page": null,
+        "quote": "6.1 What are Life Processes? The maintenance functions of living organisms must go on even when they are not doing anything particular. The processes which together perform this maintenance job are called life processes. Nutrition, respira…",
+        "relevance": 0.7108
+      },
+      {
+        "citation_id": "cite02",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "6.2 Nutrition",
+        "page": null,
+        "quote": "6.2 Nutrition Autotrophic nutrition is the mode in which organisms make their own food from simple inorganic substances. Green plants carry out photosynthesis using carbon dioxide and water in the presence of sunlight and chlorophyll. The…",
+        "relevance": 0.6189
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "6.5 Excretion",
+        "page": null,
+        "quote": "6.5 Excretion Excretion is the biological process of removing harmful metabolic wastes from the body. The kidney is the basic excretory organ in human beings; the filtration unit of the kidney is the nephron.",
+        "relevance": 0.5795
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "6.4 Transportation",
+        "page": null,
+        "quote": "6.4 Transportation In human beings blood is the fluid connective tissue that transports substances. The heart is a muscular organ with four chambers which prevents the mixing of oxygenated and deoxygenated blood. In plants, xylem transport…",
+        "relevance": 0.4127
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "6.3 Respiration",
+        "page": null,
+        "quote": "6.3 Respiration Respiration is the process of breaking down glucose to release energy. In aerobic respiration glucose is broken down completely in the presence of oxygen, releasing carbon dioxide, water and a large amount of energy. In ana…",
+        "relevance": 0.351
+      }
+    ],
+    "assessment": [
+      {
+        "citation_id": "cite01",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "6.5 Excretion",
+        "page": null,
+        "quote": "6.5 Excretion Excretion is the biological process of removing harmful metabolic wastes from the body. The kidney is the basic excretory organ in human beings; the filtration unit of the kidney is the nephron.",
+        "relevance": 0.7088
+      },
+      {
+        "citation_id": "cite02",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "6.1 What are Life Processes?",
+        "page": null,
+        "quote": "6.1 What are Life Processes? The maintenance functions of living organisms must go on even when they are not doing anything particular. The processes which together perform this maintenance job are called life processes. Nutrition, respira…",
+        "relevance": 0.6933
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "6.2 Nutrition",
+        "page": null,
+        "quote": "6.2 Nutrition Autotrophic nutrition is the mode in which organisms make their own food from simple inorganic substances. Green plants carry out photosynthesis using carbon dioxide and water in the presence of sunlight and chlorophyll. The…",
+        "relevance": 0.4935
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "6.4 Transportation",
+        "page": null,
+        "quote": "6.4 Transportation In human beings blood is the fluid connective tissue that transports substances. The heart is a muscular organ with four chambers which prevents the mixing of oxygenated and deoxygenated blood. In plants, xylem transport…",
+        "relevance": 0.4506
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "6.3 Respiration",
+        "page": null,
+        "quote": "6.3 Respiration Respiration is the process of breaking down glucose to release energy. In aerobic respiration glucose is broken down completely in the presence of oxygen, releasing carbon dioxide, water and a large amount of energy. In ana…",
+        "relevance": 0.3506
+      }
+    ],
+    "gap_analysis": [
+      {
+        "citation_id": "cite01",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "6.1 What are Life Processes?",
+        "page": null,
+        "quote": "6.1 What are Life Processes? The maintenance functions of living organisms must go on even when they are not doing anything particular. The processes which together perform this maintenance job are called life processes. Nutrition, respira…",
+        "relevance": 0.693
+      },
+      {
+        "citation_id": "cite02",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "6.2 Nutrition",
+        "page": null,
+        "quote": "6.2 Nutrition Autotrophic nutrition is the mode in which organisms make their own food from simple inorganic substances. Green plants carry out photosynthesis using carbon dioxide and water in the presence of sunlight and chlorophyll. The…",
+        "relevance": 0.5478
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "6.4 Transportation",
+        "page": null,
+        "quote": "6.4 Transportation In human beings blood is the fluid connective tissue that transports substances. The heart is a muscular organ with four chambers which prevents the mixing of oxygenated and deoxygenated blood. In plants, xylem transport…",
+        "relevance": 0.3523
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "6.5 Excretion",
+        "page": null,
+        "quote": "6.5 Excretion Excretion is the biological process of removing harmful metabolic wastes from the body. The kidney is the basic excretory organ in human beings; the filtration unit of the kidney is the nephron.",
+        "relevance": 0.3511
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "6.3 Respiration",
+        "page": null,
+        "quote": "6.3 Respiration Respiration is the process of breaking down glucose to release energy. In aerobic respiration glucose is broken down completely in the presence of oxygen, releasing carbon dioxide, water and a large amount of energy. In ana…",
+        "relevance": 0.3511
+      }
+    ]
+  },
+  "validation": {
+    "passed": true,
+    "schema_valid": true,
+    "faithfulness_score": 0.5784,
+    "flagged_claims": [
+      {
+        "location": "period_2.blackboard_notes",
+        "claim": "[mock] blackboard notes: mock / page [mock] blackboard notes: mock / page",
+        "similarity": 0.0538,
+        "nearest_source": "[mock] source quote: none / section -- Verbatim span from the source document supporting this item."
+      },
+      {
+        "location": "period_1.checkpoint_answer",
+        "claim": "[mock] expected answer: none / mock",
+        "similarity": 0.1392,
+        "nearest_source": "[mock] source quote: none / section -- Verbatim span from the source document supporting this item."
+      },
+      {
+        "location": "period_1.checkpoint_answer",
+        "claim": "[mock] expected answer: none / mock",
+        "similarity": 0.1392,
+        "nearest_source": "[mock] source quote: none / section -- Verbatim span from the source document supporting this item."
+      }
+    ],
+    "coverage": {
+      "core_concepts": 1.0,
+      "objectives": 0.0,
+      "periods_with_content": 1.0,
+      "concepts_assessed": 1.0,
+      "claims_checked": 20.0,
+      "claims_exempted_as_pedagogy": 2.0
+    },
+    "issues": [
+      {
+        "check": "objective_coverage",
+        "severity": "warning",
+        "message": "Only 0/1 learning objectives are reflected in the period plan.",
+        "location": null,
+        "evidence": null
+      },
+      {
+        "check": "faithfulness",
+        "severity": "warning",
+        "message": "3/20 statements are weakly grounded in the source. Listed in flagged_claims.",
+        "location": null,
+        "evidence": null
+      },
+      {
+        "check": "faithfulness_location",
+        "severity": "warning",
+        "message": "Lowest-grounded artifact: period_2.blackboard_notes (mean 0.05).",
+        "location": "period_2.blackboard_notes",
+        "evidence": null
+      },
+      {
+        "check": "faithfulness_location",
+        "severity": "warning",
+        "message": "Lowest-grounded artifact: period_1.checkpoint_answer (mean 0.14).",
+        "location": "period_1.checkpoint_answer",
+        "evidence": null
+      }
+    ]
+  }
+}

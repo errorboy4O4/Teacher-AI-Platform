@@ -1,0 +1,639 @@
+# Teacher AI Platform
+
+Converts a raw educational document (NCERT chapter, lecture notes, slides, a
+paper) into a **Teacher Knowledge Package (TKP)** — a structured JSON artifact
+plus three printable PDFs that a teacher can walk into a classroom with.
+
+```
+chapter.pdf  ──►  10-stage AI pipeline  ──►  TeacherKnowledgePackage.json
+                                             LessonPlan.pdf
+                                             TeacherGuide.pdf
+                                             AssessmentBook.pdf
+```
+
+---
+
+## Table of contents
+
+- [Quick start](#quick-start)
+- [Architecture](#architecture)
+- [Orchestration pattern](#orchestration-pattern)
+- [The ten stages](#the-ten-stages)
+- [Grounding and traceability (RAG)](#grounding-and-traceability-rag)
+- [Validation: the hallucination check](#validation-the-hallucination-check)
+- [Cross-domain versatility](#cross-domain-versatility)
+- [Cost-aware parse routing](#cost-aware-parse-routing)
+- [Progress streaming](#progress-streaming)
+- [Performance and cost](#performance-and-cost)
+- [API reference](#api-reference)
+- [Configuration](#configuration)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [What is built vs. what is stubbed](#what-is-built-vs-what-is-stubbed)
+- [Design decisions and trade-offs](#design-decisions-and-trade-offs)
+- [Repository layout](#repository-layout)
+
+---
+
+## Quick start
+
+```bash
+git clone <repo> && cd teacher-ai-platform
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+cp .env.example .env          # NOTE: the app never reads .env.example
+                              # edit .env and add your LLM_API_KEY
+python scripts/check_llm.py   # verifies key, lists YOUR available models
+
+# UI
+streamlit run ui/streamlit_app.py
+
+# API
+uvicorn app.api:app --reload --port 8000
+
+# CLI
+python -m app.cli path/to/chapter.pdf --period-length 40 --out samples/
+```
+
+**Before the first real-key run:** remove any old cache with `make clean` (or
+`rm -rf .cache/llm`). The client now includes provider mode in every cache key,
+so mock and real responses cannot collide, but clearing the old cache is still a
+useful clean-start check.
+
+**No API key?** The system runs anyway. It detects the missing key and switches
+to a deterministic offline provider that synthesises schema-valid output from
+the real Pydantic schemas. Every stage, the API, the SSE stream, the validator
+and the PDF renderer exercise fully — only the *wording* is placeholder. This
+is what makes the test suite hermetic and lets a reviewer verify the
+architecture in under a minute:
+
+```bash
+pytest -q          # 23 tests, no network, no key
+```
+
+---
+
+## Architecture
+
+```mermaid
+flowchart TB
+    subgraph CLIENT[" "]
+        UI[Streamlit UI]
+        CLI[CLI]
+        HTTP[HTTP client]
+    end
+
+    UI & CLI & HTTP --> GW[FastAPI gateway<br/>upload · start · SSE · download]
+    GW --> ORCH{{LangGraph StateGraph<br/>10 nodes · shared PipelineState}}
+
+    subgraph P1["Phase 1 — Document Intelligence"]
+        S1[1 · Parse<br/>route → PyMuPDF / pdfplumber] --> IDX[Index<br/>structure-aware chunking]
+        IDX --> S2[2 · Classify<br/>subject · grade · domain]
+        S2 --> S3[3 · Extract knowledge<br/>objectives · concepts · formulae]
+    end
+
+    subgraph P2["Phase 2 — Pedagogical Generation"]
+        S4[4 · Teaching planner<br/>period count = f content] --> S5[5 · Classroom content<br/>1 concurrent call per period]
+        S5 --> S6[6 · Activities]
+        S6 --> S7[7 · Assessments<br/>graded ∥ formative]
+        S7 --> S8[8 · Gap analysis]
+    end
+
+    subgraph P3["Phase 3 — Validation & Publishing"]
+        S9[9 · Validate<br/>rules + grounding score] --> S10[10 · Publish<br/>JSON + 3 PDFs]
+    end
+
+    ORCH --> P1 --> P2 --> P3
+
+    RAG[(Retrieval index<br/>hybrid dense + BM25)]
+    IDX -.builds.-> RAG
+    RAG -.grounds every<br/>generation call.-> P2
+    RAG -.reference corpus.-> S9
+
+    LLM[LLM client<br/>retry · cache · usage accounting]
+    P1 & P2 & P3 -.-> LLM
+```
+
+The orchestration graph above is not hand-drawn — it is the live LangGraph
+topology. Regenerate it any time with:
+
+```bash
+make diagram          # or: GET /api/architecture
+```
+
+<details>
+<summary>Live LangGraph output</summary>
+
+```
+__start__ --> document_intelligence
+document_intelligence --> classification
+classification --> knowledge_extraction
+knowledge_extraction --> teaching_planner
+teaching_planner --> content_generation
+content_generation --> activity_generation
+activity_generation --> assessment_generation
+assessment_generation --> gap_analysis
+gap_analysis --> validation
+validation --> publishing
+publishing --> __end__
+```
+</details>
+
+---
+
+## Orchestration pattern
+
+**Pattern: a supervised DAG of specialised single-responsibility agents over a
+shared typed state object.** Not a single mega-prompt, and not an autonomous
+agent loop.
+
+Each stage is an `async def run(state, bus) -> None`. The orchestrator wraps
+every one of them with timing, token accounting and a fault policy. Two
+interchangeable executors implement the same DAG:
+
+| Executor | When | Why it exists |
+|---|---|---|
+| `LangGraphRunner` | default when `langgraph` is installed | Makes the multi-agent topology a first-class, inspectable object — and gives the README a diagram that cannot drift from the code |
+| `SequentialRunner` | fallback | ~40 lines, identical semantics. The pipeline must not be hostage to one framework |
+
+**Why a fixed DAG rather than an autonomous agent?** The task has a known
+dependency order — you cannot plan periods before you know the concepts. An
+agent free to choose its own path would rediscover that order on every run,
+non-deterministically, at extra cost, and with no reliability gain. The
+interesting engineering here is grounding and validation, not routing.
+
+### Fault policy
+
+Stages are labelled **critical** or **degradable**:
+
+- **Critical** (parse, classify, extract, plan, publish) — failure aborts the
+  run. Everything downstream would be built on nothing.
+- **Degradable** (activities, assessment, gaps, validation) — failure is
+  recorded in `state.errors`, re-surfaced by Stage 9 as a validation *error*,
+  and the run continues. A teacher still receives a lesson plan and teacher
+  guide, with the gap honestly declared in the package rather than hidden.
+
+Within Stage 5 the isolation is finer still: one LLM call per period, so a
+failure on period 3 costs you period 3, not the lesson set.
+
+---
+
+## The ten stages
+
+| # | Stage | Output | Notes |
+|---|---|---|---|
+| 1 | Document Intelligence | `ParsedDocument` | Headings, sections, tables, figure inventory, page anchors, equation density |
+| — | Indexing | retrieval index | Structure-aware chunks, each anchored to exactly one section |
+| 2 | Educational Classification | `Classification` | Subject, grade (+confidence), difficulty, topic, chapter, language, **domain type** |
+| 3 | Knowledge Extraction | `KnowledgeBase` | Objectives, prerequisites, concepts, definitions, formulae, keywords, examples, applications, misconceptions — each with source anchors |
+| 4 | Teaching Planner | `TeachingPlan` | Period count and length derived from content volume, then structurally repaired |
+| 5 | Classroom Content | `PeriodContent[]` | Entry ticket, teacher script, board notes, checkpoints, exit ticket, homework, mentor moment — **one concurrent call per period** |
+| 6 | Activity Generation | `ActivitySet` | Typed formats, materials, instructions, success criteria, low-resource variant |
+| 7 | Assessment Generation | `Assessment` | Graded paper ∥ formative checks, answer keys, rubrics, solution steps |
+| 8 | Learning Gap Analysis | `GapAnalysis` | Misconception, severity, cause, diagnostic question, tell-tale signs, costed remedy |
+| 9 | Validation | `ValidationReport` | Rule checks + grounding score + flagged claims |
+| 10 | Publishing | JSON + 3 PDFs | PDFs rendered from the same object as the JSON, so they cannot diverge |
+
+**Everything downstream of Stage 3 is generated from the `KnowledgeBase`, not
+from raw document text.** That is the central design decision: it creates one
+clean grounding boundary. If extraction is faithful, generation inherits
+faithfulness by construction — and Stage 9 gets a reference corpus to score
+against.
+
+### Period count is computed, not templated
+
+Stage 4 receives measured evidence — word count, section count, core vs
+enrichment concept split, formula count, prerequisite gaps, misconception count
+— and must justify its choice in `sequencing_rationale`. The code then
+*repairs* the plan deterministically rather than re-prompting:
+
+- renumbers periods contiguously
+- enforces a teacher's `max_periods` cap by merging the tail
+- applies a fixed `period_length_minutes` if one was supplied
+- appends any **core** concept the planner forgot to schedule
+
+Structural invariants are things code enforces better than a model.
+
+---
+
+## Grounding and traceability (RAG)
+
+Retrieval runs over the uploaded document only — no external corpus. The trick
+that makes citations honest is in the chunker: **a chunk never crosses a
+section boundary**, so it inherits exactly one `section_id` and page range.
+A retrieved chunk therefore converts to a citation with a real anchor, with no
+second lookup and no LLM guesswork.
+
+```
+Retriever.context_block(query)
+   ├─► context string  ─────────►  into the prompt
+   └─► list[Citation]  ─────────►  into TeacherKnowledgePackage.citations
+```
+
+Both come from the same call, so the citations in the package are provably the
+chunks the model actually saw — not a post-hoc reconstruction.
+
+**Hybrid scoring.** `0.7 × dense cosine + 0.3 × BM25`. Pure dense retrieval on
+a single-chapter corpus returns topically adjacent but non-specific chunks; the
+lexical term rescues exact matches on formula names, dates and proper nouns —
+which matters disproportionately for humanities inputs.
+
+Every generated artifact records its sources under a stable key:
+
+```json
+"citations": {
+  "period_2_content": [
+    {"citation_id": "cite01", "chunk_id": "c0007", "section_id": "s003",
+     "section_title": "6.3 Respiration", "page": 4, "relevance": 0.91,
+     "quote": "In aerobic respiration glucose is broken down completely…"}
+  ]
+}
+```
+
+---
+
+## Validation: the hallucination check
+
+The FAQ draws the line precisely, so the checker does too. Subject matter must
+be faithful to the source; **pedagogy may come from outside knowledge**. A naive
+"embed everything and compare" check fails this — it flags every good teaching
+instruction as a hallucination. So the check runs in two steps.
+
+### 1. Claim segmentation
+
+Generated prose is split into sentences and each is labelled:
+
+- **pedagogy → exempt** — teacher-directed imperatives (`Ask students to…`,
+  `Write on the board…`, `Divide the class…`), questions, and explicitly marked
+  analogies (`as an analogy`, `you might compare`). These are teaching craft.
+- **factual → checked** — everything that asserts subject matter.
+
+### 2. Grounding score
+
+Each factual claim is embedded and scored by maximum cosine similarity against
+a reference corpus of *source chunks + the extracted knowledge base*. Claims
+below `FAITHFULNESS_THRESHOLD` (default `0.35`) are flagged **with their
+nearest source passage attached**, so a human adjudicates rather than trusting
+a number.
+
+Measured separation on the test fixtures:
+
+| Claim | Score | Outcome |
+|---|---|---|
+| Sentence restated from the source | **0.89** | grounded |
+| Genuine paraphrase of source content | **0.49** | grounded |
+| Fabricated but topically adjacent ("forty-two ribosomes… Dr Alvarez, 1987") | **0.06** | **flagged** |
+| Off-topic fabrication (Treaty of Versailles) | **0.00** | **flagged** |
+| `"Ask students to name three things a plant needs."` | — | exempt (pedagogy) |
+
+Locked in by `tests/test_faithfulness.py`, which asserts both the separation
+margin and the pedagogy carve-out.
+
+> **This check was calibrated, not assumed.** The first implementation reduced
+> TF-IDF with `TruncatedSVD` and scored **0.83 on a pure fabrication** — the
+> check looked like it worked and did not. Cause: a single chapter yields tens
+> of chunks, so SVD retains only a handful of components and the LSA space is
+> degenerate — every vector sits ~0.8 from every other. Fix: skip SVD below 200
+> documents and down-weight character n-grams to 0.25 (at equal weight they
+> impose a ~0.2 similarity floor between unrelated English sentences). The
+> failing test is still in the suite.
+
+### Honest limitations
+
+- **Similarity is a proxy for entailment.** A topically-close but factually
+  *inverted* claim ("oxygen is absorbed during photosynthesis") can still score
+  high. The correct upgrade is an NLI model or an LLM-judge entailment pass over
+  the flagged set; the seam is there, the second tier is not built.
+- With the local TF-IDF embedder the signal is lexical, so heavy paraphrase
+  depresses scores. Setting `EMBEDDING_BACKEND=api` gives true semantic
+  embeddings; the default threshold is tuned conservatively for the local case.
+
+### Rule checks (deterministic)
+
+Schema conformance is already guaranteed upstream, so Stage 9 spends its
+attention on cross-artifact coherence — the thing that actually breaks in a
+multi-stage generative pipeline:
+
+core-concept coverage · objective coverage · contiguous period numbering ·
+content present for every planned period · non-empty teacher scripts, exit
+tickets, checkpoints · activity variety · **activity duration ≤ its period** ·
+marks summing to `total_marks` · MCQ option counts · rubrics on long answers ·
+solution steps on numericals · answer keys present · every core concept
+assessed · diagnostics and remedies on every gap.
+
+---
+
+## Cross-domain versatility
+
+Explicitly graded, so it is explicitly engineered and explicitly tested.
+Stage 2 sets `domain_type`, which selects a **domain lens** injected into every
+downstream system prompt:
+
+| Lens | Sequencing | Activities | Assessment | Misconception focus |
+|---|---|---|---|---|
+| **STEM** | Prerequisite-strict; concrete → representational → abstract; never open with the formula | Demonstration, experiment, problem sets | Numerical items with worked solutions | Intuitive-but-wrong physical models |
+| **Humanities** | Narrative and causal: context → event → consequence → significance | Source analysis, debate, timelines, map work | Source-based and extended response with argument rubrics | Presentism, single-cause explanation |
+| **Language** | Literal → inference → craft → personal response | Dramatised reading, annotation, POV rewriting | Textual-evidence answers + extended response | — |
+| **Mixed** | Switch mode within the lesson; make the link explicit | — | — | — |
+
+`tests/test_cross_domain.py` runs the full pipeline on a Class 10 Science
+chapter and a Class 10 History chapter and asserts the lenses differ.
+
+---
+
+## Cost-aware parse routing
+
+Per FAQ item 7. The user declares a content profile, or picks *"I'm not sure"*
+and the system probes the file cheaply (chars per page, embedded image count,
+equation density) and decides.
+
+| Profile | Route | Cost |
+|---|---|---|
+| Mostly text | PyMuPDF raw text | zero |
+| Text with tables | + pdfplumber table grids | local |
+| Text with figures | + figure inventory | local |
+| Text with equations | + equation-aware density and chunking | local |
+| Scanned PDF | **detected and rejected with a clear message** | — |
+
+Every implemented branch is local and free. The routing table is the seam where
+a paid vision/OCR parser would slot in — the seam exists, the OCR path does not.
+
+---
+
+## Progress streaming
+
+`ProgressBus` is transport-agnostic: stages push events into an `asyncio.Queue`,
+and FastAPI drains it into SSE frames. The CLI and Streamlit consume the same
+bus without any knowledge of HTTP.
+
+```
+GET /api/runs/{run_id}/events
+
+data: {"stage": "knowledge_extraction", "progress": 24, "kind": "progress",
+       "message": "extracted portion 2/3", "detail": {"concepts": 7}}
+```
+
+Two details that matter:
+
+- **Weighted, monotonic progress.** Stages declare weights (content generation
+  owns 24% of the bar; publishing owns 3%), so the number reflects real work.
+  `test_progress_is_monotonic_and_reaches_100` asserts it never goes backwards.
+- **History replay.** A late subscriber is replayed the full event history
+  before joining the live stream, so a browser that connects slowly loses
+  nothing.
+
+---
+
+## Performance and cost
+
+| Technique | Where | Effect |
+|---|---|---|
+| Concurrent fan-out | Stage 5 (per period), Stage 7 (graded ∥ formative) | Wall clock is the slowest period, not the sum |
+| Bounded concurrency | `LLM_MAX_CONCURRENCY` semaphore | Stays under provider rate limits |
+| On-disk response cache | keyed by `(provider mode, model, prompt, schema)` | Re-runs and repairs are free; mock responses can never satisfy a later real-key run |
+| Model tiering | `LLM_MODEL` / `LLM_STRONG_MODEL` | Cheap model for classification and formative items; strong model for extraction, planning, content |
+| Windowed extraction | Stage 3 | Avoids the mid-context loss that kills recall on 30k-char prompts |
+| Retry with jittered backoff | LLM client | Survives 429/5xx without a thundering herd |
+| Per-stage accounting | `RunManifest.stage_timings` | Every run reports seconds, calls, tokens and USD per stage |
+
+Every package carries its own receipt:
+
+```json
+"run": {
+  "orchestrator": "langgraph",
+  "model": "anthropic/claude-3.5-sonnet",
+  "embedding_backend": "local:tfidf",
+  "total_seconds": 78.4,
+  "estimated_cost_usd": 0.031,
+  "stage_timings": [{"stage": "content_generation", "seconds": 21.7,
+                     "llm_calls": 4, "prompt_tokens": 9120,
+                     "completion_tokens": 6402, "cached": 0}]
+}
+```
+
+---
+
+## API reference
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/health` | Status, active model, orchestrator, supported formats |
+| `POST` | `/api/upload` | multipart upload → `{run_id}` |
+| `POST` | `/api/runs/{id}/start` | Begin the pipeline with teaching preferences |
+| `GET` | `/api/runs/{id}/events` | **SSE** progress stream |
+| `GET` | `/api/runs/{id}` | Status, progress, validation summary, manifest |
+| `GET` | `/api/runs/{id}/package` | The `TeacherKnowledgePackage` JSON |
+| `GET` | `/api/runs/{id}/files/{artifact}` | `package` · `lesson_plan` · `teacher_guide` · `assessment_book` |
+| `GET` | `/api/architecture` | Live orchestration graph as Mermaid |
+
+Upload and start are separate endpoints so the browser can open the SSE stream
+*before* work begins — otherwise the first stage's events are lost.
+
+```bash
+RUN=$(curl -sF "file=@chapter.pdf" localhost:8000/api/upload | jq -r .run_id)
+curl -sX POST localhost:8000/api/runs/$RUN/start \
+     -H 'content-type: application/json' \
+     -d '{"declared_profile":"mostly_text","period_length_minutes":40}'
+curl -N localhost:8000/api/runs/$RUN/events
+curl -s localhost:8000/api/runs/$RUN/package | jq .validation
+```
+
+### Clarifying questions
+
+The FAQ permits a few up-front questions. All are **optional** — anything left
+blank is inferred from the document, which is the behaviour the brief rewards.
+Supplied values are treated as hard constraints: grade override, period length,
+max periods, teaching style, class size, resource level, language, curriculum
+board, and a free-text focus note.
+
+---
+
+## Configuration
+
+Provider-agnostic: any OpenAI-compatible endpoint (Google Gemini, OpenRouter,
+OpenAI, Groq, Together, local vLLM/Ollama). See `.env.example` for the full list.
+
+> **`.env.example` is a template — the app never reads it.** Copy it to `.env`
+> first. `python scripts/check_llm.py` diagnoses the whole chain: whether `.env`
+> loaded, whether the key authenticates, **which model ids your key can actually
+> see** (don't guess — they change), whether JSON mode works, and whether
+> embeddings are reachable.
+
+### Google AI Studio (Gemini) keys
+
+A Gemini key is not tied to one model; it grants your project access to the
+Gemini family. Use Google's OpenAI-compatible endpoint — the `/openai/` segment
+and the trailing slash both matter:
+
+```dotenv
+LLM_API_KEY=AIza...
+LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+LLM_MODEL=gemini-2.0-flash
+LLM_STRONG_MODEL=gemini-2.5-pro
+LLM_MAX_CONCURRENCY=2      # free tier is rate-limited per minute
+EMBEDDING_BACKEND=local
+```
+
+Stage 5 fans out one call per period, so on a free tier keep
+`LLM_MAX_CONCURRENCY=2` — the client already retries 429s with jittered backoff,
+but staying under the limit is faster than being throttled.
+
+| Variable | Default | Notes |
+|---|---|---|
+| `LLM_API_KEY` | — | Empty ⇒ deterministic offline mock |
+| `LLM_BASE_URL` | `https://openrouter.ai/api/v1` | Any OpenAI-compatible base |
+| `LLM_MODEL` / `LLM_STRONG_MODEL` | flash / sonnet | Cheap tier / quality tier |
+| `LLM_MAX_CONCURRENCY` | `4` | Fan-out ceiling |
+| `EMBEDDING_BACKEND` | `auto` | `auto` · `api` · `local` |
+| `FAITHFULNESS_THRESHOLD` | `0.35` | Tuned for the local embedder |
+| `TKP_ORCHESTRATOR` | `auto` | `auto` · `langgraph` · `sequential` |
+| `TKP_OFFLINE` | `0` | Force the mock provider |
+
+---
+
+## Testing
+
+```bash
+pytest -q        # 23 tests, hermetic — no network, no API key
+```
+
+| File | Covers |
+|---|---|
+| `test_parsing.py` | Heading detection, equation density, stable section ids, unsupported files |
+| `test_rag.py` | Every chunk anchors to a real section; retrieval hits the right section; citations are the chunks the model saw |
+| `test_faithfulness.py` | Grounded > fabricated by a margin; fabrications flagged; **pedagogy exempted**; mixed text split correctly |
+| `test_pipeline.py` | All ten stages produce output; package round-trips its schema; teacher constraints honoured; activities fit their periods; marks add up; manifest timings; PDFs render; **progress monotonic to 100** |
+| `test_cross_domain.py` | Humanities chapter runs end to end; domain lenses differ |
+
+---
+
+## Deployment
+
+**Render** (`render.yaml` provided — API + UI as two services):
+
+```bash
+render blueprint launch        # set LLM_API_KEY in the dashboard
+```
+
+**Docker:**
+
+```bash
+docker build -t teacher-ai . && docker run -p 8000:8000 --env-file .env teacher-ai
+```
+
+**Streamlit Cloud:** point it at `ui/streamlit_app.py` and set `LLM_API_KEY` +
+`EMBEDDING_BACKEND=local` in secrets.
+
+The Streamlit UI calls `run_pipeline` in-process rather than looping back
+through HTTP. Streamlit Cloud gives one process; running a uvicorn server
+inside it to make loopback calls to itself would be theatre. The FastAPI
+gateway is the real integration surface and deploys separately.
+
+---
+
+## What is built vs. what is stubbed
+
+Stated plainly, and also machine-readable in every package under
+`run.stubbed_features`.
+
+### Built
+
+All ten stages · LangGraph orchestration with a fallback executor · cost-aware
+parse routing for PDF/DOCX/PPTX/TXT/MD · structure-aware chunking with section
+anchors · hybrid dense+BM25 retrieval · citation traceability on every generated
+artifact · Pydantic-schema-constrained generation with a bounded self-repair
+loop · a calibrated grounding check with pedagogy carve-out · ~20 deterministic
+cross-artifact rule checks · SSE progress streaming with weighted monotonic
+progress · concurrent per-period generation · disk response cache · retry with
+jittered backoff · per-stage token/cost accounting · JSON + 3 rendered PDFs ·
+FastAPI + Streamlit + CLI · 23 hermetic tests.
+
+### Deliberately not built
+
+| Feature | Status | Why |
+|---|---|---|
+| **OCR for scanned PDFs** | Routing detects and rejects them with a clear message; no extraction path | NCERT chapters are born-digital text. A real OCR path needs a vision model and a table/equation reconstruction layer — a project of its own |
+| **Curriculum board alignment** | `CURRICULUM_BOARD` config flag, passed into prompts; no mapping or scoring | Genuine CBSE/ICSE alignment needs the actual curriculum framework as a second corpus |
+| **Multilingual generation** | Prompt-level only (`language` propagates); unevaluated | Would need native-speaker evaluation to claim honestly |
+| **Semantic figure/equation extraction** | Figure inventory + equation density; no LaTeX or diagram semantics | Needs a vision model; equation density is enough to drive routing and the STEM lens |
+| **NLI entailment for faithfulness** | Embedding similarity only | The correct upgrade, and the honest limitation of the current check. The seam is in `FaithfulnessChecker` |
+| **Persistent storage** | In-memory run registry; artifacts on local disk | Single-process demo. Swapping to Redis + object storage is a two-file change |
+
+The samples in `/samples` regenerate with `python scripts/generate_samples.py`.
+**If they were produced without an `LLM_API_KEY` they contain mock placeholder
+text**, and `samples/README.md` says so — regenerate with a real key before
+treating them as content samples.
+
+---
+
+## Design decisions and trade-offs
+
+**A fixed DAG, not an autonomous agent.** The dependency order is known. An
+agent that rediscovers it every run adds non-determinism and cost for no
+reliability gain.
+
+**Generate from the knowledge base, not the raw document.** One clean grounding
+boundary; small, cheap per-stage prompts; a reference corpus for validation.
+Cost: an extraction miss propagates. Mitigated by windowed extraction, the
+strong-model tier on Stage 3, and coverage checks in Stage 9.
+
+**A thin LLM client instead of a framework chat model.** The pipeline needs
+"prompt in, schema-valid JSON out" plus retry, cache and accounting. Keeping
+that explicit makes the repair loop debuggable — which is the part worth
+defending in an interview.
+
+**One call per period rather than one call for all periods.** More calls, more
+tokens. Buys fault isolation, higher per-period quality, and bounded wall clock.
+
+**Repair the plan in code, not by re-prompting.** Contiguous numbering, period
+caps and unscheduled core concepts are structural invariants. Code enforces
+them deterministically and for free; a re-prompt costs money and may fail again.
+
+**Local TF-IDF as the default embedder.** Zero cost, zero setup, works offline,
+and — after calibration — genuinely discriminates. It is weaker on paraphrase
+than a real embedding model, which is why `EMBEDDING_BACKEND=api` exists and
+why the limitation is documented rather than buried.
+
+**Degradable stages continue on failure.** A partial package with an honest
+validation error beats a 500. The teacher still gets a lesson plan.
+
+---
+
+## Repository layout
+
+```
+app/
+  api.py                    FastAPI gateway (upload · start · SSE · download)
+  cli.py                    command-line entry point
+  config.py                 env-driven settings, no hardcoded constants
+  prompts.py                role prompts · grounding contract · domain lenses
+  schemas/                  Pydantic v2 contracts for every stage
+    base · document · knowledge · teaching · package
+  llm/
+    client.py               retry · cache · concurrency · usage accounting
+    structured.py           schema-constrained generation + self-repair loop
+    mock.py                 deterministic offline provider (schema walker)
+  parsing/
+    router.py               cost-aware parse routing
+    common.py               heading detection · section assembly
+    pdf_parser · office_parser · text_parser
+  rag/
+    chunker.py              structure-aware chunking (section-anchored)
+    embedder.py             API embedder + calibrated local TF-IDF fallback
+    store.py                hybrid dense + BM25 vector store
+    retriever.py            retrieval + citation minting
+  stages/                   s01 … s10, one file per stage
+  validation/
+    faithfulness.py         claim segmentation + grounding score
+    rules.py                deterministic cross-artifact checks
+  orchestrator/
+    graph.py                LangGraph runner + sequential fallback
+    state.py                PipelineState · TeachingPreferences
+    events.py               weighted progress bus (SSE source)
+  publishing/pdf_render.py  Lesson Plan · Teacher Guide · Assessment Book
+ui/streamlit_app.py
+scripts/generate_samples.py
+samples/                    committed sample packages
+tests/                      23 hermetic tests + STEM & humanities fixtures
+```

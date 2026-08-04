@@ -1,0 +1,882 @@
+{
+  "tkp_version": "1.0",
+  "run": {
+    "run_id": "a48a46b1c0ee",
+    "created_at": "2026-08-02T06:15:20.139897Z",
+    "model": "mock:deterministic",
+    "embedding_backend": "local:tfidf",
+    "orchestrator": "langgraph",
+    "stage_timings": [
+      {
+        "stage": "document_intelligence",
+        "seconds": 0.018,
+        "llm_calls": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached": 0
+      },
+      {
+        "stage": "classification",
+        "seconds": 0.002,
+        "llm_calls": 1,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached": 0
+      },
+      {
+        "stage": "knowledge_extraction",
+        "seconds": 0.006,
+        "llm_calls": 1,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached": 0
+      },
+      {
+        "stage": "teaching_planner",
+        "seconds": 0.002,
+        "llm_calls": 1,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached": 0
+      },
+      {
+        "stage": "content_generation",
+        "seconds": 0.01,
+        "llm_calls": 2,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached": 0
+      },
+      {
+        "stage": "activity_generation",
+        "seconds": 0.005,
+        "llm_calls": 1,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached": 0
+      },
+      {
+        "stage": "assessment_generation",
+        "seconds": 0.009,
+        "llm_calls": 2,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached": 0
+      },
+      {
+        "stage": "gap_analysis",
+        "seconds": 0.012,
+        "llm_calls": 1,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached": 0
+      },
+      {
+        "stage": "validation",
+        "seconds": 0.012,
+        "llm_calls": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached": 0
+      },
+      {
+        "stage": "publishing",
+        "seconds": 0.07,
+        "llm_calls": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached": 0
+      }
+    ],
+    "total_seconds": 0.15,
+    "estimated_cost_usd": 0.0,
+    "stubbed_features": [
+      "OCR for scanned PDFs (routing exists, extraction not implemented)",
+      "curriculum board alignment (config flag only)",
+      "multilingual generation (prompt-level only, unevaluated)",
+      "figure/equation semantic extraction (inventory + density only)"
+    ]
+  },
+  "document": {
+    "filename": "humanities_nationalism.txt",
+    "file_type": "txt",
+    "page_count": 1,
+    "word_count": 332,
+    "has_embedded_images": false,
+    "has_tables": false,
+    "equation_density": 0.0,
+    "detected_profile": "mostly_text",
+    "parser_used": "plaintext",
+    "title": "1.1 The French Revolution and the Idea of the Nation"
+  },
+  "classification": {
+    "subject": "[mock] subject: nation / europe",
+    "sub_discipline": "[mock] sub discipline: revolutions / language",
+    "grade": "Class 10",
+    "grade_confidence": 1.0,
+    "difficulty": "advanced",
+    "topic": "[mock] topic: language / nationalism",
+    "chapter": "[mock] chapter: nation / europe",
+    "category": "[mock] category: nationalism / idea -- textbook_chapter | research_paper | lecture_notes | slides | other",
+    "language": "[mock] language: nationalism / idea",
+    "domain_type": "language",
+    "rationale": "[mock] rationale: french / middle"
+  },
+  "knowledge": {
+    "learning_objectives": [
+      "[mock] learning objectives: class / idea"
+    ],
+    "prerequisites": [
+      "[mock] prerequisites: french / page"
+    ],
+    "concepts": [
+      {
+        "source_section_ids": [
+          "[mock] source section ids: middle / europe",
+          "[mock] source section ids: middle / europe"
+        ],
+        "source_quote": "[mock] source quote: europe / nation -- Verbatim span from the source document supporting this item.",
+        "name": "[mock] name: french / page",
+        "explanation": "[mock] explanation: classes / national",
+        "depth": "supporting",
+        "prerequisite_concepts": [
+          "[mock] prerequisite concepts: europe / nation",
+          "[mock] prerequisite concepts: europe / nation"
+        ]
+      }
+    ],
+    "definitions": [
+      {
+        "source_section_ids": [
+          "[mock] source section ids: europe / nation",
+          "[mock] source section ids: europe / nation"
+        ],
+        "source_quote": "[mock] source quote: nation / none -- Verbatim span from the source document supporting this item.",
+        "term": "[mock] term: page / class",
+        "definition": "[mock] definition: idea / french"
+      }
+    ],
+    "formulae": [
+      {
+        "source_section_ids": [
+          "[mock] source section ids: middle / europe",
+          "[mock] source section ids: middle / europe"
+        ],
+        "source_quote": "[mock] source quote: europe / nation -- Verbatim span from the source document supporting this item.",
+        "name": "[mock] name: french / page",
+        "expression": "[mock] expression: class / idea",
+        "variables": {},
+        "conditions": "[mock] conditions: class / idea"
+      }
+    ],
+    "keywords": [
+      "[mock] keywords: classes / national"
+    ],
+    "examples": [
+      {
+        "source_section_ids": [
+          "[mock] source section ids: middle / europe",
+          "[mock] source section ids: middle / europe"
+        ],
+        "source_quote": "[mock] source quote: europe / nation -- Verbatim span from the source document supporting this item.",
+        "title": "[mock] title: nationalism / section",
+        "problem": "[mock] problem: page / class",
+        "solution_outline": "[mock] solution outline: french / page"
+      }
+    ],
+    "applications": [
+      "[mock] applications: nation / none"
+    ],
+    "misconceptions": [
+      {
+        "source_section_ids": [
+          "[mock] source section ids: nation / none",
+          "[mock] source section ids: nation / none"
+        ],
+        "source_quote": "[mock] source quote: none / middle -- Verbatim span from the source document supporting this item.",
+        "statement": "[mock] statement: nation / none -- What students wrongly believe.",
+        "correction": "[mock] correction: french / page",
+        "why_it_happens": "[mock] why it happens: section / classes"
+      }
+    ]
+  },
+  "teaching_plan": {
+    "period_count": 2,
+    "default_period_minutes": 40,
+    "periods": [
+      {
+        "period_number": 1,
+        "title": "[mock] title: period / nation",
+        "duration_minutes": 40,
+        "objectives": [
+          "[mock] objectives: class / mock",
+          "[mock] objectives: class / mock"
+        ],
+        "concepts_covered": [
+          "[mock] concepts covered: learning / prerequisites",
+          "[mock] concepts covered: learning / prerequisites"
+        ],
+        "bloom_focus": "understand",
+        "pedagogical_strategy": "[mock] pedagogical strategy: nation / assumed -- e.g. 'concrete-to-abstract via demonstration then formalism'",
+        "rationale": "[mock] rationale: objectives / chapter"
+      },
+      {
+        "period_number": 2,
+        "title": "[mock] title: period / nation",
+        "duration_minutes": 40,
+        "objectives": [
+          "[mock] objectives: class / mock",
+          "[mock] objectives: class / mock"
+        ],
+        "concepts_covered": [
+          "[mock] concepts covered: learning / prerequisites",
+          "[mock] concepts covered: learning / prerequisites"
+        ],
+        "bloom_focus": "understand",
+        "pedagogical_strategy": "[mock] pedagogical strategy: nation / assumed -- e.g. 'concrete-to-abstract via demonstration then formalism'",
+        "rationale": "[mock] rationale: objectives / chapter"
+      }
+    ],
+    "sequencing_rationale": "[mock] sequencing rationale: objectives / chapter",
+    "pacing_notes": "[mock] pacing notes: class / mock",
+    "prerequisite_recap_needed": [
+      "[mock] prerequisite recap needed: period / nation",
+      "[mock] prerequisite recap needed: period / nation"
+    ],
+    "total_minutes": 80
+  },
+  "classroom_content": [
+    {
+      "period_number": 1,
+      "entry_ticket": "[mock] entry ticket: section / mock -- 3-5 minute warm-up that activates prior knowledge",
+      "teacher_script": "[mock] teacher script: middle / french -- What the teacher actually says/does, in sequence",
+      "blackboard_notes": [
+        "[mock] blackboard notes: period / idea",
+        "[mock] blackboard notes: period / idea"
+      ],
+      "classroom_activity_ref": "a01",
+      "checkpoint_questions": [
+        {
+          "question": "[mock] question: class / nationalism",
+          "expected_answer": "[mock] expected answer: mock / page",
+          "timing": "[mock] timing: page / none -- when to ask it",
+          "if_students_struggle": "[mock] if students struggle: class / nationalism"
+        },
+        {
+          "question": "[mock] question: class / nationalism",
+          "expected_answer": "[mock] expected answer: mock / page",
+          "timing": "[mock] timing: page / none -- when to ask it",
+          "if_students_struggle": "[mock] if students struggle: class / nationalism"
+        }
+      ],
+      "exit_ticket": "[mock] exit ticket: nationalism / middle",
+      "homework": "[mock] homework: class / nationalism",
+      "mentor_moment": "[mock] mentor moment: classes / nation -- Short motivational anecdote tied to the topic",
+      "teaching_aids": [
+        "[mock] teaching aids: nation / period",
+        "[mock] teaching aids: nation / period"
+      ]
+    },
+    {
+      "period_number": 2,
+      "entry_ticket": "[mock] entry ticket: french / class -- 3-5 minute warm-up that activates prior knowledge",
+      "teacher_script": "[mock] teacher script: period / idea -- What the teacher actually says/does, in sequence",
+      "blackboard_notes": [
+        "[mock] blackboard notes: section / mock",
+        "[mock] blackboard notes: section / mock"
+      ],
+      "classroom_activity_ref": "a02",
+      "checkpoint_questions": [
+        {
+          "question": "[mock] question: classes / nation",
+          "expected_answer": "[mock] expected answer: class / nationalism",
+          "timing": "[mock] timing: nationalism / middle -- when to ask it",
+          "if_students_struggle": "[mock] if students struggle: classes / nation"
+        },
+        {
+          "question": "[mock] question: classes / nation",
+          "expected_answer": "[mock] expected answer: class / nationalism",
+          "timing": "[mock] timing: nationalism / middle -- when to ask it",
+          "if_students_struggle": "[mock] if students struggle: classes / nation"
+        }
+      ],
+      "exit_ticket": "[mock] exit ticket: nation / period",
+      "homework": "[mock] homework: classes / nation",
+      "mentor_moment": "[mock] mentor moment: page / none -- Short motivational anecdote tied to the topic",
+      "teaching_aids": [
+        "[mock] teaching aids: none / section",
+        "[mock] teaching aids: none / section"
+      ]
+    }
+  ],
+  "activities": {
+    "activities": [
+      {
+        "activity_id": "a01",
+        "period_number": 1,
+        "title": "[mock] title: nation / concepts",
+        "kind": "debate",
+        "duration_minutes": 20,
+        "grouping": "small_group",
+        "materials_needed": [
+          "[mock] materials needed: mock / nationalism",
+          "[mock] materials needed: mock / nationalism"
+        ],
+        "teacher_instructions": [
+          "[mock] teacher instructions: none / activity",
+          "[mock] teacher instructions: none / activity"
+        ],
+        "student_task": "[mock] student task: section / class",
+        "success_criteria": [
+          "[mock] success criteria: mock / nationalism",
+          "[mock] success criteria: mock / nationalism"
+        ],
+        "low_resource_variant": "[mock] low resource variant: concepts / none -- Fallback if the listed materials are unavailable",
+        "concepts_reinforced": [
+          "[mock] concepts reinforced: nationalism / page",
+          "[mock] concepts reinforced: nationalism / page"
+        ]
+      },
+      {
+        "activity_id": "a02",
+        "period_number": 2,
+        "title": "[mock] title: nation / concepts",
+        "kind": "debate",
+        "duration_minutes": 20,
+        "grouping": "small_group",
+        "materials_needed": [
+          "[mock] materials needed: mock / nationalism",
+          "[mock] materials needed: mock / nationalism"
+        ],
+        "teacher_instructions": [
+          "[mock] teacher instructions: none / activity",
+          "[mock] teacher instructions: none / activity"
+        ],
+        "student_task": "[mock] student task: section / class",
+        "success_criteria": [
+          "[mock] success criteria: mock / nationalism",
+          "[mock] success criteria: mock / nationalism"
+        ],
+        "low_resource_variant": "[mock] low resource variant: concepts / none -- Fallback if the listed materials are unavailable",
+        "concepts_reinforced": [
+          "[mock] concepts reinforced: nationalism / page",
+          "[mock] concepts reinforced: nationalism / page"
+        ]
+      }
+    ]
+  },
+  "assessment": {
+    "title": "[mock] title: nation / page",
+    "total_marks": 10,
+    "suggested_duration_minutes": 5,
+    "items": [
+      {
+        "item_id": "[mock] item id: answer / mock",
+        "item_type": "source_based",
+        "question": "[mock] question: nation / page",
+        "options": [
+          "[mock] options: mock / class",
+          "[mock] options: mock / class"
+        ],
+        "answer_key": "[mock] answer key: mock / class",
+        "marks": 5,
+        "bloom_level": "evaluate",
+        "difficulty": "medium",
+        "rubric": [
+          "[mock] rubric: french / none",
+          "[mock] rubric: french / none"
+        ],
+        "concepts_tested": [
+          "[mock] concepts tested: period / french",
+          "[mock] concepts tested: period / french"
+        ],
+        "solution_steps": "[mock] solution steps: idea / middle"
+      },
+      {
+        "item_id": "[mock] item id: answer / mock",
+        "item_type": "source_based",
+        "question": "[mock] question: nation / page",
+        "options": [
+          "[mock] options: mock / class",
+          "[mock] options: mock / class"
+        ],
+        "answer_key": "[mock] answer key: mock / class",
+        "marks": 5,
+        "bloom_level": "evaluate",
+        "difficulty": "medium",
+        "rubric": [
+          "[mock] rubric: french / none",
+          "[mock] rubric: french / none"
+        ],
+        "concepts_tested": [
+          "[mock] concepts tested: period / french",
+          "[mock] concepts tested: period / french"
+        ],
+        "solution_steps": "[mock] solution steps: idea / middle"
+      }
+    ],
+    "formative_items": [
+      {
+        "item_id": "[mock] item id: middle / period",
+        "item_type": "long_answer",
+        "question": "[mock] question: nation / mock",
+        "options": [
+          "[mock] options: period / none",
+          "[mock] options: period / none"
+        ],
+        "answer_key": "[mock] answer key: period / none",
+        "marks": 3,
+        "bloom_level": "remember",
+        "difficulty": "easy",
+        "rubric": [
+          "[mock] rubric: french / page",
+          "[mock] rubric: french / page"
+        ],
+        "concepts_tested": [
+          "[mock] concepts tested: items / french",
+          "[mock] concepts tested: items / french"
+        ],
+        "solution_steps": "[mock] solution steps: class / section"
+      },
+      {
+        "item_id": "[mock] item id: middle / period",
+        "item_type": "long_answer",
+        "question": "[mock] question: nation / mock",
+        "options": [
+          "[mock] options: period / none",
+          "[mock] options: period / none"
+        ],
+        "answer_key": "[mock] answer key: period / none",
+        "marks": 3,
+        "bloom_level": "remember",
+        "difficulty": "easy",
+        "rubric": [
+          "[mock] rubric: french / page",
+          "[mock] rubric: french / page"
+        ],
+        "concepts_tested": [
+          "[mock] concepts tested: items / french",
+          "[mock] concepts tested: items / french"
+        ],
+        "solution_steps": "[mock] solution steps: class / section"
+      }
+    ],
+    "marking_guidance": "[mock] marking guidance: answer / mock"
+  },
+  "gap_analysis": {
+    "gaps": [
+      {
+        "gap_id": "g01",
+        "misconception": "[mock] misconception: section / class",
+        "severity": "medium",
+        "why_it_happens": "[mock] why it happens: middle / classes",
+        "diagnostic_question": "[mock] diagnostic question: first / none",
+        "diagnostic_answer": "[mock] diagnostic answer: classes / nation",
+        "tell_tale_signs": [
+          "[mock] tell tale signs: europe / french",
+          "[mock] tell tale signs: europe / french"
+        ],
+        "remedial_action": "[mock] remedial action: chapter / europe",
+        "remediation_time_minutes": 3,
+        "related_concepts": [
+          "[mock] related concepts: first / none",
+          "[mock] related concepts: first / none"
+        ]
+      },
+      {
+        "gap_id": "g02",
+        "misconception": "[mock] misconception: section / class",
+        "severity": "medium",
+        "why_it_happens": "[mock] why it happens: middle / classes",
+        "diagnostic_question": "[mock] diagnostic question: first / none",
+        "diagnostic_answer": "[mock] diagnostic answer: classes / nation",
+        "tell_tale_signs": [
+          "[mock] tell tale signs: europe / french",
+          "[mock] tell tale signs: europe / french"
+        ],
+        "remedial_action": "[mock] remedial action: chapter / europe",
+        "remediation_time_minutes": 3,
+        "related_concepts": [
+          "[mock] related concepts: first / none",
+          "[mock] related concepts: first / none"
+        ]
+      }
+    ],
+    "prerequisite_risks": [
+      "[mock] prerequisite risks: section / class",
+      "[mock] prerequisite risks: section / class"
+    ]
+  },
+  "citations": {
+    "knowledge": [
+      {
+        "citation_id": "cite01",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "1.1 The French Revolution and the Idea of the Nation",
+        "page": null,
+        "quote": "1.1 The French Revolution and the Idea of the Nation The first clear expression of nationalism came with the French Revolution in 1789. The revolutionaries int…",
+        "relevance": 1.0
+      },
+      {
+        "citation_id": "cite02",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "1.2 The Making of Nationalism in Europe",
+        "page": null,
+        "quote": "1.2 The Making of Nationalism in Europe In the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons whose rule…",
+        "relevance": 1.0
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "1.3 Liberal Nationalism",
+        "page": null,
+        "quote": "1.3 Liberal Nationalism The term liberalism derives from the Latin root liber, meaning free. For the new middle classes liberalism stood for freedom for the in…",
+        "relevance": 1.0
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "1.4 The Revolutions of 1848",
+        "page": null,
+        "quote": "1.4 The Revolutions of 1848 In 1848 a wave of revolutions swept across Europe as food shortages and widespread unemployment brought populations in many Europea…",
+        "relevance": 1.0
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "1.5 The Nation as a Symbol",
+        "page": null,
+        "quote": "1.5 The Nation as a Symbol Artists of the eighteenth and nineteenth centuries personified nations as female figures. Marianne became the allegory of the French…",
+        "relevance": 1.0
+      }
+    ],
+    "period_1_content": [
+      {
+        "citation_id": "cite01",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "1.2 The Making of Nationalism in Europe",
+        "page": null,
+        "quote": "1.2 The Making of Nationalism in Europe In the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons whose rulers had their own autonomous territories. The aristocracy was the dominant class,…",
+        "relevance": 0.7282
+      },
+      {
+        "citation_id": "cite02",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "1.5 The Nation as a Symbol",
+        "page": null,
+        "quote": "1.5 The Nation as a Symbol Artists of the eighteenth and nineteenth centuries personified nations as female figures. Marianne became the allegory of the French nation, and Germania became the allegory of the German nation. Such personifica…",
+        "relevance": 0.515
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "1.4 The Revolutions of 1848",
+        "page": null,
+        "quote": "1.4 The Revolutions of 1848 In 1848 a wave of revolutions swept across Europe as food shortages and widespread unemployment brought populations in many European cities out on the streets. Educated middle classes demanded constitutionalism…",
+        "relevance": 0.4333
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "1.1 The French Revolution and the Idea of the Nation",
+        "page": null,
+        "quote": "1.1 The French Revolution and the Idea of the Nation The first clear expression of nationalism came with the French Revolution in 1789. The revolutionaries introduced measures that created a sense of collective identity among the French pe…",
+        "relevance": 0.427
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "1.3 Liberal Nationalism",
+        "page": null,
+        "quote": "1.3 Liberal Nationalism The term liberalism derives from the Latin root liber, meaning free. For the new middle classes liberalism stood for freedom for the individual and equality of all before the law. Politically it emphasised governmen…",
+        "relevance": 0.3529
+      }
+    ],
+    "period_2_content": [
+      {
+        "citation_id": "cite01",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "1.2 The Making of Nationalism in Europe",
+        "page": null,
+        "quote": "1.2 The Making of Nationalism in Europe In the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons whose rulers had their own autonomous territories. The aristocracy was the dominant class,…",
+        "relevance": 0.7282
+      },
+      {
+        "citation_id": "cite02",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "1.5 The Nation as a Symbol",
+        "page": null,
+        "quote": "1.5 The Nation as a Symbol Artists of the eighteenth and nineteenth centuries personified nations as female figures. Marianne became the allegory of the French nation, and Germania became the allegory of the German nation. Such personifica…",
+        "relevance": 0.515
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "1.4 The Revolutions of 1848",
+        "page": null,
+        "quote": "1.4 The Revolutions of 1848 In 1848 a wave of revolutions swept across Europe as food shortages and widespread unemployment brought populations in many European cities out on the streets. Educated middle classes demanded constitutionalism…",
+        "relevance": 0.4333
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "1.1 The French Revolution and the Idea of the Nation",
+        "page": null,
+        "quote": "1.1 The French Revolution and the Idea of the Nation The first clear expression of nationalism came with the French Revolution in 1789. The revolutionaries introduced measures that created a sense of collective identity among the French pe…",
+        "relevance": 0.427
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "1.3 Liberal Nationalism",
+        "page": null,
+        "quote": "1.3 Liberal Nationalism The term liberalism derives from the Latin root liber, meaning free. For the new middle classes liberalism stood for freedom for the individual and equality of all before the law. Politically it emphasised governmen…",
+        "relevance": 0.3529
+      }
+    ],
+    "activities": [
+      {
+        "citation_id": "cite01",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "1.5 The Nation as a Symbol",
+        "page": null,
+        "quote": "1.5 The Nation as a Symbol Artists of the eighteenth and nineteenth centuries personified nations as female figures. Marianne became the allegory of the French nation, and Germania became the allegory of the German nation. Such personifica…",
+        "relevance": 0.726
+      },
+      {
+        "citation_id": "cite02",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "1.1 The French Revolution and the Idea of the Nation",
+        "page": null,
+        "quote": "1.1 The French Revolution and the Idea of the Nation The first clear expression of nationalism came with the French Revolution in 1789. The revolutionaries introduced measures that created a sense of collective identity among the French pe…",
+        "relevance": 0.7218
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "1.4 The Revolutions of 1848",
+        "page": null,
+        "quote": "1.4 The Revolutions of 1848 In 1848 a wave of revolutions swept across Europe as food shortages and widespread unemployment brought populations in many European cities out on the streets. Educated middle classes demanded constitutionalism…",
+        "relevance": 0.4493
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "1.2 The Making of Nationalism in Europe",
+        "page": null,
+        "quote": "1.2 The Making of Nationalism in Europe In the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons whose rulers had their own autonomous territories. The aristocracy was the dominant class,…",
+        "relevance": 0.3514
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "1.3 Liberal Nationalism",
+        "page": null,
+        "quote": "1.3 Liberal Nationalism The term liberalism derives from the Latin root liber, meaning free. For the new middle classes liberalism stood for freedom for the individual and equality of all before the law. Politically it emphasised governmen…",
+        "relevance": 0.3512
+      }
+    ],
+    "assessment": [
+      {
+        "citation_id": "cite01",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "1.1 The French Revolution and the Idea of the Nation",
+        "page": null,
+        "quote": "1.1 The French Revolution and the Idea of the Nation The first clear expression of nationalism came with the French Revolution in 1789. The revolutionaries introduced measures that created a sense of collective identity among the French pe…",
+        "relevance": 0.7224
+      },
+      {
+        "citation_id": "cite02",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "1.5 The Nation as a Symbol",
+        "page": null,
+        "quote": "1.5 The Nation as a Symbol Artists of the eighteenth and nineteenth centuries personified nations as female figures. Marianne became the allegory of the French nation, and Germania became the allegory of the German nation. Such personifica…",
+        "relevance": 0.5788
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "1.4 The Revolutions of 1848",
+        "page": null,
+        "quote": "1.4 The Revolutions of 1848 In 1848 a wave of revolutions swept across Europe as food shortages and widespread unemployment brought populations in many European cities out on the streets. Educated middle classes demanded constitutionalism…",
+        "relevance": 0.3507
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "1.3 Liberal Nationalism",
+        "page": null,
+        "quote": "1.3 Liberal Nationalism The term liberalism derives from the Latin root liber, meaning free. For the new middle classes liberalism stood for freedom for the individual and equality of all before the law. Politically it emphasised governmen…",
+        "relevance": 0.3506
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "1.2 The Making of Nationalism in Europe",
+        "page": null,
+        "quote": "1.2 The Making of Nationalism in Europe In the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons whose rulers had their own autonomous territories. The aristocracy was the dominant class,…",
+        "relevance": 0.3501
+      }
+    ],
+    "gap_analysis": [
+      {
+        "citation_id": "cite01",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "1.5 The Nation as a Symbol",
+        "page": null,
+        "quote": "1.5 The Nation as a Symbol Artists of the eighteenth and nineteenth centuries personified nations as female figures. Marianne became the allegory of the French nation, and Germania became the allegory of the German nation. Such personifica…",
+        "relevance": 0.728
+      },
+      {
+        "citation_id": "cite02",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "1.4 The Revolutions of 1848",
+        "page": null,
+        "quote": "1.4 The Revolutions of 1848 In 1848 a wave of revolutions swept across Europe as food shortages and widespread unemployment brought populations in many European cities out on the streets. Educated middle classes demanded constitutionalism…",
+        "relevance": 0.5356
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "1.1 The French Revolution and the Idea of the Nation",
+        "page": null,
+        "quote": "1.1 The French Revolution and the Idea of the Nation The first clear expression of nationalism came with the French Revolution in 1789. The revolutionaries introduced measures that created a sense of collective identity among the French pe…",
+        "relevance": 0.5213
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "1.2 The Making of Nationalism in Europe",
+        "page": null,
+        "quote": "1.2 The Making of Nationalism in Europe In the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons whose rulers had their own autonomous territories. The aristocracy was the dominant class,…",
+        "relevance": 0.3518
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "1.3 Liberal Nationalism",
+        "page": null,
+        "quote": "1.3 Liberal Nationalism The term liberalism derives from the Latin root liber, meaning free. For the new middle classes liberalism stood for freedom for the individual and equality of all before the law. Politically it emphasised governmen…",
+        "relevance": 0.3517
+      }
+    ]
+  },
+  "validation": {
+    "passed": false,
+    "schema_valid": true,
+    "faithfulness_score": 0.5044,
+    "flagged_claims": [
+      {
+        "location": "period_1.checkpoint_answer",
+        "claim": "[mock] expected answer: mock / page",
+        "similarity": 0.0523,
+        "nearest_source": "[mock] name: french / page: [mock] explanation: classes / national"
+      },
+      {
+        "location": "period_1.checkpoint_answer",
+        "claim": "[mock] expected answer: mock / page",
+        "similarity": 0.0523,
+        "nearest_source": "[mock] name: french / page: [mock] explanation: classes / national"
+      },
+      {
+        "location": "period_2.mentor_moment",
+        "claim": "[mock] mentor moment: page / none -- Short motivational anecdote tied to the topic",
+        "similarity": 0.061,
+        "nearest_source": "[mock] source quote: nation / none -- Verbatim span from the source document supporting this item."
+      },
+      {
+        "location": "period_2.blackboard_notes",
+        "claim": "[mock] blackboard notes: section / mock [mock] blackboard notes: section / mock",
+        "similarity": 0.0806,
+        "nearest_source": "[mock] title: nationalism / section: [mock] problem: page / class [mock] solution outline: french / page"
+      },
+      {
+        "location": "assessment.[mock] item id: answer / mock.solution",
+        "claim": "[mock] solution steps: idea / middle",
+        "similarity": 0.3348,
+        "nearest_source": "[mock] term: page / class: [mock] definition: idea / french"
+      },
+      {
+        "location": "assessment.[mock] item id: answer / mock.solution",
+        "claim": "[mock] solution steps: idea / middle",
+        "similarity": 0.3348,
+        "nearest_source": "[mock] term: page / class: [mock] definition: idea / french"
+      }
+    ],
+    "coverage": {
+      "core_concepts": 1.0,
+      "objectives": 0.0,
+      "periods_with_content": 1.0,
+      "concepts_assessed": 1.0,
+      "claims_checked": 20.0,
+      "claims_exempted_as_pedagogy": 2.0
+    },
+    "issues": [
+      {
+        "check": "objective_coverage",
+        "severity": "warning",
+        "message": "Only 0/1 learning objectives are reflected in the period plan.",
+        "location": null,
+        "evidence": null
+      },
+      {
+        "check": "faithfulness",
+        "severity": "error",
+        "message": "6/20 subject-matter statements (30%) fall below the grounding threshold (0.35). Review flagged_claims before classroom use.",
+        "location": null,
+        "evidence": null
+      },
+      {
+        "check": "faithfulness_location",
+        "severity": "warning",
+        "message": "Lowest-grounded artifact: period_1.checkpoint_answer (mean 0.05).",
+        "location": "period_1.checkpoint_answer",
+        "evidence": null
+      },
+      {
+        "check": "faithfulness_location",
+        "severity": "warning",
+        "message": "Lowest-grounded artifact: period_2.mentor_moment (mean 0.06).",
+        "location": "period_2.mentor_moment",
+        "evidence": null
+      },
+      {
+        "check": "faithfulness_location",
+        "severity": "warning",
+        "message": "Lowest-grounded artifact: period_2.blackboard_notes (mean 0.08).",
+        "location": "period_2.blackboard_notes",
+        "evidence": null
+      }
+    ]
+  }
+}

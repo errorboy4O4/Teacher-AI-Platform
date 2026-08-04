@@ -1,0 +1,28 @@
+# Chapter 6: Life Processes
+## 6.1 What are Life Processes?
+The maintenance functions of living organisms must go on even when they are not doing anything particular.
+The processes which together perform this maintenance job are called life processes. Nutrition, respiration,
+transportation and excretion are the basic life processes.
+
+## 6.2 Nutrition
+Autotrophic nutrition is the mode in which organisms make their own food from simple inorganic substances.
+Green plants carry out photosynthesis using carbon dioxide and water in the presence of sunlight and chlorophyll.
+The overall equation is 6CO2 + 6H2O -> C6H12O6 + 6O2.
+Stomata are tiny pores on the leaf surface through which gaseous exchange occurs. Guard cells control the
+opening and closing of stomata.
+
+## 6.3 Respiration
+Respiration is the process of breaking down glucose to release energy. In aerobic respiration glucose is
+broken down completely in the presence of oxygen, releasing carbon dioxide, water and a large amount of energy.
+In anaerobic respiration, as in yeast, glucose is converted into ethanol and carbon dioxide.
+The energy released is stored in the form of ATP.
+
+## 6.4 Transportation
+In human beings blood is the fluid connective tissue that transports substances. The heart is a muscular organ
+with four chambers which prevents the mixing of oxygenated and deoxygenated blood.
+In plants, xylem transports water and minerals from the roots to the leaves, while phloem transports the
+products of photosynthesis from the leaves to other parts of the plant.
+
+## 6.5 Excretion
+Excretion is the biological process of removing harmful metabolic wastes from the body.
+The kidney is the basic excretory organ in human beings; the filtration unit of the kidney is the nephron.
