@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Teacher AI Platform
 
 Converts a raw educational document (NCERT chapter, lecture notes, slides, a
@@ -637,3 +638,6 @@ scripts/generate_samples.py
 samples/                    committed sample packages
 tests/                      23 hermetic tests + STEM & humanities fixtures
 ```
+=======
+# Teacher-AI-Platform
+>>>>>>> 800cd044997461e3bf5025f3e7bcd3b764932ef8
