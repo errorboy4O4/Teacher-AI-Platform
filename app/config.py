@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Optional
 
 # Load .env before any Settings field default is evaluated. Without this the
 # dataclass field factories below read a bare environment and every value
@@ -25,6 +26,11 @@ def _env(key: str, default: str = "") -> str:
 def _env_bool(key: str, default: bool = False) -> bool:
     v = _env(key)
     return default if not v else v.lower() in {"1", "true", "yes", "on"}
+
+
+def _env_float(key: str) -> Optional[float]:
+    v = _env(key)
+    return float(v) if v else None
 
 
 @dataclass
@@ -49,9 +55,11 @@ class Settings:
     max_retries: int = field(default_factory=lambda: int(_env("LLM_MAX_RETRIES", "3")))
     max_concurrency: int = field(default_factory=lambda: int(_env("LLM_MAX_CONCURRENCY", "4")))
 
-    # Price per 1M tokens, for the cost line in the run manifest.
-    price_in_per_m: float = field(default_factory=lambda: float(_env("LLM_PRICE_IN", "0.10")))
-    price_out_per_m: float = field(default_factory=lambda: float(_env("LLM_PRICE_OUT", "0.40")))
+    # Price per 1M tokens, for the cost line in the run manifest. No default:
+    # a price that does not belong to LLM_MODEL yields an invented USD figure,
+    # so unset means "cost not computed".
+    price_in_per_m: Optional[float] = field(default_factory=lambda: _env_float("LLM_PRICE_IN"))
+    price_out_per_m: Optional[float] = field(default_factory=lambda: _env_float("LLM_PRICE_OUT"))
 
     # ---- Embeddings ---------------------------------------------------
     # "auto" -> use the API embedding model if reachable, else local TF-IDF.

@@ -63,7 +63,10 @@ class LLMUsage:
         self.completion_tokens += other.completion_tokens
         self.retries += other.retries
 
-    def cost(self, s: Settings) -> float:
+    def cost(self, s: Settings) -> Optional[float]:
+        """USD estimate, or None when no price is configured for the model."""
+        if s.price_in_per_m is None or s.price_out_per_m is None:
+            return None
         return (self.prompt_tokens / 1e6) * s.price_in_per_m + (
             self.completion_tokens / 1e6
         ) * s.price_out_per_m

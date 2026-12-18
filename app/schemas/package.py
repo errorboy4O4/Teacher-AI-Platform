@@ -84,7 +84,10 @@ class RunManifest(TKPModel):
     orchestrator: str = ""
     stage_timings: list[StageTiming] = Field(default_factory=list)
     total_seconds: float = 0.0
-    estimated_cost_usd: float = 0.0
+    estimated_cost_usd: Optional[float] = Field(
+        default=None,
+        description="None when LLM_PRICE_IN / LLM_PRICE_OUT are not configured",
+    )
     stubbed_features: list[str] = Field(default_factory=list)
 
 
