@@ -22,7 +22,8 @@ import json
 import logging
 import random
 import time
-from dataclasses import dataclass
+from collections import Counter
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Optional
 
@@ -55,6 +56,9 @@ class LLMUsage:
     prompt_tokens: int = 0
     completion_tokens: int = 0
     retries: int = 0
+    # Which model answered each request (cache hits included). With a fallback
+    # chain this can differ from the configured model.
+    by_model: Counter[str] = field(default_factory=Counter)
 
     def merge(self, other: "LLMUsage") -> None:
         self.calls += other.calls
@@ -62,17 +66,24 @@ class LLMUsage:
         self.prompt_tokens += other.prompt_tokens
         self.completion_tokens += other.completion_tokens
         self.retries += other.retries
+        self.by_model += other.by_model
 
     def cost(self, s: Settings) -> Optional[float]:
-        """USD estimate, or None when no price is configured for the model."""
+        """USD estimate, or None when it cannot be known.
+
+        LLM_PRICE_IN / LLM_PRICE_OUT describe LLM_MODEL, so there is no honest
+        figure if a strong-tier or fallback model answered any request.
+        """
         if s.price_in_per_m is None or s.price_out_per_m is None:
+            return None
+        if set(self.by_model) - {s.model}:
             return None
         return (self.prompt_tokens / 1e6) * s.price_in_per_m + (
             self.completion_tokens / 1e6
         ) * s.price_out_per_m
 
     def snapshot(self) -> "LLMUsage":
-        return LLMUsage(**self.__dict__)
+        return replace(self, by_model=Counter(self.by_model))
 
     def delta(self, before: "LLMUsage") -> "LLMUsage":
         return LLMUsage(
@@ -81,6 +92,7 @@ class LLMUsage:
             prompt_tokens=self.prompt_tokens - before.prompt_tokens,
             completion_tokens=self.completion_tokens - before.completion_tokens,
             retries=self.retries - before.retries,
+            by_model=self.by_model - before.by_model,
         )
 
 
@@ -160,7 +172,10 @@ class LLMClient:
         if cache_path.exists():
             self.usage.cached += 1
             log.debug("cache hit  %s  (%s)", tag, cache_path.name)
-            return json.loads(cache_path.read_text())["content"]
+            entry = json.loads(cache_path.read_text())
+            if entry.get("model"):
+                self.usage.by_model[entry["model"]] += 1
+            return entry["content"]
 
         if self._mock is not None:
             content = self._mock.generate(system=system, user=user, tag=tag)
@@ -168,20 +183,24 @@ class LLMClient:
             self.usage.calls += 1
             return content
 
-        content = await self._post_with_fallback(payload, tag=tag)
-        # ponytail: cache key names the primary model even when a fallback
-        # answered - harmless for content reuse, fix by returning the model
-        # used if per-model cache attribution ever matters.
-        cache_path.write_text(json.dumps({"content": content}))
+        content, answered_by = await self._post_with_fallback(payload, tag=tag, tier=tier)
+        self.usage.by_model[answered_by] += 1
+        # The key names the primary model; the entry names the one that answered.
+        cache_path.write_text(json.dumps({"content": content, "model": answered_by}))
         return content
 
-    async def _post_with_fallback(self, payload: dict[str, Any], tag: str) -> str:
-        """Try each model in the chain; move on when one is rate-limited or down."""
-        chain = self.s.model_chain()
+    async def _post_with_fallback(
+        self, payload: dict[str, Any], tag: str, tier: str = "fast"
+    ) -> tuple[str, str]:
+        """Try each model in the chain; move on when one is rate-limited or down.
+
+        Returns (content, model that answered).
+        """
+        chain = self.s.model_chain(tier)
         last_err: Exception | None = None
         for i, model in enumerate(chain):
             try:
-                return await self._post_with_retry({**payload, "model": model}, tag=tag)
+                return await self._post_with_retry({**payload, "model": model}, tag=tag), model
             except LLMError as exc:
                 if not exc.fallbackable:
                     raise  # bad key/payload: another model will not help

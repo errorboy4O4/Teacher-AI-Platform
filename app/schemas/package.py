@@ -82,7 +82,11 @@ class StageTiming(TKPModel):
 class RunManifest(TKPModel):
     run_id: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    model: str = ""
+    model: str = Field(default="", description="Model(s) that answered, most used first")
+    models_used: dict[str, int] = Field(
+        default_factory=dict,
+        description="Requests answered per model, including fallbacks and cache hits",
+    )
     embedding_backend: str = ""
     orchestrator: str = ""
     stage_timings: list[StageTiming] = Field(default_factory=list)

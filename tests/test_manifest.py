@@ -37,3 +37,22 @@ def test_cost_covers_this_run_not_the_whole_process(monkeypatch):
     monkeypatch.setattr(get_llm().usage, "prompt_tokens", 5_000_000)   # earlier run
     state = asyncio.run(run_pipeline(str(DOC)))
     assert state.manifest.estimated_cost_usd == 0.0
+
+
+def test_manifest_names_the_models_that_answered(monkeypatch):
+    """Configured model and answering model differ when a fallback kicks in."""
+    import app.orchestrator.graph as graph
+
+    real_stage = graph.s02.run
+
+    async def stage_answered_by_backup(state, bus):
+        get_llm().usage.by_model["backup"] += 1
+        await real_stage(state, bus)
+
+    monkeypatch.setattr(graph, "PIPELINE", [
+        (n, stage_answered_by_backup if n == "classification" else f, c)
+        for n, f, c in graph.PIPELINE])
+    monkeypatch.setenv("TKP_ORCHESTRATOR", "sequential")
+    state = asyncio.run(run_pipeline(str(DOC)))
+    run = json.loads(Path(state.artifacts["package_json"]).read_text(encoding="utf-8"))["run"]
+    assert run["models_used"] == {"backup": 1} and run["model"] == "backup"
