@@ -232,7 +232,7 @@ async def run_pipeline(
         "Teacher Knowledge Package ready",
         run_id=state.run_id,
         output_dir=state.artifacts.get("package_json", ""),
-        faithfulness=state.validation.faithfulness_score,
+        topical_grounding=state.validation.topical_grounding_score,
         passed=state.validation.passed,
         seconds=state.manifest.total_seconds,
         cost_usd=state.manifest.estimated_cost_usd,

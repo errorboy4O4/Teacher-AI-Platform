@@ -3,8 +3,8 @@
 The most important stage in the system: everything downstream is generated
 *from this object*, not from the raw document. That is deliberate.
 
-  * It forces one clean grounding boundary. If the knowledge base is faithful,
-    the generation stages inherit faithfulness by construction.
+  * It forces one clean grounding boundary: later stages work from one
+    extracted, source-anchored object instead of re-reading the chapter.
   * It gives Stage 9 a reference corpus to score generated content against.
   * It keeps the per-period prompts small and cheap.
 

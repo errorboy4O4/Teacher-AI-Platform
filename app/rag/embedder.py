@@ -5,7 +5,7 @@ local TF-IDF + SVD (LSA) vectoriser if no key is present or the call fails.
 
 The fallback is not just a stub: TF-IDF/LSA cosine similarity over a
 single-document corpus is a legitimate lexical-semantic signal, and it keeps
-the faithfulness check in Stage 9 working offline and at zero cost. Its
+the topical grounding check in Stage 9 working offline and at zero cost. Its
 limitation (weak on pure paraphrase) is stated in the README.
 """
 
@@ -41,7 +41,7 @@ class LocalTfidfEmbedder(Embedder):
     """TF-IDF over word (1-2) and character (3-5) n-grams.
 
     Two calibration decisions, both driven by measurement rather than taste
-    (see ``tests/test_faithfulness.py``, which locks the behaviour in):
+    (see ``tests/test_topical_grounding.py``, which locks the behaviour in):
 
     1. **No SVD on small corpora.** A single chapter yields tens of chunks, so
        ``TruncatedSVD`` can only keep a handful of components and the resulting

@@ -74,7 +74,10 @@ class Settings:
     retrieval_top_k: int = field(default_factory=lambda: int(_env("RETRIEVAL_TOP_K", "6")))
 
     # ---- Validation ----------------------------------------------------
-    faithfulness_threshold: float = field(default_factory=lambda: float(_env("FAITHFULNESS_THRESHOLD", "0.35")))
+    # FAITHFULNESS_THRESHOLD is the deprecated name; it still works, and the
+    # new name wins when both are set.
+    topical_grounding_threshold: float = field(default_factory=lambda: float(
+        _env("TOPICAL_GROUNDING_THRESHOLD") or _env("FAITHFULNESS_THRESHOLD") or "0.35"))
 
     # ---- Runtime -------------------------------------------------------
     offline: bool = field(default_factory=lambda: _env_bool("TKP_OFFLINE", False))
@@ -111,6 +114,12 @@ settings = Settings()
 def startup_warnings() -> list[str]:
     """Human-readable configuration problems, surfaced by the API and the UI."""
     warnings: list[str] = []
+    if _env("FAITHFULNESS_THRESHOLD"):
+        warnings.append(
+            "FAITHFULNESS_THRESHOLD is deprecated (the check measures topical "
+            "similarity, not faithfulness). It still works; rename it to "
+            "TOPICAL_GROUNDING_THRESHOLD."
+        )
     if not settings.has_api_key:
         warnings.append(
             "No LLM_API_KEY found - running the deterministic mock provider."

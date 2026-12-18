@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Literal, Optional
 
-from pydantic import Field
+from pydantic import AliasChoices, Field
 
 from app.schemas.base import TKPModel
 from app.schemas.document import DocumentMetadata
@@ -41,9 +41,12 @@ class ValidationIssue(TKPModel):
 class ValidationReport(TKPModel):
     passed: bool = True
     schema_valid: bool = True
-    faithfulness_score: float = Field(
+    topical_grounding_score: float = Field(
         default=0.0,
-        description="Mean max-similarity of generated factual claims vs. source-grounded corpus",
+        # Packages written before the rename still load.
+        validation_alias=AliasChoices("topical_grounding_score", "faithfulness_score"),
+        description="Mean max cosine similarity of generated factual claims to the source "
+                    "corpus. Topical overlap only - it does not measure truth.",
     )
     flagged_claims: list[dict[str, Any]] = Field(default_factory=list)
     coverage: dict[str, float] = Field(default_factory=dict)

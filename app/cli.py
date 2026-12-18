@@ -79,7 +79,7 @@ async def _main(args: argparse.Namespace) -> int:
           f"activities={len(state.activities.activities)}  "
           f"items={len(state.assessment.items)}  gaps={len(state.gaps.gaps)}")
     print(f"  validation: {'PASS' if v.passed else 'FAIL'}  "
-          f"grounding={v.faithfulness_score:.3f}  "
+          f"topical_grounding={v.topical_grounding_score:.3f}  "
           f"errors={v.error_count} warnings={v.warning_count}")
     cost = state.manifest.estimated_cost_usd
     print(f"  time={state.manifest.total_seconds}s  "

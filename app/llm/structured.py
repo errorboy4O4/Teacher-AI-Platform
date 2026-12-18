@@ -9,7 +9,7 @@ Flow:
 This is the single choke point through which *all* generated content enters the
 system, which is what makes Stage 9 meaningful: by the time validation runs,
 schema conformance is already guaranteed, so the report can focus on the
-interesting question (faithfulness) rather than on parse errors.
+interesting question (topical grounding) rather than on parse errors.
 """
 
 from __future__ import annotations
