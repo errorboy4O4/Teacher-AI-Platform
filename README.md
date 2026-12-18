@@ -429,10 +429,28 @@ stage. `estimated_cost_usd` is tokens × the `LLM_PRICE_IN` / `LLM_PRICE_OUT` yo
 configured for `LLM_MODEL`. It is `null` when they are unset or when any other
 model answered — the code never guesses a price.
 
-> **No live-run receipt is shown here yet.** The committed samples came from the
-> offline mock provider, so their manifests say `mock:deterministic` with zero
-> tokens. A real excerpt belongs here once the samples are regenerated with a
-> working key.
+This one is copied from
+[`samples/science_life_processes.json`](samples/science_life_processes.json), shortened to one stage:
+
+```json
+"run": {
+  "run_id": "0a8f5c8ac881",
+  "created_at": "2026-12-18T07:46:43.922938Z",
+  "model": "gemini-3-flash-preview",
+  "models_used": {
+    "gemini-3-flash-preview": 13
+  },
+  "embedding_backend": "local:tfidf",
+  "orchestrator": "langgraph",
+  "total_seconds": 297.77,
+  "estimated_cost_usd": 0.149453,
+  "stage_timings": [ ..., {"stage": "content_generation", "seconds": 64.703, "llm_calls": 6, "prompt_tokens": 12880, "completion_tokens": 10686, "cached": 0}, ... ]
+}
+```
+
+The whole run was 13 calls, 26,788 tokens in and 45,353 out, hidden thinking included.
+The cost is an **estimate at Google's paid list price** for this model ($0.50 in /
+$3.00 out per 1M tokens, checked 2026-12-18). The run itself used the free tier.
 
 ---
 
@@ -619,11 +637,29 @@ FastAPI + Streamlit + CLI · 62 hermetic tests.
 | **Entailment / fact checking** | Topical similarity only; inverted facts pass (see the measured table) | Needs an NLI model or an LLM judge, and a labelled set to validate it against. The seam is `TopicalGroundingChecker.check` |
 | **Persistent storage** | In-memory run registry; artifacts on local disk | Single-process demo. Swapping to Redis + object storage is a two-file change |
 
-The samples in `/samples` regenerate with `python scripts/generate_samples.py`.
-**The ones currently committed were produced by the offline mock provider: they
-show the package structure, and their text is placeholder.** `samples/README.md`
-says so too. Regenerate with a working key before treating them as content
-samples.
+### The committed samples
+
+Both packages in [`samples/`](samples/) are unedited output of live
+`gemini-3-flash-preview` runs on the two short fixture chapters in
+`tests/fixtures/`, at the default 0.35 threshold. A package fails when more than 25%
+of its checked claims fall below it.
+
+| Sample | Claims below threshold | Validation |
+|---|---|---|
+| Science — Life Processes | 32 / 150 (21%) | **PASS** |
+| History — Nationalism in Europe | 57 / 159 (36%) | **FAIL** |
+
+The history failure is published as it came out; the threshold was not tuned to hide
+it. The package lists its 40 lowest-scoring claims. Most are teacher talk
+("Today is our final session…"), motivational lines, or true statements reworded away
+from the chapter's vocabulary, which a lexical score cannot credit. A few do add
+detail the source does not contain: "doctors, and teachers" in the new middle class,
+and the 1848 constitution being rejected *by the monarchy* where the chapter only says
+it was rejected. Those are what the check is for.
+
+Regenerate with `python scripts/generate_samples.py` (about 13 requests per sample, so
+two samples do not fit in a 20-requests-a-day free tier). Use `--only <name>` for one.
+Without a key the script writes mock placeholder text and `samples/README.md` says so.
 
 ---
 

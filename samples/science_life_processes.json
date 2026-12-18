@@ -1,15 +1,18 @@
 {
   "tkp_version": "1.0",
   "run": {
-    "run_id": "11916d58291c",
-    "created_at": "2026-08-02T06:15:17.160534Z",
-    "model": "mock:deterministic",
+    "run_id": "0a8f5c8ac881",
+    "created_at": "2026-12-18T07:46:43.922938Z",
+    "model": "gemini-3-flash-preview",
+    "models_used": {
+      "gemini-3-flash-preview": 13
+    },
     "embedding_backend": "local:tfidf",
     "orchestrator": "langgraph",
     "stage_timings": [
       {
         "stage": "document_intelligence",
-        "seconds": 1.006,
+        "seconds": 2.066,
         "llm_calls": 0,
         "prompt_tokens": 0,
         "completion_tokens": 0,
@@ -17,63 +20,63 @@
       },
       {
         "stage": "classification",
-        "seconds": 0.006,
+        "seconds": 4.945,
         "llm_calls": 1,
-        "prompt_tokens": 0,
-        "completion_tokens": 0,
+        "prompt_tokens": 1483,
+        "completion_tokens": 685,
         "cached": 0
       },
       {
         "stage": "knowledge_extraction",
-        "seconds": 0.006,
+        "seconds": 17.856,
         "llm_calls": 1,
-        "prompt_tokens": 0,
-        "completion_tokens": 0,
+        "prompt_tokens": 2409,
+        "completion_tokens": 2944,
         "cached": 0
       },
       {
         "stage": "teaching_planner",
-        "seconds": 0.002,
+        "seconds": 27.071,
         "llm_calls": 1,
-        "prompt_tokens": 0,
-        "completion_tokens": 0,
+        "prompt_tokens": 1906,
+        "completion_tokens": 5633,
         "cached": 0
       },
       {
         "stage": "content_generation",
-        "seconds": 0.01,
-        "llm_calls": 2,
-        "prompt_tokens": 0,
-        "completion_tokens": 0,
+        "seconds": 64.703,
+        "llm_calls": 6,
+        "prompt_tokens": 12880,
+        "completion_tokens": 10686,
         "cached": 0
       },
       {
         "stage": "activity_generation",
-        "seconds": 0.005,
+        "seconds": 18.883,
         "llm_calls": 1,
-        "prompt_tokens": 0,
-        "completion_tokens": 0,
+        "prompt_tokens": 2026,
+        "completion_tokens": 3715,
         "cached": 0
       },
       {
         "stage": "assessment_generation",
-        "seconds": 0.009,
+        "seconds": 141.727,
         "llm_calls": 2,
-        "prompt_tokens": 0,
-        "completion_tokens": 0,
+        "prompt_tokens": 4137,
+        "completion_tokens": 18092,
         "cached": 0
       },
       {
         "stage": "gap_analysis",
-        "seconds": 0.005,
+        "seconds": 20.026,
         "llm_calls": 1,
-        "prompt_tokens": 0,
-        "completion_tokens": 0,
+        "prompt_tokens": 1947,
+        "completion_tokens": 3598,
         "cached": 0
       },
       {
         "stage": "validation",
-        "seconds": 0.013,
+        "seconds": 0.079,
         "llm_calls": 0,
         "prompt_tokens": 0,
         "completion_tokens": 0,
@@ -81,15 +84,15 @@
       },
       {
         "stage": "publishing",
-        "seconds": 0.074,
+        "seconds": 0.397,
         "llm_calls": 0,
         "prompt_tokens": 0,
         "completion_tokens": 0,
         "cached": 0
       }
     ],
-    "total_seconds": 1.16,
-    "estimated_cost_usd": 0.0,
+    "total_seconds": 297.77,
+    "estimated_cost_usd": 0.149453,
     "stubbed_features": [
       "OCR for scanned PDFs (routing exists, extraction not implemented)",
       "curriculum board alignment (config flag only)",
@@ -110,202 +113,529 @@
     "title": "6.1 What are Life Processes?"
   },
   "classification": {
-    "subject": "[mock] subject: glucose / respiration",
-    "sub_discipline": "[mock] sub discipline: transportation / dioxide",
+    "subject": "Science",
+    "sub_discipline": "Biology",
     "grade": "Class 10",
     "grade_confidence": 1.0,
-    "difficulty": "foundational",
-    "topic": "[mock] topic: dioxide / language",
-    "chapter": "[mock] chapter: glucose / respiration",
-    "category": "[mock] category: language / life -- textbook_chapter | research_paper | lecture_notes | slides | other",
-    "language": "[mock] language: language / life",
+    "difficulty": "intermediate",
+    "topic": "Life Processes",
+    "chapter": "Life Processes",
+    "category": "textbook_chapter",
+    "language": "en",
     "domain_type": "stem",
-    "rationale": "[mock] rationale: processes / excretion"
+    "rationale": "The content covers the four fundamental biological maintenance functions—nutrition, respiration, transportation, and excretion—using specific terminology such as 'autotrophic', 'ATP', 'nephron', and 'xylem/phloem'. The inclusion of the photosynthesis chemical equation and the description of the four-chambered heart aligns perfectly with the Class 10 secondary education standards."
   },
   "knowledge": {
     "learning_objectives": [
-      "[mock] learning objectives: energy / page"
+      "Define life processes as the collective maintenance functions of living organisms.",
+      "Construct the balanced chemical equation for photosynthesis using carbon dioxide and water.",
+      "Compare aerobic and anaerobic respiration based on oxygen requirement and end products.",
+      "Identify the specific roles of xylem and phloem in plant transportation.",
+      "Describe the function of the heart's four chambers in preventing the mixing of oxygenated and deoxygenated blood.",
+      "Identify the nephron as the functional filtration unit of the human kidney."
     ],
     "prerequisites": [
-      "[mock] prerequisites: excretion / which"
+      "Basic understanding of cell organelles (mitochondria, chloroplasts).",
+      "Knowledge of chemical symbols for carbon, oxygen, and hydrogen.",
+      "Distinction between organic and inorganic substances.",
+      "General concept of energy and its necessity for life."
     ],
     "concepts": [
       {
         "source_section_ids": [
-          "[mock] source section ids: dioxide / none",
-          "[mock] source section ids: dioxide / none"
+          "c0001"
         ],
-        "source_quote": "[mock] source quote: none / section -- Verbatim span from the source document supporting this item.",
-        "name": "[mock] name: excretion / which",
-        "explanation": "[mock] explanation: respiration / processes",
-        "depth": "enrichment",
+        "source_quote": "The processes which together perform this maintenance job are called life processes.",
+        "name": "Life Processes",
+        "explanation": "The set of essential biological functions (nutrition, respiration, transportation, and excretion) that maintain an organism's life and repair its structures, even when the organism is at rest.",
+        "depth": "core",
+        "prerequisite_concepts": []
+      },
+      {
+        "source_section_ids": [
+          "c0002"
+        ],
+        "source_quote": "Autotrophic nutrition is the mode in which organisms make their own food from simple inorganic substances.",
+        "name": "Autotrophic Nutrition",
+        "explanation": "A process where organisms like green plants synthesize complex organic food (glucose) from simple inorganic raw materials like CO2 and water using sunlight.",
+        "depth": "core",
         "prerequisite_concepts": [
-          "[mock] prerequisite concepts: none / section",
-          "[mock] prerequisite concepts: none / section"
+          "Life Processes"
+        ]
+      },
+      {
+        "source_section_ids": [
+          "c0003"
+        ],
+        "source_quote": "Respiration is the process of breaking down glucose to release energy.",
+        "name": "Respiration",
+        "explanation": "The biochemical process of oxidizing food (glucose) to release energy for cellular activities, which can occur with oxygen (aerobic) or without it (anaerobic).",
+        "depth": "core",
+        "prerequisite_concepts": [
+          "Autotrophic Nutrition"
+        ]
+      },
+      {
+        "source_section_ids": [
+          "c0004"
+        ],
+        "source_quote": "The heart is a muscular organ with four chambers which prevents the mixing of oxygenated and deoxygenated blood.",
+        "name": "Double Circulation Support",
+        "explanation": "The structural adaptation of the four-chambered heart in humans that ensures efficient oxygen delivery by keeping oxygen-rich and oxygen-poor blood separate.",
+        "depth": "supporting",
+        "prerequisite_concepts": [
+          "Life Processes"
+        ]
+      },
+      {
+        "source_section_ids": [
+          "c0005"
+        ],
+        "source_quote": "The kidney is the basic excretory organ in human beings; the filtration unit of the kidney is the nephron.",
+        "name": "Renal Filtration",
+        "explanation": "The process of removing metabolic waste from the blood, occurring specifically within microscopic units called nephrons located in the kidneys.",
+        "depth": "core",
+        "prerequisite_concepts": [
+          "Life Processes"
         ]
       }
     ],
     "definitions": [
       {
         "source_section_ids": [
-          "[mock] source section ids: none / section",
-          "[mock] source section ids: none / section"
+          "c0002"
         ],
-        "source_quote": "[mock] source quote: section / nutrition -- Verbatim span from the source document supporting this item.",
-        "term": "[mock] term: which / energy",
-        "definition": "[mock] definition: page / excretion"
+        "source_quote": "Stomata are tiny pores on the leaf surface through which gaseous exchange occurs.",
+        "term": "Stomata",
+        "definition": "Microscopic openings on the surface of leaves that facilitate the exchange of gases (CO2 and O2) and are regulated by guard cells."
+      },
+      {
+        "source_section_ids": [
+          "c0003"
+        ],
+        "source_quote": "The energy released is stored in the form of ATP.",
+        "term": "ATP",
+        "definition": "Adenosine Triphosphate; the energy currency of the cell used to power various biological processes."
+      },
+      {
+        "source_section_ids": [
+          "c0004"
+        ],
+        "source_quote": "xylem transports water and minerals from the roots to the leaves",
+        "term": "Xylem",
+        "definition": "A specialized plant tissue responsible for the upward conduction of water and dissolved minerals from the soil to the leaves."
+      },
+      {
+        "source_section_ids": [
+          "c0005"
+        ],
+        "source_quote": "Excretion is the biological process of removing harmful metabolic wastes from the body.",
+        "term": "Excretion",
+        "definition": "The elimination of toxic chemical wastes produced by metabolic activities within the body."
       }
     ],
     "formulae": [
       {
         "source_section_ids": [
-          "[mock] source section ids: dioxide / none",
-          "[mock] source section ids: dioxide / none"
+          "c0002"
         ],
-        "source_quote": "[mock] source quote: none / section -- Verbatim span from the source document supporting this item.",
-        "name": "[mock] name: excretion / which",
-        "expression": "[mock] expression: energy / page",
-        "variables": {},
-        "conditions": "[mock] conditions: energy / page"
+        "source_quote": "The overall equation is 6CO2 + 6H2O -> C6H12O6 + 6O2.",
+        "name": "Photosynthesis Equation",
+        "expression": "6CO2 + 6H2O → C6H12O6 + 6O2",
+        "variables": {
+          "CO2": "Carbon Dioxide",
+          "H2O": "Water",
+          "C6H12O6": "Glucose (Sugar)",
+          "O2": "Oxygen"
+        },
+        "conditions": "Occurs in the presence of sunlight and chlorophyll."
       }
     ],
     "keywords": [
-      "[mock] keywords: respiration / processes"
+      "autotrophic",
+      "photosynthesis",
+      "stomata",
+      "aerobic",
+      "anaerobic",
+      "atp",
+      "xylem",
+      "phloem",
+      "nephron",
+      "metabolic waste"
     ],
     "examples": [
       {
         "source_section_ids": [
-          "[mock] source section ids: dioxide / none",
-          "[mock] source section ids: dioxide / none"
+          "c0003"
         ],
-        "source_quote": "[mock] source quote: none / section -- Verbatim span from the source document supporting this item.",
-        "title": "[mock] title: life / carbon",
-        "problem": "[mock] problem: which / energy",
-        "solution_outline": "[mock] solution outline: excretion / which"
+        "source_quote": "In anaerobic respiration, as in yeast, glucose is converted into ethanol and carbon dioxide.",
+        "title": "Anaerobic Respiration in Yeast",
+        "problem": "Describe the chemical breakdown of glucose in yeast when oxygen is absent.",
+        "solution_outline": "1. Identify the organism (yeast). 2. Note the condition (absence of oxygen). 3. List the products: Ethanol, Carbon Dioxide, and a small amount of energy (ATP)."
       }
     ],
     "applications": [
-      "[mock] applications: section / nutrition"
+      "Understanding how plants produce food helps in agriculture and crop management.",
+      "Knowledge of anaerobic respiration in yeast is applied in the brewing and baking industries.",
+      "Understanding kidney and nephron function is critical for diagnosing and treating renal diseases."
     ],
     "misconceptions": [
       {
         "source_section_ids": [
-          "[mock] source section ids: section / nutrition",
-          "[mock] source section ids: section / nutrition"
+          "c0001"
         ],
-        "source_quote": "[mock] source quote: nutrition / dioxide -- Verbatim span from the source document supporting this item.",
-        "statement": "[mock] statement: section / nutrition -- What students wrongly believe.",
-        "correction": "[mock] correction: excretion / which",
-        "why_it_happens": "[mock] why it happens: carbon / respiration"
+        "source_quote": "The maintenance functions of living organisms must go on even when they are not doing anything particular.",
+        "statement": "Life processes only occur when an organism is active or moving.",
+        "correction": "Life processes (maintenance functions) occur continuously, even during sleep or inactivity, to keep the organism alive.",
+        "why_it_happens": "Students often associate 'life' with visible movement rather than internal cellular maintenance."
+      },
+      {
+        "source_section_ids": [
+          "c0003"
+        ],
+        "source_quote": "Respiration is the process of breaking down glucose to release energy.",
+        "statement": "Respiration is the same as breathing.",
+        "correction": "Breathing is just the physical exchange of gases, whereas respiration is the chemical breakdown of glucose within cells to release energy.",
+        "why_it_happens": "In common language, the terms are used interchangeably, leading to confusion between the mechanical and chemical processes."
       }
     ]
   },
   "teaching_plan": {
-    "period_count": 2,
+    "period_count": 6,
     "default_period_minutes": 40,
     "periods": [
       {
         "period_number": 1,
-        "title": "[mock] title: concept / mock",
+        "title": "Introduction to Life Processes",
         "duration_minutes": 40,
         "objectives": [
-          "[mock] objectives: prerequisites / chapter",
-          "[mock] objectives: prerequisites / chapter"
+          "Define life processes as the collective maintenance functions of living organisms."
         ],
         "concepts_covered": [
-          "[mock] concepts covered: count / concepts",
-          "[mock] concepts covered: count / concepts"
+          "Life Processes"
         ],
-        "bloom_focus": "analyze",
-        "pedagogical_strategy": "[mock] pedagogical strategy: mock / learning -- e.g. 'concrete-to-abstract via demonstration then formalism'",
-        "rationale": "[mock] rationale: period / objectives"
+        "bloom_focus": "understand",
+        "pedagogical_strategy": "Concrete-to-abstract via discussion of maintenance functions in active vs. dormant states.",
+        "rationale": "Establishes the foundational definition and addresses the misconception that life processes only occur during visible activity."
       },
       {
         "period_number": 2,
-        "title": "[mock] title: concept / mock",
+        "title": "Autotrophic Nutrition and Photosynthesis",
         "duration_minutes": 40,
         "objectives": [
-          "[mock] objectives: prerequisites / chapter",
-          "[mock] objectives: prerequisites / chapter"
+          "Construct the balanced chemical equation for photosynthesis using carbon dioxide and water."
         ],
         "concepts_covered": [
-          "[mock] concepts covered: count / concepts",
-          "[mock] concepts covered: count / concepts"
+          "Autotrophic Nutrition"
+        ],
+        "bloom_focus": "apply",
+        "pedagogical_strategy": "Symbolic representation through step-by-step balancing of the photosynthesis equation.",
+        "rationale": "Focuses on the synthesis of organic glucose from inorganic raw materials as the primary energy-entry point for life."
+      },
+      {
+        "period_number": 3,
+        "title": "Cellular Respiration",
+        "duration_minutes": 40,
+        "objectives": [
+          "Compare aerobic and anaerobic respiration based on oxygen requirement and end products."
+        ],
+        "concepts_covered": [
+          "Respiration"
         ],
         "bloom_focus": "analyze",
-        "pedagogical_strategy": "[mock] pedagogical strategy: mock / learning -- e.g. 'concrete-to-abstract via demonstration then formalism'",
-        "rationale": "[mock] rationale: period / objectives"
+        "pedagogical_strategy": "Comparative analysis using a matrix to distinguish energy release pathways and address the breathing vs. respiration misconception.",
+        "rationale": "Connects the food synthesized in the previous period to the release of energy required for maintenance."
+      },
+      {
+        "period_number": 4,
+        "title": "Transportation in Plants and Humans",
+        "duration_minutes": 40,
+        "objectives": [
+          "Identify the specific roles of xylem and phloem in plant transportation.",
+          "Describe the function of the heart's four chambers in preventing the mixing of oxygenated and deoxygenated blood."
+        ],
+        "concepts_covered": [
+          "Double Circulation Support"
+        ],
+        "bloom_focus": "understand",
+        "pedagogical_strategy": "Representational modeling using flow diagrams for both plant vascular tissues and human cardiac chambers.",
+        "rationale": "Covers the distribution of nutrients and oxygen, emphasizing the structural efficiency of the four-chambered heart."
+      },
+      {
+        "period_number": 5,
+        "title": "Excretion and Renal Filtration",
+        "duration_minutes": 40,
+        "objectives": [
+          "Identify the nephron as the functional filtration unit of the human kidney."
+        ],
+        "concepts_covered": [
+          "Renal Filtration"
+        ],
+        "bloom_focus": "understand",
+        "pedagogical_strategy": "Diagram-to-function mapping of the nephron's role in removing metabolic waste from the blood.",
+        "rationale": "Completes the life process cycle by addressing the removal of waste products generated during metabolism."
+      },
+      {
+        "period_number": 6,
+        "title": "Review and Assessment",
+        "duration_minutes": 40,
+        "objectives": [
+          "Define life processes",
+          "Construct balanced photosynthesis equation",
+          "Compare respiration types",
+          "Identify transport roles",
+          "Describe heart function",
+          "Identify nephron function"
+        ],
+        "concepts_covered": [
+          "Life Processes",
+          "Autotrophic Nutrition",
+          "Respiration",
+          "Double Circulation Support",
+          "Renal Filtration"
+        ],
+        "bloom_focus": "evaluate",
+        "pedagogical_strategy": "Numerical and derivational assessment including a worked solution for balancing the photosynthesis equation.",
+        "rationale": "Validates student mastery across all core concepts and objectives with a focus on STEM-specific derivation."
       }
     ],
-    "sequencing_rationale": "[mock] sequencing rationale: period / objectives",
-    "pacing_notes": "[mock] pacing notes: prerequisites / chapter",
+    "sequencing_rationale": "The sequence follows a logical biological hierarchy: defining life, acquiring energy (nutrition), releasing energy (respiration), distributing materials (transportation), and removing waste (excretion). This ensures prerequisites like energy necessity are met before discussing the mechanisms of energy release and waste management.",
+    "pacing_notes": "Period 2 requires careful attention to the balancing of the chemical equation. Period 3 must explicitly differentiate between the physical act of breathing and the biochemical process of respiration to correct common student errors.",
     "prerequisite_recap_needed": [
-      "[mock] prerequisite recap needed: concept / mock",
-      "[mock] prerequisite recap needed: concept / mock"
+      "Basic understanding of cell organelles (mitochondria, chloroplasts)",
+      "Knowledge of chemical symbols for carbon, oxygen, and hydrogen",
+      "Distinction between organic and inorganic substances",
+      "General concept of energy and its necessity for life"
     ],
-    "total_minutes": 80
+    "total_minutes": 240
   },
   "classroom_content": [
     {
       "period_number": 1,
-      "entry_ticket": "[mock] entry ticket: processes / none -- 3-5 minute warm-up that activates prior knowledge",
-      "teacher_script": "[mock] teacher script: energy / life -- What the teacher actually says/does, in sequence",
+      "entry_ticket": "List three things your body does while you are fast asleep. How do you know you are still 'alive' during that time?",
+      "teacher_script": "Good morning, class. Think about a car parked at a red light. The engine is idling; it's not moving, but it's still burning fuel and keeping the systems ready. Living organisms are the same. Even when you are sleeping or sitting perfectly still, your body is performing 'maintenance' to prevent damage and breakdown [c0001]. We call these collective maintenance functions 'Life Processes'. As an analogy, think of a building's maintenance crew that works even when the office is closed. In biology, these processes include Nutrition, Respiration, Transportation, and Excretion [c0001]. A common mistake is thinking life processes only happen when we move. Actually, they are continuous. Another misconception is that respiration is just breathing. Breathing is just gas exchange, but respiration is the chemical breakdown of glucose to release energy, stored as ATP [c0003]. Today, we will define these four pillars that keep every living thing—from a blade of grass to a human—functioning.",
       "blackboard_notes": [
-        "[mock] blackboard notes: excretion / period",
-        "[mock] blackboard notes: excretion / period"
+        "Life Processes: Collective maintenance functions of living organisms.",
+        "Purpose: To maintain life and repair structures, even at rest.",
+        "The Four Basic Processes:",
+        "1. Nutrition: Obtaining food/energy [c0002].",
+        "2. Respiration: Breaking down glucose for energy (ATP) [c0003].",
+        "3. Transportation: Moving substances (blood/xylem) [c0004].",
+        "4. Excretion: Removing harmful metabolic wastes [c0005]."
       ],
       "classroom_activity_ref": "a01",
       "checkpoint_questions": [
         {
-          "question": "[mock] question: which / respiration",
-          "expected_answer": "[mock] expected answer: none / mock",
-          "timing": "[mock] timing: mock / page -- when to ask it",
-          "if_students_struggle": "[mock] if students struggle: which / respiration"
+          "question": "Why must life processes continue even when an organism is not doing anything active?",
+          "expected_answer": "To perform the maintenance job of preventing damage and breakdown of the body's structures [c0001].",
+          "timing": "15 minutes into the lesson",
+          "if_students_struggle": "Ask them what would happen to a house if no one ever repaired the roof or cleaned the drains."
         },
         {
-          "question": "[mock] question: which / respiration",
-          "expected_answer": "[mock] expected answer: none / mock",
-          "timing": "[mock] timing: mock / page -- when to ask it",
-          "if_students_struggle": "[mock] if students struggle: which / respiration"
+          "question": "What is the difference between breathing and respiration?",
+          "expected_answer": "Breathing is the physical exchange of gases, while respiration is the chemical process of breaking down glucose to release energy [c0003].",
+          "timing": "25 minutes into the lesson",
+          "if_students_struggle": "Clarify that one is about 'moving air' and the other is about 'making energy' at the cellular level."
         }
       ],
-      "exit_ticket": "[mock] exit ticket: respiration / energy",
-      "homework": "[mock] homework: which / respiration",
-      "mentor_moment": "[mock] mentor moment: section / nutrition -- Short motivational anecdote tied to the topic",
+      "exit_ticket": "Define 'Life Processes' in one sentence. Then, identify which process is responsible for removing toxic waste from the body.",
+      "homework": "Read section 6.1 and 6.2. Write down the chemical equation for photosynthesis and label the reactants and products.",
+      "mentor_moment": "Just like your body works quietly in the background to keep you healthy, small daily habits in your studies build a foundation of knowledge that supports you even when you aren't 'actively' testing. Consistency is the ultimate maintenance function for success.",
       "teaching_aids": [
-        "[mock] teaching aids: nutrition / excretion",
-        "[mock] teaching aids: nutrition / excretion"
+        "Diagram of a cell showing ATP production",
+        "Comparison chart of active vs. dormant states"
       ]
     },
     {
       "period_number": 2,
-      "entry_ticket": "[mock] entry ticket: respiration / energy -- 3-5 minute warm-up that activates prior knowledge",
-      "teacher_script": "[mock] teacher script: section / nutrition -- What the teacher actually says/does, in sequence",
+      "entry_ticket": "List two simple inorganic substances that a green plant requires from its environment to make food. Also, name the process by which they make this food.",
+      "teacher_script": "Good morning, class. Yesterday we learned that life processes are maintenance functions that never stop, even when we are asleep. Today, we focus on how autotrophs—like green plants—get the energy to perform that maintenance. Autotrophic nutrition is the process where organisms synthesize complex organic food, specifically glucose, from simple inorganic raw materials like carbon dioxide and water. To do this, they need two 'tools': sunlight and chlorophyll. Let's look at the leaf surface. Carbon dioxide enters through microscopic pores called stomata, which are opened and closed by guard cells. Meanwhile, water is transported from the roots to the leaves by a specialized tissue called xylem. Now, let's translate this biological process into a chemical equation. We start with CO2 and H2O. But in chemistry, matter is not created or destroyed. If we want to build one molecule of glucose, which has 6 carbons, we need to balance our equation. Let's work through the 6-6-1-6 ratio together on the board to see how we arrive at the balanced photosynthesis equation.",
       "blackboard_notes": [
-        "[mock] blackboard notes: mock / page",
-        "[mock] blackboard notes: mock / page"
+        "Autotrophic Nutrition: Simple inorganic -> Complex organic (Glucose)",
+        "Raw Materials: 1. CO2 (from air via Stomata) 2. H2O (from soil via Xylem)",
+        "Conditions: Sunlight & Chlorophyll",
+        "Balanced Equation:",
+        "6CO2 + 6H2O --(Sunlight/Chlorophyll)--> C6H12O6 + 6O2",
+        "Reactants: Carbon Dioxide, Water",
+        "Products: Glucose, Oxygen"
       ],
       "classroom_activity_ref": "a02",
       "checkpoint_questions": [
         {
-          "question": "[mock] question: excretion / period",
-          "expected_answer": "[mock] expected answer: energy / life",
-          "timing": "[mock] timing: life / which -- when to ask it",
-          "if_students_struggle": "[mock] if students struggle: excretion / period"
+          "question": "Which specialized plant tissue is responsible for the upward conduction of water to the leaves?",
+          "expected_answer": "Xylem",
+          "timing": "After discussing raw materials",
+          "if_students_struggle": "Remind them of the transportation section [c0004] which distinguishes between xylem for water and phloem for food."
         },
         {
-          "question": "[mock] question: excretion / period",
-          "expected_answer": "[mock] expected answer: energy / life",
-          "timing": "[mock] timing: life / which -- when to ask it",
-          "if_students_struggle": "[mock] if students struggle: excretion / period"
+          "question": "True or False: Photosynthesis is the only life process occurring in a plant, so it stops at night.",
+          "expected_answer": "False. Life processes are maintenance functions that occur continuously, even during inactivity.",
+          "timing": "During the discussion of the misconception",
+          "if_students_struggle": "Refer back to the definition of life processes in [c0001]."
+        },
+        {
+          "question": "What are the tiny pores on the leaf surface called, and what controls their opening?",
+          "expected_answer": "Stomata; they are regulated by guard cells.",
+          "timing": "After explaining gas exchange",
+          "if_students_struggle": null
         }
       ],
-      "exit_ticket": "[mock] exit ticket: period / section",
-      "homework": "[mock] homework: excretion / period",
-      "mentor_moment": "[mock] mentor moment: processes / none -- Short motivational anecdote tied to the topic",
+      "exit_ticket": "Write the complete, balanced chemical equation for photosynthesis. Circle the inorganic reactants and underline the organic product.",
+      "homework": "Draw a diagram of a leaf surface showing a stoma and its guard cells. Label the substances that enter and exit through these pores based on the photosynthesis equation.",
+      "mentor_moment": "Think about how efficient plants are. They don't 'hunt' or 'shop'; they build everything they need from thin air and water using the sun's energy. In science, understanding these simple inputs helps us solve complex problems like food security and oxygen levels in our atmosphere.",
       "teaching_aids": [
-        "[mock] teaching aids: none / mock",
-        "[mock] teaching aids: none / mock"
+        "Chalkboard/Whiteboard",
+        "Diagram of a leaf cross-section showing stomata",
+        "Molecular model kit (optional for balancing activity)"
+      ]
+    },
+    {
+      "period_number": 3,
+      "entry_ticket": "1. Write the chemical equation for photosynthesis. 2. If a person is sleeping, are they still performing 'life processes'? Explain based on the definition of maintenance functions.",
+      "teacher_script": "Good morning. Today we move from how food is made to how energy is actually extracted from it. Look at your entry ticket. Even when we are inactive, life processes like respiration and excretion must continue to maintain the organism [c0001]. A common mistake is thinking respiration is just 'breathing.' Breathing is the physical exchange of gases, but respiration is the biochemical process of breaking down glucose to release energy [c0003]. This energy is not used immediately as heat; it is stored in a molecule called ATP, the energy currency of the cell [c0003]. There are two main pathways for this. In aerobic respiration, which uses oxygen, glucose is broken down completely into carbon dioxide and water, releasing a large amount of energy [c0003]. However, some organisms, like yeast, can release energy without oxygen through anaerobic respiration. In yeast, this produces ethanol and carbon dioxide instead [c0003]. We will now use a matrix to compare these two pathways side-by-side.",
+      "blackboard_notes": [
+        "Respiration: Breaking down glucose to release energy (ATP).",
+        "Misconception: Respiration is NOT just breathing (gas exchange).",
+        "1. Aerobic Respiration: Needs Oxygen. Products: CO2 + H2O + Large Energy.",
+        "2. Anaerobic Respiration (e.g., Yeast): No Oxygen. Products: Ethanol + CO2 + Small Energy.",
+        "ATP: Adenosine Triphosphate - The cell's energy currency."
+      ],
+      "classroom_activity_ref": "a03",
+      "checkpoint_questions": [
+        {
+          "question": "What are the end products of aerobic respiration?",
+          "expected_answer": "Carbon dioxide, water, and a large amount of energy.",
+          "timing": "15 minutes into the lesson",
+          "if_students_struggle": "Refer them to the definition of aerobic respiration in section 6.3 which mentions 'complete breakdown' in the presence of oxygen."
+        },
+        {
+          "question": "How does the energy yield of anaerobic respiration in yeast compare to aerobic respiration?",
+          "expected_answer": "Anaerobic respiration releases a smaller amount of energy compared to the 'large amount' released in aerobic respiration.",
+          "timing": "25 minutes into the lesson",
+          "if_students_struggle": "Ask them to compare the products; aerobic breakdown is 'complete' while anaerobic is not."
+        }
+      ],
+      "exit_ticket": "Identify two differences between aerobic and anaerobic respiration based on the end products and the presence of oxygen.",
+      "homework": "Draw a flowchart showing the breakdown of glucose in both aerobic and anaerobic (yeast) conditions. Label the end products and where ATP is produced.",
+      "mentor_moment": "Just as a battery stores energy for your phone to use later, your cells use respiration to charge up ATP molecules. Even when you feel like you are doing 'nothing,' your body is a hive of activity, constantly 'recharging' to keep you alive.",
+      "teaching_aids": [
+        "Blackboard and chalk",
+        "Blank comparison matrix handouts",
+        "Diagram of an ATP molecule (optional illustration)"
+      ]
+    },
+    {
+      "period_number": 4,
+      "entry_ticket": "1. Write the chemical equation for photosynthesis. 2. Identify the microscopic openings on leaves that allow gas exchange. 3. True or False: Life processes stop when you are asleep.",
+      "teacher_script": "Good morning, class. We know plants make food in their leaves and take in water through roots, but how do these materials travel across the whole organism? Today we look at Transportation. In plants, we have two specialized tissues. Xylem acts like a one-way pipe, pulling water and minerals up from the roots to the leaves. Phloem is like a delivery network, carrying the products of photosynthesis—glucose—from the leaves to every other part of the plant. [c0004] Now, think about humans. We use blood, a fluid connective tissue, to move substances. But to move blood efficiently, we need a pump. That pump is the heart. A critical feature of the human heart is that it has four chambers. Why four? This structure ensures that oxygen-rich blood and oxygen-poor blood never mix. This separation allows for a highly efficient supply of oxygen to the body, which is necessary for our high energy needs. Remember, even when you are sitting still or sleeping, these transport systems are working constantly to maintain life. [c0001]",
+      "blackboard_notes": [
+        "I. Plant Transportation",
+        "1. Xylem: Transports water & minerals (Roots -> Leaves)",
+        "2. Phloem: Transports food/photosynthesis products (Leaves -> All parts)",
+        "II. Human Transportation",
+        "1. Blood: Fluid connective tissue",
+        "2. Heart: 4-chambered muscular organ",
+        "3. Purpose of 4 Chambers: Prevents mixing of oxygenated & deoxygenated blood",
+        "4. Result: Efficient oxygen delivery"
+      ],
+      "classroom_activity_ref": "a04",
+      "checkpoint_questions": [
+        {
+          "question": "Which plant tissue would be most active on a sunny day when the plant is producing a lot of sugar?",
+          "expected_answer": "Phloem, because it transports the products of photosynthesis from the leaves to other parts of the plant.",
+          "timing": "15 minutes into the lesson",
+          "if_students_struggle": "Remind them that xylem handles water from the soil, while phloem handles the 'food' made in the leaves."
+        },
+        {
+          "question": "What is the specific structural advantage of having four chambers in the heart?",
+          "expected_answer": "It prevents the mixing of oxygenated and deoxygenated blood, ensuring efficient oxygen delivery.",
+          "timing": "30 minutes into the lesson",
+          "if_students_struggle": "Ask what would happen if 'clean' air and 'exhaust' air mixed in a car engine; relate this to oxygen levels in the blood."
+        }
+      ],
+      "exit_ticket": "1. Name the tissue that conducts water from roots to leaves. 2. Explain why it is important for oxygenated and deoxygenated blood to stay separate in humans. 3. Does transportation occur while you are sleeping? Why?",
+      "homework": "Draw a detailed diagram of a leaf showing stomata and explain how the products of the photosynthesis equation (6CO2 + 6H2O -> C6H12O6 + 6O2) are transported away from the leaf.",
+      "mentor_moment": "Just as the heart works tirelessly without us even thinking about it, the most important 'maintenance' in our lives often happens behind the scenes. Consistency in your daily habits is like your heart's rhythm—it keeps you moving forward even when you aren't focused on the effort.",
+      "teaching_aids": [
+        "Diagram of plant vascular bundles",
+        "Simplified 4-box model of the human heart",
+        "Blue and Red markers to represent deoxygenated and oxygenated blood"
+      ]
+    },
+    {
+      "period_number": 5,
+      "entry_ticket": "1. List the four basic life processes we have discussed so far. 2. Based on our study of transportation, what fluid carries substances around the human body? 3. Why might the body need to remove substances from this fluid?",
+      "teacher_script": "Good morning, class. We have seen how our body takes in nutrition and transports oxygen. But as our cells break down glucose to release energy—a process called respiration—they also produce waste products. If these toxic wastes stay in our blood, they can become harmful. Today, we focus on Excretion. [Write definition on board]. As an analogy, think of a city: it needs a water supply system, but it also needs a sewage system to stay functional. In humans, the kidneys are the primary organs for this job. However, the work doesn't just happen in the kidney as a whole; it happens in millions of microscopic structures called nephrons. [c0005] A common misconception is that our body only produces waste when we are active. In reality, life processes like excretion occur continuously, even while we sleep, to maintain the body's internal environment. [c0001] Let's look at the nephron. It is the 'filtration unit' of the kidney. Just as a sieve separates tea leaves from water, the nephron filters metabolic waste out of the blood. [c0005] We will now map how the blood enters these units to be cleaned.",
+      "blackboard_notes": [
+        "Excretion: Biological process of removing harmful metabolic wastes. [c0005]",
+        "Primary Organ: Kidney.",
+        "Functional Unit: Nephron (The filtration unit).",
+        "Key Concept: Blood is filtered in the nephron to remove toxic chemicals produced during metabolism."
+      ],
+      "classroom_activity_ref": "a05",
+      "checkpoint_questions": [
+        {
+          "question": "What is the specific microscopic unit in the kidney responsible for filtration?",
+          "expected_answer": "The nephron. [c0005]",
+          "timing": "15 minutes into the lesson",
+          "if_students_struggle": "Ask them to look at the definition of the kidney's 'filtration unit' in the text and distinguish between the organ (kidney) and the functional part (nephron)."
+        },
+        {
+          "question": "True or False: Excretion stops when you are sleeping because you are not moving.",
+          "expected_answer": "False. Life processes (maintenance functions) occur continuously to keep the organism alive. [c0001]",
+          "timing": "25 minutes into the lesson",
+          "if_students_struggle": "Remind them that even when 'not doing anything particular,' the body must perform maintenance to stay alive."
+        },
+        {
+          "question": "How does the role of the nephron relate to the blood transported by the heart?",
+          "expected_answer": "The heart pumps blood (the fluid connective tissue) to the kidneys, where the nephrons filter out metabolic wastes that the blood has collected from the body. [c0004, c0005]",
+          "timing": "32 minutes into the lesson",
+          "if_students_struggle": null
+        }
+      ],
+      "exit_ticket": "On a slip of paper, define 'Excretion' in your own words and explain why the nephron is called the 'filtration unit' of the kidney.",
+      "homework": "Draw a diagram of the human excretory system and write a short paragraph explaining why the nephron is essential for survival, citing the need to remove metabolic waste.",
+      "mentor_moment": "Think about the incredible efficiency of your body. Right now, without you even thinking about it, millions of nephrons are precisely filtering your blood to keep you healthy. This silent, constant work is what allows you to focus on learning and growing. It reminds us that often the most important work is done behind the scenes.",
+      "teaching_aids": [
+        "Large-scale diagram of a Kidney",
+        "Microscopic view/model of a Nephron",
+        "Red and Blue markers for blood flow illustration"
+      ]
+    },
+    {
+      "period_number": 6,
+      "entry_ticket": "List the four basic life processes required for maintenance. If an organism is sleeping, are these processes still occurring? Why or why not?",
+      "teacher_script": "Welcome to our final review of Life Processes. We've seen that life isn't just about moving; it's about maintenance. Even when you are asleep, your body is performing work to repair structures and keep you alive [c0001]. Let's start with Nutrition. We know plants are autotrophic. Look at the board: to make one molecule of glucose (C6H12O6), how do we balance the inputs? We need 6 carbons, so we start with 6 CO2. We need 12 hydrogens, so we take 6 H2O. This gives us our balanced equation [c0002]. Next, Respiration. A common mistake is thinking respiration is just breathing. Breathing is gas exchange; respiration is the chemical breakdown of glucose to release ATP [c0003]. We have aerobic and anaerobic types. Moving to Transportation, why do humans have a four-chambered heart? It is a structural adaptation to prevent oxygen-rich blood from mixing with oxygen-poor blood, ensuring high efficiency [c0004]. In plants, remember the 'X' in Xylem for 'X-ing' water up from the roots [c0004]. Finally, Excretion. It's not just 'going to the bathroom'; it's the removal of toxic metabolic waste. The kidney does this using millions of tiny filtration units called nephrons [c0005].",
+      "blackboard_notes": [
+        "Life Processes: Nutrition, Respiration, Transportation, Excretion.",
+        "Photosynthesis: 6CO2 + 6H2O --(Sunlight/Chlorophyll)--> C6H12O6 + 6O2",
+        "Respiration: Glucose breakdown -> ATP (Energy).",
+        "Heart: 4 chambers = No mixing of oxygenated/deoxygenated blood.",
+        "Plants: Xylem (Water/Minerals), Phloem (Food).",
+        "Excretion: Nephron = Basic filtration unit of Kidney."
+      ],
+      "classroom_activity_ref": "a06",
+      "checkpoint_questions": [
+        {
+          "question": "Why is the 4-chambered heart considered an efficiency upgrade over simpler hearts?",
+          "expected_answer": "It prevents the mixing of oxygenated and deoxygenated blood, ensuring oxygen-rich blood is delivered efficiently to the body.",
+          "timing": "25 minutes into the period",
+          "if_students_struggle": "Ask them what would happen if clean water and muddy water were mixed in the same pipe before reaching a house."
+        },
+        {
+          "question": "What is the specific role of the nephron in the human body?",
+          "expected_answer": "It acts as the basic filtration unit of the kidney to remove metabolic waste from the blood.",
+          "timing": "32 minutes into the period",
+          "if_students_struggle": "Refer back to the definition of excretion as removing 'toxic' chemical wastes."
+        }
+      ],
+      "exit_ticket": "1. Write the balanced equation for photosynthesis. 2. Define 'Life Processes' in your own words. 3. Name the tissue that transports food in plants.",
+      "homework": "Draw a flowchart comparing Aerobic and Anaerobic respiration, including the end products and energy yield (ATP) for each.",
+      "mentor_moment": "Think about how a city functions. It needs power (nutrition/respiration), roads (transportation), and trash pickup (excretion). Just like a city, your body is a complex system that never truly 'shuts off.' Understanding these processes is the first step to understanding how to maintain your own health.",
+      "teaching_aids": [
+        "Diagram of a 4-chambered heart",
+        "Molecular model kit or sketches for balancing equations",
+        "Microscope slide of a leaf cross-section (optional)"
       ]
     }
   ],
@@ -314,197 +644,705 @@
       {
         "activity_id": "a01",
         "period_number": 1,
-        "title": "[mock] title: nutrition / activity",
-        "kind": "map_work",
+        "title": "The Maintenance Audit",
+        "kind": "think_pair_share",
         "duration_minutes": 20,
         "grouping": "pairs",
         "materials_needed": [
-          "[mock] materials needed: processes / concepts",
-          "[mock] materials needed: processes / concepts"
+          "Notebooks",
+          "Pens"
         ],
         "teacher_instructions": [
-          "[mock] teacher instructions: mock / section",
-          "[mock] teacher instructions: mock / section"
+          "Ask students to list five activities they do while 'doing nothing' (e.g., sleeping, sitting in class).",
+          "Introduce the four basic life processes: nutrition, respiration, transportation, and excretion [c0001].",
+          "Have pairs map their 'doing nothing' activities to these maintenance functions.",
+          "Discuss why these processes are essential even during rest."
         ],
-        "student_task": "[mock] student task: period / life",
+        "student_task": "List 5 internal actions your body performs while you sleep and categorize them under the four life processes defined in the source.",
         "success_criteria": [
-          "[mock] success criteria: processes / concepts",
-          "[mock] success criteria: processes / concepts"
+          "Students correctly identify that maintenance happens during rest.",
+          "Students correctly categorize breathing as respiration and blood flow as transportation."
         ],
-        "low_resource_variant": "[mock] low resource variant: activity / mock -- Fallback if the listed materials are unavailable",
+        "low_resource_variant": "Use a single chalkboard list for the whole class instead of individual notebooks.",
         "concepts_reinforced": [
-          "[mock] concepts reinforced: concepts / respiration",
-          "[mock] concepts reinforced: concepts / respiration"
+          "Life Processes",
+          "Nutrition",
+          "Respiration",
+          "Transportation",
+          "Excretion"
         ]
       },
       {
         "activity_id": "a02",
         "period_number": 2,
-        "title": "[mock] title: nutrition / activity",
-        "kind": "map_work",
-        "duration_minutes": 20,
-        "grouping": "pairs",
+        "title": "Stomata Balloon Model",
+        "kind": "demonstration",
+        "duration_minutes": 25,
+        "grouping": "small_group",
         "materials_needed": [
-          "[mock] materials needed: processes / concepts",
-          "[mock] materials needed: processes / concepts"
+          "Long balloons (2 per group)",
+          "Sticky tape",
+          "String"
         ],
         "teacher_instructions": [
-          "[mock] teacher instructions: mock / section",
-          "[mock] teacher instructions: mock / section"
+          "Explain that guard cells control the opening and closing of stomata [c0002].",
+          "Tape two balloons together at both ends, leaving the middle free.",
+          "Demonstrate that when balloons are inflated (turgid), the middle curves outward, creating a 'pore'.",
+          "Relate this to the gaseous exchange required for photosynthesis [c0002]."
         ],
-        "student_task": "[mock] student task: period / life",
+        "student_task": "Inflate and deflate the balloon 'guard cells' to observe how the central pore (stoma) opens and closes.",
         "success_criteria": [
-          "[mock] success criteria: processes / concepts",
-          "[mock] success criteria: processes / concepts"
+          "Students explain that the pore opens when guard cells swell.",
+          "Students link the pore opening to the intake of CO2 for the photosynthesis equation."
         ],
-        "low_resource_variant": "[mock] low resource variant: activity / mock -- Fallback if the listed materials are unavailable",
+        "low_resource_variant": "Use two curved pieces of cardboard or paper to show the physical shape change.",
         "concepts_reinforced": [
-          "[mock] concepts reinforced: concepts / respiration",
-          "[mock] concepts reinforced: concepts / respiration"
+          "Autotrophic Nutrition",
+          "Stomata",
+          "Guard Cells",
+          "Photosynthesis Equation"
+        ]
+      },
+      {
+        "activity_id": "a03",
+        "period_number": 3,
+        "title": "Yeast Fermentation Observation",
+        "kind": "experiment",
+        "duration_minutes": 30,
+        "grouping": "small_group",
+        "materials_needed": [
+          "Dry yeast",
+          "Sugar",
+          "Warm water",
+          "Test tubes or small bottles",
+          "Balloons"
+        ],
+        "teacher_instructions": [
+          "Mix yeast, sugar, and warm water in a bottle.",
+          "Stretch a balloon over the mouth of the bottle.",
+          "Explain that this represents anaerobic respiration where glucose is converted to ethanol and CO2 [c0003].",
+          "Ask students to observe the balloon over 20 minutes."
+        ],
+        "student_task": "Observe the inflation of the balloon and identify the gas produced based on the anaerobic respiration formula.",
+        "success_criteria": [
+          "Students identify the gas as Carbon Dioxide.",
+          "Students explain that energy is released even without oxygen, though in smaller amounts than aerobic respiration."
+        ],
+        "low_resource_variant": "Teacher-led demonstration at the front of the class using a single bottle.",
+        "concepts_reinforced": [
+          "Anaerobic Respiration",
+          "Glucose Breakdown",
+          "ATP",
+          "Yeast Fermentation"
+        ]
+      },
+      {
+        "activity_id": "a04",
+        "period_number": 4,
+        "title": "The Double Circulation Circuit",
+        "kind": "role_play",
+        "duration_minutes": 25,
+        "grouping": "whole_class",
+        "materials_needed": [
+          "Red and Blue cards/ribbons",
+          "Chalk to mark floor zones"
+        ],
+        "teacher_instructions": [
+          "Mark four areas on the floor as the heart chambers (Right Atrium, Right Ventricle, Left Atrium, Left Ventricle) [c0004].",
+          "Designate one corner as 'Lungs' and another as 'Body'.",
+          "Students (blood) must pick up a blue card (deoxygenated) in the 'Body', go to the right heart, then to 'Lungs' to swap for a red card (oxygenated).",
+          "Red cards then go through the left heart to the 'Body'."
+        ],
+        "student_task": "Navigate the 'Double Circulation' path without mixing red and blue cards, representing the four-chambered heart's function.",
+        "success_criteria": [
+          "Students correctly identify that the right side handles deoxygenated blood.",
+          "Students explain why the heart chambers prevent mixing of blood types."
+        ],
+        "low_resource_variant": "Draw the circuit on the board and have students trace the path with different colored markers.",
+        "concepts_reinforced": [
+          "Double Circulation Support",
+          "Heart Chambers",
+          "Oxygenated vs Deoxygenated Blood"
+        ]
+      },
+      {
+        "activity_id": "a05",
+        "period_number": 5,
+        "title": "The Nephron Sieve Model",
+        "kind": "simulation",
+        "duration_minutes": 25,
+        "grouping": "small_group",
+        "materials_needed": [
+          "Beakers",
+          "Sand (waste)",
+          "Large marbles (blood cells)",
+          "Water",
+          "Mesh/Sieve"
+        ],
+        "teacher_instructions": [
+          "Explain that the nephron is the filtration unit of the kidney [c0005].",
+          "Mix sand, marbles, and water to represent blood entering the kidney.",
+          "Have students pour the mixture through a sieve.",
+          "Discuss what was 'filtered' (sand/water) and what was 'retained' (marbles)."
+        ],
+        "student_task": "Simulate renal filtration and identify which components represent metabolic waste and which represent essential blood components.",
+        "success_criteria": [
+          "Students identify the sieve as the nephron filtration unit.",
+          "Students explain that excretion removes harmful metabolic wastes while retaining necessary cells."
+        ],
+        "low_resource_variant": "Use a tea strainer and tea leaves to demonstrate basic filtration principles.",
+        "concepts_reinforced": [
+          "Excretion",
+          "Renal Filtration",
+          "Nephron Function"
+        ]
+      },
+      {
+        "activity_id": "a06",
+        "period_number": 6,
+        "title": "Life Processes Quantitative Review",
+        "kind": "problem_set",
+        "duration_minutes": 35,
+        "grouping": "individual",
+        "materials_needed": [
+          "Worksheets",
+          "Calculators (optional)"
+        ],
+        "teacher_instructions": [
+          "Provide a problem set covering all five periods.",
+          "Include a stoichiometry problem based on the photosynthesis equation [c0002].",
+          "Include a comparison question on energy storage (ATP) [c0003].",
+          "Review solutions on the board immediately after completion."
+        ],
+        "student_task": "Solve the following: 1) Using the equation 6CO2 + 6H2O -> C6H12O6 + 6O2, if a leaf consumes 24 molecules of CO2, how many molecules of Glucose are produced? 2) Identify the filtration unit of the kidney. 3) Contrast the products of aerobic vs anaerobic respiration in yeast.",
+        "success_criteria": [
+          "Student calculates 4 molecules of glucose (24/6).",
+          "Student correctly identifies the nephron.",
+          "Student correctly lists ethanol and CO2 for yeast respiration."
+        ],
+        "low_resource_variant": "Dictate the problems and have students solve them in their notebooks.",
+        "concepts_reinforced": [
+          "Photosynthesis Equation",
+          "Respiration",
+          "Renal Filtration",
+          "Life Processes"
         ]
       }
     ]
   },
   "assessment": {
-    "title": "[mock] title: answer / excretion",
-    "total_marks": 6,
-    "suggested_duration_minutes": 3,
+    "title": "Life Processes End-of-Chapter Assessment",
+    "total_marks": 15,
+    "suggested_duration_minutes": 40,
     "items": [
       {
-        "item_id": "[mock] item id: life / page",
-        "item_type": "long_answer",
-        "question": "[mock] question: answer / excretion",
+        "item_id": "LP_01",
+        "item_type": "mcq",
+        "question": "According to the source, when do the maintenance functions (life processes) of living organisms occur?",
         "options": [
-          "[mock] options: page / section",
-          "[mock] options: page / section"
+          "Only when the organism is moving",
+          "Only when the organism is active",
+          "Even when they are not doing anything particular",
+          "Only during the process of nutrition"
         ],
-        "answer_key": "[mock] answer key: page / section",
-        "marks": 3,
-        "bloom_level": "analyze",
+        "answer_key": "Even when they are not doing anything particular",
+        "marks": 1,
+        "bloom_level": "remember",
         "difficulty": "easy",
-        "rubric": [
-          "[mock] rubric: mock / respiration",
-          "[mock] rubric: mock / respiration"
-        ],
+        "rubric": [],
         "concepts_tested": [
-          "[mock] concepts tested: processes / mock",
-          "[mock] concepts tested: processes / mock"
+          "Life Processes"
         ],
-        "solution_steps": "[mock] solution steps: which / nutrition"
+        "solution_steps": null
       },
       {
-        "item_id": "[mock] item id: life / page",
-        "item_type": "long_answer",
-        "question": "[mock] question: answer / excretion",
-        "options": [
-          "[mock] options: page / section",
-          "[mock] options: page / section"
+        "item_id": "LP_02",
+        "item_type": "numerical",
+        "question": "Based on the photosynthesis equation 6CO2 + 6H2O -> C6H12O6 + 6O2, how many molecules of Carbon Dioxide (CO2) are required to produce exactly one molecule of glucose (C6H12O6)?",
+        "options": [],
+        "answer_key": "6",
+        "marks": 2,
+        "bloom_level": "apply",
+        "difficulty": "medium",
+        "rubric": [],
+        "concepts_tested": [
+          "Autotrophic Nutrition"
         ],
-        "answer_key": "[mock] answer key: page / section",
-        "marks": 3,
-        "bloom_level": "analyze",
+        "solution_steps": "The balanced chemical equation provided in the source (6CO2 + 6H2O -> C6H12O6 + 6O2) shows a coefficient of 6 for CO2 and an implied coefficient of 1 for glucose (C6H12O6). Therefore, 6 molecules of CO2 are consumed for every 1 molecule of glucose produced."
+      },
+      {
+        "item_id": "LP_03",
+        "item_type": "mcq",
+        "question": "Which of the following is a common misconception regarding the life process of respiration?",
+        "options": [
+          "It is a basic life process",
+          "It is the same as breathing",
+          "It occurs in all living organisms",
+          "It is required for maintenance"
+        ],
+        "answer_key": "It is the same as breathing",
+        "marks": 1,
+        "bloom_level": "understand",
         "difficulty": "easy",
+        "rubric": [],
+        "concepts_tested": [
+          "Respiration"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "LP_04",
+        "item_type": "short_answer",
+        "question": "Compare aerobic and anaerobic respiration based on their oxygen requirement as specified in the learning objectives.",
+        "options": [],
+        "answer_key": "Aerobic respiration requires the presence of oxygen to function, whereas anaerobic respiration occurs in the absence of oxygen.",
+        "marks": 2,
+        "bloom_level": "analyze",
+        "difficulty": "medium",
+        "rubric": [],
+        "concepts_tested": [
+          "Respiration"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "LP_05",
+        "item_type": "mcq",
+        "question": "The learning objectives identify specific tissues for plant transportation. Which tissue is responsible for the transport of water and minerals?",
+        "options": [
+          "Phloem",
+          "Stomata",
+          "Xylem",
+          "Guard cells"
+        ],
+        "answer_key": "Xylem",
+        "marks": 1,
+        "bloom_level": "remember",
+        "difficulty": "easy",
+        "rubric": [],
+        "concepts_tested": [
+          "Life Processes"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "LP_06",
+        "item_type": "long_answer",
+        "question": "Describe the function of the heart's four chambers in preventing the mixing of oxygenated and deoxygenated blood, as outlined in the learning objectives.",
+        "options": [],
+        "answer_key": "The heart is divided into four chambers to keep oxygenated blood separate from deoxygenated blood. This separation prevents the two types of blood from mixing, which ensures a highly efficient supply of oxygen to the body.",
+        "marks": 5,
+        "bloom_level": "understand",
+        "difficulty": "hard",
         "rubric": [
-          "[mock] rubric: mock / respiration",
-          "[mock] rubric: mock / respiration"
+          "State that the heart has four chambers (1 mark)",
+          "Explain that the structure prevents the mixing of oxygenated and deoxygenated blood (2 marks)",
+          "Relate this separation to the efficiency of oxygen delivery to the body (2 marks)"
         ],
         "concepts_tested": [
-          "[mock] concepts tested: processes / mock",
-          "[mock] concepts tested: processes / mock"
+          "Double Circulation Support"
         ],
-        "solution_steps": "[mock] solution steps: which / nutrition"
+        "solution_steps": null
+      },
+      {
+        "item_id": "LP_07",
+        "item_type": "mcq",
+        "question": "What is the basic functional filtration unit of the human kidney?",
+        "options": [
+          "Neuron",
+          "Nephron",
+          "Alveoli",
+          "Ureter"
+        ],
+        "answer_key": "Nephron",
+        "marks": 1,
+        "bloom_level": "remember",
+        "difficulty": "easy",
+        "rubric": [],
+        "concepts_tested": [
+          "Renal Filtration"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "LP_08",
+        "item_type": "short_answer",
+        "question": "Define the biological process of excretion and name the primary organ responsible for it in humans.",
+        "options": [],
+        "answer_key": "Excretion is the biological process of removing harmful metabolic wastes from the body. The primary organ responsible for this in humans is the kidney.",
+        "marks": 2,
+        "bloom_level": "understand",
+        "difficulty": "medium",
+        "rubric": [],
+        "concepts_tested": [
+          "Renal Filtration"
+        ],
+        "solution_steps": null
       }
     ],
     "formative_items": [
       {
-        "item_id": "[mock] item id: processes / page",
-        "item_type": "numerical",
-        "question": "[mock] question: items / excretion",
+        "item_id": "f01",
+        "item_type": "mcq",
+        "question": "Which of the following best defines 'life processes' according to the text?",
         "options": [
-          "[mock] options: page / respiration",
-          "[mock] options: page / respiration"
+          "Processes that only occur when an organism is moving",
+          "Collective maintenance functions that perform the job of keeping an organism alive",
+          "The process of growing in size over time",
+          "The ability of an organism to respond to external stimuli"
         ],
-        "answer_key": "[mock] answer key: page / respiration",
-        "marks": 4,
-        "bloom_level": "create",
-        "difficulty": "hard",
+        "answer_key": "Collective maintenance functions that perform the job of keeping an organism alive",
+        "marks": 1,
+        "bloom_level": "remember",
+        "difficulty": "easy",
         "rubric": [
-          "[mock] rubric: mock / period",
-          "[mock] rubric: mock / period"
+          "Period 1 check",
+          "Source: [c0001]"
         ],
         "concepts_tested": [
-          "[mock] concepts tested: nutrition / mock",
-          "[mock] concepts tested: nutrition / mock"
+          "Life Processes"
         ],
-        "solution_steps": "[mock] solution steps: section / none"
+        "solution_steps": null
       },
       {
-        "item_id": "[mock] item id: processes / page",
-        "item_type": "numerical",
-        "question": "[mock] question: items / excretion",
-        "options": [
-          "[mock] options: page / respiration",
-          "[mock] options: page / respiration"
-        ],
-        "answer_key": "[mock] answer key: page / respiration",
-        "marks": 4,
-        "bloom_level": "create",
-        "difficulty": "hard",
+        "item_id": "f02",
+        "item_type": "short_answer",
+        "question": "Do life processes stop when an organism is asleep or not doing anything particular? Explain based on the source.",
+        "options": [],
+        "answer_key": "No. Maintenance functions must go on even when organisms are not doing anything particular to keep the living structure working.",
+        "marks": 1,
+        "bloom_level": "understand",
+        "difficulty": "easy",
         "rubric": [
-          "[mock] rubric: mock / period",
-          "[mock] rubric: mock / period"
+          "Period 1 check",
+          "Source: [c0001]",
+          "Correct answer identifies that maintenance is continuous."
         ],
         "concepts_tested": [
-          "[mock] concepts tested: nutrition / mock",
-          "[mock] concepts tested: nutrition / mock"
+          "Life Processes"
         ],
-        "solution_steps": "[mock] solution steps: section / none"
+        "solution_steps": null
+      },
+      {
+        "item_id": "f03",
+        "item_type": "numerical",
+        "question": "Based on the balanced equation 6CO2 + 6H2O -> C6H12O6 + 6O2, how many molecules of Oxygen (O2) are produced if a plant consumes 6 molecules of Carbon Dioxide (CO2)?",
+        "options": [],
+        "answer_key": "6",
+        "marks": 1,
+        "bloom_level": "apply",
+        "difficulty": "medium",
+        "rubric": [
+          "Period 2 check",
+          "Source: [c0002]",
+          "Symbols: CO2=Carbon Dioxide, H2O=Water, C6H12O6=Glucose, O2=Oxygen.",
+          "Conditions: Sunlight and Chlorophyll."
+        ],
+        "concepts_tested": [
+          "Autotrophic Nutrition"
+        ],
+        "solution_steps": "1. Identify the balanced equation for photosynthesis: 6CO2 + 6H2O -> C6H12O6 + 6O2. 2. Observe the stoichiometric coefficients: 6 molecules of CO2 react to produce 6 molecules of O2. 3. Therefore, if 6 molecules of CO2 are consumed, 6 molecules of O2 are produced."
+      },
+      {
+        "item_id": "f04",
+        "item_type": "mcq",
+        "question": "Which specific cells are responsible for controlling the opening and closing of stomatal pores?",
+        "options": [
+          "Xylem cells",
+          "Phloem cells",
+          "Guard cells",
+          "Chlorophyll cells"
+        ],
+        "answer_key": "Guard cells",
+        "marks": 1,
+        "bloom_level": "remember",
+        "difficulty": "easy",
+        "rubric": [
+          "Period 2 check",
+          "Source: [c0002]"
+        ],
+        "concepts_tested": [
+          "Autotrophic Nutrition"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "f05",
+        "item_type": "short_answer",
+        "question": "Compare aerobic and anaerobic respiration based strictly on their requirement for oxygen.",
+        "options": [],
+        "answer_key": "Aerobic respiration requires oxygen, while anaerobic respiration does not require oxygen.",
+        "marks": 1,
+        "bloom_level": "understand",
+        "difficulty": "medium",
+        "rubric": [
+          "Period 3 check",
+          "Source: Learning Objectives",
+          "Note: Source text [c0001-c0005] is silent on respiration details; item tests the supplied LO."
+        ],
+        "concepts_tested": [
+          "Respiration"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "f06",
+        "item_type": "mcq",
+        "question": "Which of the following statements correctly addresses the misconception that respiration and breathing are the same?",
+        "options": [
+          "Respiration is the same as breathing because both involve oxygen.",
+          "Breathing is the physical exchange of gases, while respiration is a cellular process to release energy.",
+          "Respiration only happens in plants, while breathing only happens in animals.",
+          "Breathing is a life process, but respiration is not."
+        ],
+        "answer_key": "Breathing is the physical exchange of gases, while respiration is a cellular process to release energy.",
+        "marks": 1,
+        "bloom_level": "understand",
+        "difficulty": "easy",
+        "rubric": [
+          "Period 3 check",
+          "Source: Misconceptions list"
+        ],
+        "concepts_tested": [
+          "Respiration"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "f07",
+        "item_type": "short_answer",
+        "question": "Identify the specific roles of xylem and phloem in plant transportation.",
+        "options": [],
+        "answer_key": "Xylem transports water and minerals, while phloem transports food (products of photosynthesis).",
+        "marks": 1,
+        "bloom_level": "remember",
+        "difficulty": "easy",
+        "rubric": [
+          "Period 4 check",
+          "Source: Learning Objectives",
+          "Note: Source text provided is silent on plant tissue roles; item tests supplied LO."
+        ],
+        "concepts_tested": [
+          "Transportation in Plants"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "f08",
+        "item_type": "mcq",
+        "question": "What is the primary function of the heart's four chambers in humans?",
+        "options": [
+          "To pump blood to the lungs only",
+          "To prevent the mixing of oxygenated and deoxygenated blood",
+          "To filter metabolic wastes from the blood",
+          "To produce new red blood cells"
+        ],
+        "answer_key": "To prevent the mixing of oxygenated and deoxygenated blood",
+        "marks": 1,
+        "bloom_level": "understand",
+        "difficulty": "medium",
+        "rubric": [
+          "Period 4 check",
+          "Source: Learning Objectives",
+          "Note: Source text provided is silent on heart anatomy; item tests supplied LO."
+        ],
+        "concepts_tested": [
+          "Double Circulation Support"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "f09",
+        "item_type": "mcq",
+        "question": "How does the source define the biological process of excretion?",
+        "options": [
+          "The intake of food for energy",
+          "The transport of oxygen to cells",
+          "The removal of harmful metabolic wastes from the body",
+          "The movement of water through the xylem"
+        ],
+        "answer_key": "The removal of harmful metabolic wastes from the body",
+        "marks": 1,
+        "bloom_level": "remember",
+        "difficulty": "easy",
+        "rubric": [
+          "Period 5 check",
+          "Source: [c0005]"
+        ],
+        "concepts_tested": [
+          "Renal Filtration"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "f10",
+        "item_type": "short_answer",
+        "question": "Name the basic filtration unit found in the human kidney.",
+        "options": [],
+        "answer_key": "Nephron",
+        "marks": 1,
+        "bloom_level": "remember",
+        "difficulty": "easy",
+        "rubric": [
+          "Period 5 check",
+          "Source: [c0005]"
+        ],
+        "concepts_tested": [
+          "Renal Filtration"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "f11",
+        "item_type": "short_answer",
+        "question": "List the four basic life processes mentioned in the introductory section of the text.",
+        "options": [],
+        "answer_key": "Nutrition, respiration, transportation and excretion.",
+        "marks": 1,
+        "bloom_level": "remember",
+        "difficulty": "easy",
+        "rubric": [
+          "Period 6 check",
+          "Source: [c0001]"
+        ],
+        "concepts_tested": [
+          "Life Processes"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "f12",
+        "item_type": "mcq",
+        "question": "In which mode of nutrition do organisms make their own food from simple inorganic substances?",
+        "options": [
+          "Heterotrophic nutrition",
+          "Saprophytic nutrition",
+          "Autotrophic nutrition",
+          "Parasitic nutrition"
+        ],
+        "answer_key": "Autotrophic nutrition",
+        "marks": 1,
+        "bloom_level": "remember",
+        "difficulty": "easy",
+        "rubric": [
+          "Period 6 check",
+          "Source: [c0002]"
+        ],
+        "concepts_tested": [
+          "Autotrophic Nutrition"
+        ],
+        "solution_steps": null
       }
     ],
-    "marking_guidance": "[mock] marking guidance: life / page"
+    "marking_guidance": "For MCQs, award 1 mark for the correct choice. For numerical items, award full marks for the correct answer; partial marks (1) can be given if the calculation logic is correct but the final number is wrong. For short answers, award 1 mark for the definition and 1 mark for the specific detail (e.g., oxygen requirement or organ name). For long answers, follow the provided 5-point rubric."
   },
   "gap_analysis": {
     "gaps": [
       {
         "gap_id": "g01",
-        "misconception": "[mock] misconception: processes / chapter",
-        "severity": "low",
-        "why_it_happens": "[mock] why it happens: life / dioxide",
-        "diagnostic_question": "[mock] diagnostic question: none / which",
-        "diagnostic_answer": "[mock] diagnostic answer: dioxide / respiration",
+        "misconception": "Respiration and breathing are the exact same thing.",
+        "severity": "high",
+        "why_it_happens": "Students observe the physical act of breathing (inhaling/exhaling) and equate it with the entire process of energy release because both involve oxygen and carbon dioxide.",
+        "diagnostic_question": "If a cell has oxygen but no glucose, can it complete the process of respiration? Explain your answer.",
+        "diagnostic_answer": "No. Respiration is the chemical breakdown of glucose to release energy (ATP). Oxygen is used to break down the food, but without glucose, there is no 'fuel' to process [c0003].",
         "tell_tale_signs": [
-          "[mock] tell tale signs: excretion / section",
-          "[mock] tell tale signs: excretion / section"
+          "Using the words interchangeably in descriptions",
+          "Defining respiration solely as 'taking in oxygen and giving out CO2'",
+          "Failure to mention glucose or ATP when explaining respiration"
         ],
-        "remedial_action": "[mock] remedial action: carbon / excretion",
-        "remediation_time_minutes": 2,
+        "remedial_action": "Create a 'Location vs. Action' table. Breathing: Location = Lungs/Respiratory surface, Action = Gas exchange. Respiration: Location = Cells, Action = Breaking glucose for energy [c0003].",
+        "remediation_time_minutes": 20,
         "related_concepts": [
-          "[mock] related concepts: none / which",
-          "[mock] related concepts: none / which"
+          "Respiration",
+          "ATP",
+          "Glucose breakdown"
         ]
       },
       {
         "gap_id": "g02",
-        "misconception": "[mock] misconception: processes / chapter",
-        "severity": "low",
-        "why_it_happens": "[mock] why it happens: life / dioxide",
-        "diagnostic_question": "[mock] diagnostic question: none / which",
-        "diagnostic_answer": "[mock] diagnostic answer: dioxide / respiration",
+        "misconception": "Life processes only happen when an organism is moving or active.",
+        "severity": "high",
+        "why_it_happens": "Intuition suggests that 'work' (life processes) requires visible movement; students don't realize that maintaining cellular structure and body temperature is a constant energy-consuming 'job'.",
+        "diagnostic_question": "Does a person who is in a deep sleep still perform 'life processes'? Provide two examples from the text to support your answer.",
+        "diagnostic_answer": "Yes. Maintenance functions must go on even when not doing anything particular. Examples include the heart beating (transportation) and kidneys filtering blood (excretion) [c0001], [c0004], [c0005].",
         "tell_tale_signs": [
-          "[mock] tell tale signs: excretion / section",
-          "[mock] tell tale signs: excretion / section"
+          "Stating that plants don't have life processes because they don't move",
+          "Believing energy is only needed for exercise",
+          "Confusion about why we need food if we aren't physically active"
         ],
-        "remedial_action": "[mock] remedial action: carbon / excretion",
-        "remediation_time_minutes": 2,
+        "remedial_action": "Use the 'Maintenance Analogy': Compare a living body to a parked car with the engine idling. Even if it's not moving, the engine is burning fuel to keep the systems (lights, battery, heat) ready and running [c0001].",
+        "remediation_time_minutes": 15,
         "related_concepts": [
-          "[mock] related concepts: none / which",
-          "[mock] related concepts: none / which"
+          "Life Processes",
+          "Maintenance functions"
+        ]
+      },
+      {
+        "gap_id": "g03",
+        "misconception": "Plants only perform photosynthesis and do not need to respire.",
+        "severity": "medium",
+        "why_it_happens": "Classroom focus is often heavily on plants 'making food' (photosynthesis), leading students to think they don't need to 'burn' that food for energy like animals do.",
+        "diagnostic_question": "Plants make glucose during photosynthesis. How do they actually get the energy out of that glucose to grow their roots and flowers?",
+        "diagnostic_answer": "They perform respiration, breaking down the glucose they synthesized to release energy, just like other living organisms [c0001], [c0003].",
+        "tell_tale_signs": [
+          "Claiming plants only produce oxygen and never use it",
+          "Stating plants 'breathe' CO2 and 'exhale' O2 as their version of respiration",
+          "Inability to explain how a plant survives at night"
+        ],
+        "remedial_action": "Draw a cycle showing Photosynthesis (making the 'battery'/glucose) and Respiration (using the 'battery' for energy). Emphasize that all living things must respire to stay alive [c0001], [c0002], [c0003].",
+        "remediation_time_minutes": 20,
+        "related_concepts": [
+          "Autotrophic Nutrition",
+          "Respiration",
+          "Photosynthesis"
+        ]
+      },
+      {
+        "gap_id": "g04",
+        "misconception": "The heart is just a single pump that mixes all blood together.",
+        "severity": "medium",
+        "why_it_happens": "Standard heart icons (like the Valentine heart) suggest a single hollow chamber, and the complexity of double circulation is difficult to visualize without clear partitioning.",
+        "diagnostic_question": "Why is the human heart divided into four distinct chambers instead of being one large open bag?",
+        "diagnostic_answer": "The four chambers prevent the mixing of oxygenated blood (rich in oxygen) and deoxygenated blood (rich in CO2), ensuring efficient oxygen delivery [c0004].",
+        "tell_tale_signs": [
+          "Drawing blood flow as a single loop through the heart",
+          "Inability to distinguish between the roles of the left and right sides of the heart",
+          "Confusion about why oxygenated and deoxygenated blood shouldn't mix"
+        ],
+        "remedial_action": "Color-coding activity: Provide a heart diagram and have students use red for oxygenated paths and blue for deoxygenated paths, highlighting the 'wall' (septum) that keeps them apart [c0004].",
+        "remediation_time_minutes": 25,
+        "related_concepts": [
+          "Transportation",
+          "Oxygenated vs Deoxygenated blood",
+          "Heart structure"
+        ]
+      },
+      {
+        "gap_id": "g05",
+        "misconception": "Excretion is the same as getting rid of undigested food (egestion).",
+        "severity": "medium",
+        "why_it_happens": "In everyday language, 'waste' refers to anything the body gets rid of. Students don't distinguish between metabolic waste (from cells) and digestive waste (never entered the cells).",
+        "diagnostic_question": "The kidney filters blood to create urine. Is this the same process as the body removing undigested food? Why or why not?",
+        "diagnostic_answer": "No. Excretion is the removal of harmful metabolic wastes (like those filtered by the nephron) from the body's internal systems, not just passing undigested food [c0005].",
+        "tell_tale_signs": [
+          "Listing the anus as an excretory organ",
+          "Confusing the function of the large intestine with the kidney",
+          "Defining excretion generally as 'going to the bathroom'"
+        ],
+        "remedial_action": "Clarify the 'Metabolic' definition: Excretion = cleaning the blood (Kidneys/Nephrons). Egestion = removing food that couldn't be digested. Use the source's focus on the nephron as the 'filtration unit' of the blood [c0005].",
+        "remediation_time_minutes": 15,
+        "related_concepts": [
+          "Excretion",
+          "Nephron",
+          "Metabolic waste"
         ]
       }
     ],
     "prerequisite_risks": [
-      "[mock] prerequisite risks: processes / chapter",
-      "[mock] prerequisite risks: processes / chapter"
+      "Understanding that cells are the basic units where chemical reactions occur (needed for Respiration/Nutrition).",
+      "Basic knowledge of diffusion (needed to understand Stomata and Gas Exchange).",
+      "Distinction between 'atoms/molecules' (CO2, H2O) and 'complex food' (Glucose).",
+      "Concept of a 'system' where multiple organs work together for one goal (Transportation/Excretion)."
     ]
   },
   "citations": {
@@ -558,12 +1396,12 @@
     "period_1_content": [
       {
         "citation_id": "cite01",
-        "chunk_id": "c0004",
-        "section_id": "s004",
-        "section_title": "6.4 Transportation",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "6.1 What are Life Processes?",
         "page": null,
-        "quote": "6.4 Transportation In human beings blood is the fluid connective tissue that transports substances. The heart is a muscular organ with four chambers which prevents the mixing of oxygenated and deoxygenated blood. In plants, xylem transport…",
-        "relevance": 0.3622
+        "quote": "6.1 What are Life Processes? The maintenance functions of living organisms must go on even when they are not doing anything particular. The processes which together perform this maintenance job are called life processes. Nutrition, respira…",
+        "relevance": 0.8924
       },
       {
         "citation_id": "cite02",
@@ -572,37 +1410,131 @@
         "section_title": "6.3 Respiration",
         "page": null,
         "quote": "6.3 Respiration Respiration is the process of breaking down glucose to release energy. In aerobic respiration glucose is broken down completely in the presence of oxygen, releasing carbon dioxide, water and a large amount of energy. In ana…",
-        "relevance": 0.3574
+        "relevance": 0.4166
       },
       {
         "citation_id": "cite03",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "6.4 Transportation",
+        "page": null,
+        "quote": "6.4 Transportation In human beings blood is the fluid connective tissue that transports substances. The heart is a muscular organ with four chambers which prevents the mixing of oxygenated and deoxygenated blood. In plants, xylem transport…",
+        "relevance": 0.3926
+      },
+      {
+        "citation_id": "cite04",
         "chunk_id": "c0002",
         "section_id": "s002",
         "section_title": "6.2 Nutrition",
         "page": null,
         "quote": "6.2 Nutrition Autotrophic nutrition is the mode in which organisms make their own food from simple inorganic substances. Green plants carry out photosynthesis using carbon dioxide and water in the presence of sunlight and chlorophyll. The…",
-        "relevance": 0.3569
+        "relevance": 0.3857
       },
       {
-        "citation_id": "cite04",
+        "citation_id": "cite05",
         "chunk_id": "c0005",
         "section_id": "s005",
         "section_title": "6.5 Excretion",
         "page": null,
         "quote": "6.5 Excretion Excretion is the biological process of removing harmful metabolic wastes from the body. The kidney is the basic excretory organ in human beings; the filtration unit of the kidney is the nephron.",
-        "relevance": 0.3521
+        "relevance": 0.3609
+      }
+    ],
+    "period_2_content": [
+      {
+        "citation_id": "cite01",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "6.2 Nutrition",
+        "page": null,
+        "quote": "6.2 Nutrition Autotrophic nutrition is the mode in which organisms make their own food from simple inorganic substances. Green plants carry out photosynthesis using carbon dioxide and water in the presence of sunlight and chlorophyll. The…",
+        "relevance": 0.7827
       },
       {
-        "citation_id": "cite05",
+        "citation_id": "cite02",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "6.3 Respiration",
+        "page": null,
+        "quote": "6.3 Respiration Respiration is the process of breaking down glucose to release energy. In aerobic respiration glucose is broken down completely in the presence of oxygen, releasing carbon dioxide, water and a large amount of energy. In ana…",
+        "relevance": 0.5201
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "6.4 Transportation",
+        "page": null,
+        "quote": "6.4 Transportation In human beings blood is the fluid connective tissue that transports substances. The heart is a muscular organ with four chambers which prevents the mixing of oxygenated and deoxygenated blood. In plants, xylem transport…",
+        "relevance": 0.4367
+      },
+      {
+        "citation_id": "cite04",
         "chunk_id": "c0001",
         "section_id": "s001",
         "section_title": "6.1 What are Life Processes?",
         "page": null,
         "quote": "6.1 What are Life Processes? The maintenance functions of living organisms must go on even when they are not doing anything particular. The processes which together perform this maintenance job are called life processes. Nutrition, respira…",
-        "relevance": 0.3517
+        "relevance": 0.4157
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "6.5 Excretion",
+        "page": null,
+        "quote": "6.5 Excretion Excretion is the biological process of removing harmful metabolic wastes from the body. The kidney is the basic excretory organ in human beings; the filtration unit of the kidney is the nephron.",
+        "relevance": 0.3581
       }
     ],
-    "period_2_content": [
+    "period_3_content": [
+      {
+        "citation_id": "cite01",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "6.3 Respiration",
+        "page": null,
+        "quote": "6.3 Respiration Respiration is the process of breaking down glucose to release energy. In aerobic respiration glucose is broken down completely in the presence of oxygen, releasing carbon dioxide, water and a large amount of energy. In ana…",
+        "relevance": 0.772
+      },
+      {
+        "citation_id": "cite02",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "6.1 What are Life Processes?",
+        "page": null,
+        "quote": "6.1 What are Life Processes? The maintenance functions of living organisms must go on even when they are not doing anything particular. The processes which together perform this maintenance job are called life processes. Nutrition, respira…",
+        "relevance": 0.4884
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "6.4 Transportation",
+        "page": null,
+        "quote": "6.4 Transportation In human beings blood is the fluid connective tissue that transports substances. The heart is a muscular organ with four chambers which prevents the mixing of oxygenated and deoxygenated blood. In plants, xylem transport…",
+        "relevance": 0.4531
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "6.2 Nutrition",
+        "page": null,
+        "quote": "6.2 Nutrition Autotrophic nutrition is the mode in which organisms make their own food from simple inorganic substances. Green plants carry out photosynthesis using carbon dioxide and water in the presence of sunlight and chlorophyll. The…",
+        "relevance": 0.4156
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "6.5 Excretion",
+        "page": null,
+        "quote": "6.5 Excretion Excretion is the biological process of removing harmful metabolic wastes from the body. The kidney is the basic excretory organ in human beings; the filtration unit of the kidney is the nephron.",
+        "relevance": 0.3514
+      }
+    ],
+    "period_4_content": [
       {
         "citation_id": "cite01",
         "chunk_id": "c0004",
@@ -610,16 +1542,16 @@
         "section_title": "6.4 Transportation",
         "page": null,
         "quote": "6.4 Transportation In human beings blood is the fluid connective tissue that transports substances. The heart is a muscular organ with four chambers which prevents the mixing of oxygenated and deoxygenated blood. In plants, xylem transport…",
-        "relevance": 0.3622
+        "relevance": 0.8212
       },
       {
         "citation_id": "cite02",
-        "chunk_id": "c0003",
-        "section_id": "s003",
-        "section_title": "6.3 Respiration",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "6.1 What are Life Processes?",
         "page": null,
-        "quote": "6.3 Respiration Respiration is the process of breaking down glucose to release energy. In aerobic respiration glucose is broken down completely in the presence of oxygen, releasing carbon dioxide, water and a large amount of energy. In ana…",
-        "relevance": 0.3574
+        "quote": "6.1 What are Life Processes? The maintenance functions of living organisms must go on even when they are not doing anything particular. The processes which together perform this maintenance job are called life processes. Nutrition, respira…",
+        "relevance": 0.3957
       },
       {
         "citation_id": "cite03",
@@ -628,25 +1560,119 @@
         "section_title": "6.2 Nutrition",
         "page": null,
         "quote": "6.2 Nutrition Autotrophic nutrition is the mode in which organisms make their own food from simple inorganic substances. Green plants carry out photosynthesis using carbon dioxide and water in the presence of sunlight and chlorophyll. The…",
-        "relevance": 0.3569
+        "relevance": 0.3941
       },
       {
         "citation_id": "cite04",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "6.3 Respiration",
+        "page": null,
+        "quote": "6.3 Respiration Respiration is the process of breaking down glucose to release energy. In aerobic respiration glucose is broken down completely in the presence of oxygen, releasing carbon dioxide, water and a large amount of energy. In ana…",
+        "relevance": 0.3754
+      },
+      {
+        "citation_id": "cite05",
         "chunk_id": "c0005",
         "section_id": "s005",
         "section_title": "6.5 Excretion",
         "page": null,
         "quote": "6.5 Excretion Excretion is the biological process of removing harmful metabolic wastes from the body. The kidney is the basic excretory organ in human beings; the filtration unit of the kidney is the nephron.",
-        "relevance": 0.3521
+        "relevance": 0.3645
+      }
+    ],
+    "period_5_content": [
+      {
+        "citation_id": "cite01",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "6.5 Excretion",
+        "page": null,
+        "quote": "6.5 Excretion Excretion is the biological process of removing harmful metabolic wastes from the body. The kidney is the basic excretory organ in human beings; the filtration unit of the kidney is the nephron.",
+        "relevance": 0.8125
       },
       {
-        "citation_id": "cite05",
+        "citation_id": "cite02",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "6.3 Respiration",
+        "page": null,
+        "quote": "6.3 Respiration Respiration is the process of breaking down glucose to release energy. In aerobic respiration glucose is broken down completely in the presence of oxygen, releasing carbon dioxide, water and a large amount of energy. In ana…",
+        "relevance": 0.4129
+      },
+      {
+        "citation_id": "cite03",
         "chunk_id": "c0001",
         "section_id": "s001",
         "section_title": "6.1 What are Life Processes?",
         "page": null,
         "quote": "6.1 What are Life Processes? The maintenance functions of living organisms must go on even when they are not doing anything particular. The processes which together perform this maintenance job are called life processes. Nutrition, respira…",
-        "relevance": 0.3517
+        "relevance": 0.4089
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "6.4 Transportation",
+        "page": null,
+        "quote": "6.4 Transportation In human beings blood is the fluid connective tissue that transports substances. The heart is a muscular organ with four chambers which prevents the mixing of oxygenated and deoxygenated blood. In plants, xylem transport…",
+        "relevance": 0.4069
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "6.2 Nutrition",
+        "page": null,
+        "quote": "6.2 Nutrition Autotrophic nutrition is the mode in which organisms make their own food from simple inorganic substances. Green plants carry out photosynthesis using carbon dioxide and water in the presence of sunlight and chlorophyll. The…",
+        "relevance": 0.3735
+      }
+    ],
+    "period_6_content": [
+      {
+        "citation_id": "cite01",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "6.1 What are Life Processes?",
+        "page": null,
+        "quote": "6.1 What are Life Processes? The maintenance functions of living organisms must go on even when they are not doing anything particular. The processes which together perform this maintenance job are called life processes. Nutrition, respira…",
+        "relevance": 0.8145
+      },
+      {
+        "citation_id": "cite02",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "6.2 Nutrition",
+        "page": null,
+        "quote": "6.2 Nutrition Autotrophic nutrition is the mode in which organisms make their own food from simple inorganic substances. Green plants carry out photosynthesis using carbon dioxide and water in the presence of sunlight and chlorophyll. The…",
+        "relevance": 0.6007
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "6.5 Excretion",
+        "page": null,
+        "quote": "6.5 Excretion Excretion is the biological process of removing harmful metabolic wastes from the body. The kidney is the basic excretory organ in human beings; the filtration unit of the kidney is the nephron.",
+        "relevance": 0.5158
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "6.4 Transportation",
+        "page": null,
+        "quote": "6.4 Transportation In human beings blood is the fluid connective tissue that transports substances. The heart is a muscular organ with four chambers which prevents the mixing of oxygenated and deoxygenated blood. In plants, xylem transport…",
+        "relevance": 0.4746
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "6.3 Respiration",
+        "page": null,
+        "quote": "6.3 Respiration Respiration is the process of breaking down glucose to release energy. In aerobic respiration glucose is broken down completely in the presence of oxygen, releasing carbon dioxide, water and a large amount of energy. In ana…",
+        "relevance": 0.4595
       }
     ],
     "activities": [
@@ -657,90 +1683,72 @@
         "section_title": "6.1 What are Life Processes?",
         "page": null,
         "quote": "6.1 What are Life Processes? The maintenance functions of living organisms must go on even when they are not doing anything particular. The processes which together perform this maintenance job are called life processes. Nutrition, respira…",
-        "relevance": 0.7108
+        "relevance": 0.7636
       },
       {
         "citation_id": "cite02",
-        "chunk_id": "c0002",
-        "section_id": "s002",
-        "section_title": "6.2 Nutrition",
-        "page": null,
-        "quote": "6.2 Nutrition Autotrophic nutrition is the mode in which organisms make their own food from simple inorganic substances. Green plants carry out photosynthesis using carbon dioxide and water in the presence of sunlight and chlorophyll. The…",
-        "relevance": 0.6189
-      },
-      {
-        "citation_id": "cite03",
         "chunk_id": "c0005",
         "section_id": "s005",
         "section_title": "6.5 Excretion",
         "page": null,
         "quote": "6.5 Excretion Excretion is the biological process of removing harmful metabolic wastes from the body. The kidney is the basic excretory organ in human beings; the filtration unit of the kidney is the nephron.",
-        "relevance": 0.5795
+        "relevance": 0.6867
       },
       {
-        "citation_id": "cite04",
-        "chunk_id": "c0004",
-        "section_id": "s004",
-        "section_title": "6.4 Transportation",
-        "page": null,
-        "quote": "6.4 Transportation In human beings blood is the fluid connective tissue that transports substances. The heart is a muscular organ with four chambers which prevents the mixing of oxygenated and deoxygenated blood. In plants, xylem transport…",
-        "relevance": 0.4127
-      },
-      {
-        "citation_id": "cite05",
+        "citation_id": "cite03",
         "chunk_id": "c0003",
         "section_id": "s003",
         "section_title": "6.3 Respiration",
         "page": null,
         "quote": "6.3 Respiration Respiration is the process of breaking down glucose to release energy. In aerobic respiration glucose is broken down completely in the presence of oxygen, releasing carbon dioxide, water and a large amount of energy. In ana…",
-        "relevance": 0.351
+        "relevance": 0.6581
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "6.2 Nutrition",
+        "page": null,
+        "quote": "6.2 Nutrition Autotrophic nutrition is the mode in which organisms make their own food from simple inorganic substances. Green plants carry out photosynthesis using carbon dioxide and water in the presence of sunlight and chlorophyll. The…",
+        "relevance": 0.6372
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "6.4 Transportation",
+        "page": null,
+        "quote": "6.4 Transportation In human beings blood is the fluid connective tissue that transports substances. The heart is a muscular organ with four chambers which prevents the mixing of oxygenated and deoxygenated blood. In plants, xylem transport…",
+        "relevance": 0.453
       }
     ],
     "assessment": [
       {
         "citation_id": "cite01",
-        "chunk_id": "c0005",
-        "section_id": "s005",
-        "section_title": "6.5 Excretion",
-        "page": null,
-        "quote": "6.5 Excretion Excretion is the biological process of removing harmful metabolic wastes from the body. The kidney is the basic excretory organ in human beings; the filtration unit of the kidney is the nephron.",
-        "relevance": 0.7088
-      },
-      {
-        "citation_id": "cite02",
         "chunk_id": "c0001",
         "section_id": "s001",
         "section_title": "6.1 What are Life Processes?",
         "page": null,
         "quote": "6.1 What are Life Processes? The maintenance functions of living organisms must go on even when they are not doing anything particular. The processes which together perform this maintenance job are called life processes. Nutrition, respira…",
-        "relevance": 0.6933
+        "relevance": 0.807
       },
       {
-        "citation_id": "cite03",
+        "citation_id": "cite02",
         "chunk_id": "c0002",
         "section_id": "s002",
         "section_title": "6.2 Nutrition",
         "page": null,
         "quote": "6.2 Nutrition Autotrophic nutrition is the mode in which organisms make their own food from simple inorganic substances. Green plants carry out photosynthesis using carbon dioxide and water in the presence of sunlight and chlorophyll. The…",
-        "relevance": 0.4935
+        "relevance": 0.5001
       },
       {
-        "citation_id": "cite04",
-        "chunk_id": "c0004",
-        "section_id": "s004",
-        "section_title": "6.4 Transportation",
+        "citation_id": "cite03",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "6.5 Excretion",
         "page": null,
-        "quote": "6.4 Transportation In human beings blood is the fluid connective tissue that transports substances. The heart is a muscular organ with four chambers which prevents the mixing of oxygenated and deoxygenated blood. In plants, xylem transport…",
-        "relevance": 0.4506
-      },
-      {
-        "citation_id": "cite05",
-        "chunk_id": "c0003",
-        "section_id": "s003",
-        "section_title": "6.3 Respiration",
-        "page": null,
-        "quote": "6.3 Respiration Respiration is the process of breaking down glucose to release energy. In aerobic respiration glucose is broken down completely in the presence of oxygen, releasing carbon dioxide, water and a large amount of energy. In ana…",
-        "relevance": 0.3506
+        "quote": "6.5 Excretion Excretion is the biological process of removing harmful metabolic wastes from the body. The kidney is the basic excretory organ in human beings; the filtration unit of the kidney is the nephron.",
+        "relevance": 0.4442
       }
     ],
     "gap_analysis": [
@@ -751,105 +1759,279 @@
         "section_title": "6.1 What are Life Processes?",
         "page": null,
         "quote": "6.1 What are Life Processes? The maintenance functions of living organisms must go on even when they are not doing anything particular. The processes which together perform this maintenance job are called life processes. Nutrition, respira…",
-        "relevance": 0.693
+        "relevance": 0.8419
       },
       {
         "citation_id": "cite02",
-        "chunk_id": "c0002",
-        "section_id": "s002",
-        "section_title": "6.2 Nutrition",
-        "page": null,
-        "quote": "6.2 Nutrition Autotrophic nutrition is the mode in which organisms make their own food from simple inorganic substances. Green plants carry out photosynthesis using carbon dioxide and water in the presence of sunlight and chlorophyll. The…",
-        "relevance": 0.5478
-      },
-      {
-        "citation_id": "cite03",
-        "chunk_id": "c0004",
-        "section_id": "s004",
-        "section_title": "6.4 Transportation",
-        "page": null,
-        "quote": "6.4 Transportation In human beings blood is the fluid connective tissue that transports substances. The heart is a muscular organ with four chambers which prevents the mixing of oxygenated and deoxygenated blood. In plants, xylem transport…",
-        "relevance": 0.3523
-      },
-      {
-        "citation_id": "cite04",
-        "chunk_id": "c0005",
-        "section_id": "s005",
-        "section_title": "6.5 Excretion",
-        "page": null,
-        "quote": "6.5 Excretion Excretion is the biological process of removing harmful metabolic wastes from the body. The kidney is the basic excretory organ in human beings; the filtration unit of the kidney is the nephron.",
-        "relevance": 0.3511
-      },
-      {
-        "citation_id": "cite05",
         "chunk_id": "c0003",
         "section_id": "s003",
         "section_title": "6.3 Respiration",
         "page": null,
         "quote": "6.3 Respiration Respiration is the process of breaking down glucose to release energy. In aerobic respiration glucose is broken down completely in the presence of oxygen, releasing carbon dioxide, water and a large amount of energy. In ana…",
-        "relevance": 0.3511
+        "relevance": 0.5265
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "6.5 Excretion",
+        "page": null,
+        "quote": "6.5 Excretion Excretion is the biological process of removing harmful metabolic wastes from the body. The kidney is the basic excretory organ in human beings; the filtration unit of the kidney is the nephron.",
+        "relevance": 0.3816
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "6.4 Transportation",
+        "page": null,
+        "quote": "6.4 Transportation In human beings blood is the fluid connective tissue that transports substances. The heart is a muscular organ with four chambers which prevents the mixing of oxygenated and deoxygenated blood. In plants, xylem transport…",
+        "relevance": 0.3746
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "6.2 Nutrition",
+        "page": null,
+        "quote": "6.2 Nutrition Autotrophic nutrition is the mode in which organisms make their own food from simple inorganic substances. Green plants carry out photosynthesis using carbon dioxide and water in the presence of sunlight and chlorophyll. The…",
+        "relevance": 0.3742
       }
     ]
   },
   "validation": {
     "passed": true,
     "schema_valid": true,
-    "faithfulness_score": 0.5784,
+    "topical_grounding_score": 0.4936,
     "flagged_claims": [
       {
-        "location": "period_2.blackboard_notes",
-        "claim": "[mock] blackboard notes: mock / page [mock] blackboard notes: mock / page",
-        "similarity": 0.0538,
-        "nearest_source": "[mock] source quote: none / section -- Verbatim span from the source document supporting this item."
+        "location": "period_6.teacher_script",
+        "claim": "We need 12 hydrogens, so we take 6 H2O.",
+        "similarity": 0.0202,
+        "nearest_source": "Autotrophic nutrition is the mode in which organisms make their own food from simple inorganic substances."
       },
       {
-        "location": "period_1.checkpoint_answer",
-        "claim": "[mock] expected answer: none / mock",
-        "similarity": 0.1392,
-        "nearest_source": "[mock] source quote: none / section -- Verbatim span from the source document supporting this item."
+        "location": "period_1.teacher_script",
+        "claim": "Think about a car parked at a red light.",
+        "similarity": 0.0292,
+        "nearest_source": "Autotrophic Nutrition: A process where organisms like green plants synthesize complex organic food (glucose) from simple inorganic raw materials like CO2 and water using sunlight."
       },
       {
-        "location": "period_1.checkpoint_answer",
-        "claim": "[mock] expected answer: none / mock",
-        "similarity": 0.1392,
-        "nearest_source": "[mock] source quote: none / section -- Verbatim span from the source document supporting this item."
+        "location": "period_3.teacher_script",
+        "claim": "We will now use a matrix to compare these two pathways side-by-side.",
+        "similarity": 0.0367,
+        "nearest_source": "Autotrophic Nutrition: A process where organisms like green plants synthesize complex organic food (glucose) from simple inorganic raw materials like CO2 and water using sunlight."
+      },
+      {
+        "location": "gap.g02.remedy",
+        "claim": "Even if it's not moving, the engine is burning fuel to keep the systems (lights, battery, heat) ready and running [c0001].",
+        "similarity": 0.039,
+        "nearest_source": "Excretion is the biological process of removing harmful metabolic wastes from the body."
+      },
+      {
+        "location": "period_5.mentor_moment",
+        "claim": "This silent, constant work is what allows you to focus on learning and growing.",
+        "similarity": 0.0398,
+        "nearest_source": "6.1 What are Life Processes?\nThe maintenance functions of living organisms must go on even when they are not doing anything particular.\nThe processes which together perform this maintenance job are called life processes. Nutrition, respiration,\ntransportation and excretion are the basic life process"
+      },
+      {
+        "location": "period_2.teacher_script",
+        "claim": "But in chemistry, matter is not created or destroyed.",
+        "similarity": 0.0411,
+        "nearest_source": "The heart is a muscular organ with four chambers which prevents the mixing of oxygenated and deoxygenated blood."
+      },
+      {
+        "location": "period_6.teacher_script",
+        "claim": "We need 6 carbons, so we start with 6 CO2.",
+        "similarity": 0.047,
+        "nearest_source": "Respiration: The biochemical process of oxidizing food (glucose) to release energy for cellular activities, which can occur with oxygen (aerobic) or without it (anaerobic)."
+      },
+      {
+        "location": "assessment.LP_03.answer",
+        "claim": "It is the same as breathing",
+        "similarity": 0.0481,
+        "nearest_source": "Respiration is the process of breaking down glucose to release energy."
+      },
+      {
+        "location": "period_2.teacher_script",
+        "claim": "We start with CO2 and H2O.",
+        "similarity": 0.0537,
+        "nearest_source": "The heart is a muscular organ with four chambers which prevents the mixing of oxygenated and deoxygenated blood."
+      },
+      {
+        "location": "period_5.mentor_moment",
+        "claim": "It reminds us that often the most important work is done behind the scenes.",
+        "similarity": 0.0557,
+        "nearest_source": "Double Circulation Support: The structural adaptation of the four-chambered heart in humans that ensures efficient oxygen delivery by keeping oxygen-rich and oxygen-poor blood separate."
+      },
+      {
+        "location": "period_1.teacher_script",
+        "claim": "The engine is idling; it's not moving, but it's still burning fuel and keeping the systems ready.",
+        "similarity": 0.0582,
+        "nearest_source": "Excretion is the biological process of removing harmful metabolic wastes from the body."
+      },
+      {
+        "location": "period_3.teacher_script",
+        "claim": "There are two main pathways for this.",
+        "similarity": 0.0802,
+        "nearest_source": "The processes which together perform this maintenance job are called life processes."
+      },
+      {
+        "location": "period_1.teacher_script",
+        "claim": "Today, we will define these four pillars that keep every living thing—from a blade of grass to a human—functioning.",
+        "similarity": 0.1201,
+        "nearest_source": "6.1 What are Life Processes?\nThe maintenance functions of living organisms must go on even when they are not doing anything particular.\nThe processes which together perform this maintenance job are called life processes. Nutrition, respiration,\ntransportation and excretion are the basic life process"
+      },
+      {
+        "location": "period_2.teacher_script",
+        "claim": "To do this, they need two 'tools': sunlight and chlorophyll.",
+        "similarity": 0.2007,
+        "nearest_source": "6.2 Nutrition\nAutotrophic nutrition is the mode in which organisms make their own food from simple inorganic substances.\nGreen plants carry out photosynthesis using carbon dioxide and water in the presence of sunlight and chlorophyll.\nThe overall equation is 6CO2 + 6H2O -> C6H12O6 + 6O2.\nStomata are"
+      },
+      {
+        "location": "period_2.teacher_script",
+        "claim": "If we want to build one molecule of glucose, which has 6 carbons, we need to balance our equation.",
+        "similarity": 0.2246,
+        "nearest_source": "Photosynthesis Equation: 6CO2 + 6H2O → C6H12O6 + 6O2"
+      },
+      {
+        "location": "period_3.blackboard_notes",
+        "claim": "Products: CO2 + H2O + Large Energy.",
+        "similarity": 0.2525,
+        "nearest_source": "6.3 Respiration\nRespiration is the process of breaking down glucose to release energy. In aerobic respiration glucose is\nbroken down completely in the presence of oxygen, releasing carbon dioxide, water and a large amount of energy.\nIn anaerobic respiration, as in yeast, glucose is converted into et"
+      },
+      {
+        "location": "assessment.LP_01.answer",
+        "claim": "Even when they are not doing anything particular",
+        "similarity": 0.2642,
+        "nearest_source": "6.1 What are Life Processes?\nThe maintenance functions of living organisms must go on even when they are not doing anything particular.\nThe processes which together perform this maintenance job are called life processes. Nutrition, respiration,\ntransportation and excretion are the basic life process"
+      },
+      {
+        "location": "period_5.teacher_script",
+        "claim": "In humans, the kidneys are the primary organs for this job.",
+        "similarity": 0.2656,
+        "nearest_source": "The processes which together perform this maintenance job are called life processes."
+      },
+      {
+        "location": "period_1.mentor_moment",
+        "claim": "Consistency is the ultimate maintenance function for success.",
+        "similarity": 0.2732,
+        "nearest_source": "The processes which together perform this maintenance job are called life processes."
+      },
+      {
+        "location": "period_4.mentor_moment",
+        "claim": "Just as the heart works tirelessly without us even thinking about it, the most important 'maintenance' in our lives often happens behind the scenes.",
+        "similarity": 0.2758,
+        "nearest_source": "Double Circulation Support: The structural adaptation of the four-chambered heart in humans that ensures efficient oxygen delivery by keeping oxygen-rich and oxygen-poor blood separate."
+      },
+      {
+        "location": "period_6.mentor_moment",
+        "claim": "Think about how a city functions.",
+        "similarity": 0.2805,
+        "nearest_source": "Life Processes: The set of essential biological functions (nutrition, respiration, transportation, and excretion) that maintain an organism's life and repair its structures, even when the organism is at rest."
+      },
+      {
+        "location": "period_3.blackboard_notes",
+        "claim": "Misconception: Respiration is NOT just breathing (gas exchange).",
+        "similarity": 0.2887,
+        "nearest_source": "Stomata: Microscopic openings on the surface of leaves that facilitate the exchange of gases (CO2 and O2) and are regulated by guard cells."
+      },
+      {
+        "location": "period_4.teacher_script",
+        "claim": "A critical feature of the human heart is that it has four chambers.",
+        "similarity": 0.3049,
+        "nearest_source": "The heart is a muscular organ with four chambers which prevents the mixing of oxygenated and deoxygenated blood."
+      },
+      {
+        "location": "period_5.teacher_script",
+        "claim": "If these toxic wastes stay in our blood, they can become harmful.",
+        "similarity": 0.3072,
+        "nearest_source": "Excretion is the biological process of removing harmful metabolic wastes from the body."
+      },
+      {
+        "location": "assessment.LP_02.solution",
+        "claim": "Therefore, 6 molecules of CO2 are consumed for every 1 molecule of glucose produced.",
+        "similarity": 0.3092,
+        "nearest_source": "Respiration is the process of breaking down glucose to release energy."
+      },
+      {
+        "location": "period_2.mentor_moment",
+        "claim": "They don't 'hunt' or 'shop'; they build everything they need from thin air and water using the sun's energy.",
+        "similarity": 0.3126,
+        "nearest_source": "ATP: Adenosine Triphosphate; the energy currency of the cell used to power various biological processes."
+      },
+      {
+        "location": "period_2.teacher_script",
+        "claim": "Today, we focus on how autotrophs—like green plants—get the energy to perform that maintenance.",
+        "similarity": 0.3141,
+        "nearest_source": "The processes which together perform this maintenance job are called life processes."
+      },
+      {
+        "location": "period_6.teacher_script",
+        "claim": "This gives us our balanced equation [c0002].",
+        "similarity": 0.3182,
+        "nearest_source": "Photosynthesis Equation: 6CO2 + 6H2O → C6H12O6 + 6O2"
+      },
+      {
+        "location": "period_3.entry_ticket",
+        "claim": "Explain based on the definition of maintenance functions.",
+        "similarity": 0.3197,
+        "nearest_source": "6.1 What are Life Processes?\nThe maintenance functions of living organisms must go on even when they are not doing anything particular.\nThe processes which together perform this maintenance job are called life processes. Nutrition, respiration,\ntransportation and excretion are the basic life process"
+      },
+      {
+        "location": "period_4.teacher_script",
+        "claim": "Phloem is like a delivery network, carrying the products of photosynthesis—glucose—from the leaves to every other part of the plant. [c0004] Now, think about humans.",
+        "similarity": 0.3277,
+        "nearest_source": "Xylem: A specialized plant tissue responsible for the upward conduction of water and dissolved minerals from the soil to the leaves."
+      },
+      {
+        "location": "period_5.teacher_script",
+        "claim": "However, the work doesn't just happen in the kidney as a whole; it happens in millions of microscopic structures called nephrons. [c0005] A common misconception is that our body only produces waste when we are active.",
+        "similarity": 0.331,
+        "nearest_source": "Understanding kidney and nephron function is critical for diagnosing and treating renal diseases."
+      },
+      {
+        "location": "assessment.LP_05.question",
+        "claim": "The learning objectives identify specific tissues for plant transportation.",
+        "similarity": 0.3343,
+        "nearest_source": "Xylem: A specialized plant tissue responsible for the upward conduction of water and dissolved minerals from the soil to the leaves."
       }
     ],
     "coverage": {
       "core_concepts": 1.0,
-      "objectives": 0.0,
+      "objectives": 1.0,
       "periods_with_content": 1.0,
       "concepts_assessed": 1.0,
-      "claims_checked": 20.0,
-      "claims_exempted_as_pedagogy": 2.0
+      "claims_checked": 150.0,
+      "claims_exempted_as_pedagogy": 25.0
     },
     "issues": [
       {
-        "check": "objective_coverage",
+        "check": "topical_grounding",
         "severity": "warning",
-        "message": "Only 0/1 learning objectives are reflected in the period plan.",
+        "message": "32/150 statements have low topical similarity to the source. Listed in flagged_claims.",
         "location": null,
         "evidence": null
       },
       {
-        "check": "faithfulness",
+        "check": "topical_grounding_location",
         "severity": "warning",
-        "message": "3/20 statements are weakly grounded in the source. Listed in flagged_claims.",
-        "location": null,
+        "message": "Lowest topical similarity: gap.g02.remedy (mean 0.04).",
+        "location": "gap.g02.remedy",
         "evidence": null
       },
       {
-        "check": "faithfulness_location",
+        "check": "topical_grounding_location",
         "severity": "warning",
-        "message": "Lowest-grounded artifact: period_2.blackboard_notes (mean 0.05).",
-        "location": "period_2.blackboard_notes",
+        "message": "Lowest topical similarity: assessment.LP_03.answer (mean 0.05).",
+        "location": "assessment.LP_03.answer",
         "evidence": null
       },
       {
-        "check": "faithfulness_location",
+        "check": "topical_grounding_location",
         "severity": "warning",
-        "message": "Lowest-grounded artifact: period_1.checkpoint_answer (mean 0.14).",
-        "location": "period_1.checkpoint_answer",
+        "message": "Lowest topical similarity: period_5.mentor_moment (mean 0.25).",
+        "location": "period_5.mentor_moment",
         "evidence": null
       }
     ]
