@@ -420,22 +420,17 @@ Two details that matter:
 | Windowed extraction | Stage 3 | Avoids the mid-context loss that kills recall on 30k-char prompts |
 | Retry with jittered backoff | LLM client + API embedder | Survives 429/5xx without a thundering herd |
 | Model fallback chain | `LLM_FALLBACK_MODELS` | A dead or exhausted model fails over to the next instead of killing the run |
-| Per-stage accounting | `RunManifest.stage_timings` | Every run reports seconds, calls, tokens and USD per stage |
+| Per-stage accounting | `RunManifest.stage_timings` | Every run reports seconds, calls and tokens per stage, plus one USD estimate per run when prices are configured |
 
-Every package carries its own receipt:
+Every package carries its own receipt under `run`: orchestrator, model, embedding
+backend, total seconds, and calls and tokens per stage. `estimated_cost_usd` is
+tokens × the `LLM_PRICE_IN` / `LLM_PRICE_OUT` you configured, and `null` when they
+are unset — the code never guesses a price.
 
-```json
-"run": {
-  "orchestrator": "langgraph",
-  "model": "anthropic/claude-3.5-sonnet",
-  "embedding_backend": "local:tfidf",
-  "total_seconds": 78.4,
-  "estimated_cost_usd": 0.031,
-  "stage_timings": [{"stage": "content_generation", "seconds": 21.7,
-                     "llm_calls": 4, "prompt_tokens": 9120,
-                     "completion_tokens": 6402, "cached": 0}]
-}
-```
+> **No live-run receipt is shown here yet.** The committed samples came from the
+> offline mock provider, so their manifests say `mock:deterministic` with zero
+> tokens. A real excerpt belongs here once the samples are regenerated with a
+> working key.
 
 ---
 
@@ -494,22 +489,21 @@ and the trailing slash both matter:
 ```dotenv
 LLM_API_KEY=AIza...
 LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
-LLM_MODEL=gemini-3.5-flash
-LLM_STRONG_MODEL=gemini-3.5-pro
-LLM_FALLBACK_MODELS=gemini-3.5-flash,gemini-3.5-flash-lite
+LLM_MODEL=gemini-3-flash-preview
+LLM_FALLBACK_MODELS=gemini-3.5-flash,gemini-3.5-flash-lite   # optional
 LLM_MAX_CONCURRENCY=2      # free tier is rate-limited per minute
-EMBEDDING_BACKEND=api
-EMBEDDING_MODEL=gemini-embedding-001
-EMBEDDING_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
-EMBEDDING_API_KEY=AIza...  # same key
+EMBEDDING_BACKEND=local
 ```
 
-> **Google retires model generations for new keys.** The 2.x series
-> (`gemini-2.5-flash`, …) returns 404 *"no longer available to new users"* on
-> recently created keys, and free-tier quotas vary wildly per model
-> (`gemini-3.5-flash` ≈ 20 requests/day vs. the lite models' ≈ 1,500). Run
-> `python scripts/check_llm.py` and pick models from the list **your** key can
-> see — don't copy names blindly, including from this README.
+`EMBEDDING_BACKEND=local` is the setup every score in this README was measured
+with. Dense embeddings are available through `EMBEDDING_BACKEND=api` plus
+`EMBEDDING_MODEL`, `EMBEDDING_BASE_URL` and `EMBEDDING_API_KEY`, but the 0.35
+threshold has not been calibrated for them.
+
+> **Google retires model generations.** `gemini-2.0-flash` is shut down and
+> `gemini-2.5-pro` is deprecated, and free-tier quotas differ per model. Run
+> `python scripts/check_llm.py` and pick from the list **your** key can see —
+> don't copy names blindly, including from this README.
 
 Stage 5 fans out one call per period, so on a free tier keep
 `LLM_MAX_CONCURRENCY=2` — the client already retries 429s with jittered backoff,
@@ -521,7 +515,9 @@ model's daily quota is exhausted mid-run, the client walks
 |---|---|---|
 | `LLM_API_KEY` | — | Empty ⇒ deterministic offline mock |
 | `LLM_BASE_URL` | `https://openrouter.ai/api/v1` | Any OpenAI-compatible base |
-| `LLM_MODEL` / `LLM_STRONG_MODEL` | flash / sonnet | Cheap tier / quality tier |
+| `LLM_MODEL` | `google/gemini-3-flash-preview` | OpenRouter spelling, matching the default base URL. On Google's endpoint it is `gemini-3-flash-preview` |
+| `LLM_STRONG_MODEL` | empty | Optional quality tier for extraction, planning and content. Empty ⇒ `LLM_MODEL` everywhere |
+| `LLM_PRICE_IN` / `LLM_PRICE_OUT` | empty | USD per 1M tokens. Empty ⇒ no cost is recorded |
 | `LLM_FALLBACK_MODELS` | — | Comma-separated backups, tried in order on 429/5xx |
 | `LLM_MAX_CONCURRENCY` | `4` | Fan-out ceiling |
 | `EMBEDDING_BACKEND` | `auto` | `auto` · `api` · `local`. Without an embeddings key every setting ends up on local TF-IDF (lexical) |
@@ -618,9 +614,10 @@ FastAPI + Streamlit + CLI · 27 hermetic tests.
 | **Persistent storage** | In-memory run registry; artifacts on local disk | Single-process demo. Swapping to Redis + object storage is a two-file change |
 
 The samples in `/samples` regenerate with `python scripts/generate_samples.py`.
-**If they were produced without an `LLM_API_KEY` they contain mock placeholder
-text**, and `samples/README.md` says so — regenerate with a real key before
-treating them as content samples.
+**The ones currently committed were produced by the offline mock provider: they
+show the package structure, and their text is placeholder.** `samples/README.md`
+says so too. Regenerate with a working key before treating them as content
+samples.
 
 ---
 

@@ -39,7 +39,7 @@ class Settings:
     # Groq, Together, or a local vLLM/Ollama endpoint) -------------------
     api_key: str = field(default_factory=lambda: _env("LLM_API_KEY") or _env("OPENROUTER_API_KEY") or _env("OPENAI_API_KEY"))
     base_url: str = field(default_factory=lambda: _env("LLM_BASE_URL", "https://openrouter.ai/api/v1"))
-    model: str = field(default_factory=lambda: _env("LLM_MODEL", "google/gemini-2.0-flash-001"))
+    model: str = field(default_factory=lambda: _env("LLM_MODEL", "google/gemini-3-flash-preview"))
     strong_model: str = field(default_factory=lambda: _env("LLM_STRONG_MODEL", ""))
     # Comma-separated backup models, tried in order when the primary is
     # rate-limited (429) or its upstream is down (5xx). This is what keeps a
