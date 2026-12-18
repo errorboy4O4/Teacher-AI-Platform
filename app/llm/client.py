@@ -239,17 +239,33 @@ class LLMClient:
                     data = r.json()
                     usage = data.get("usage") or {}
                     self.usage.calls += 1
-                    self.usage.prompt_tokens += int(usage.get("prompt_tokens", 0))
-                    self.usage.completion_tokens += int(usage.get("completion_tokens", 0))
+                    tokens_in = int(usage.get("prompt_tokens", 0))
+                    # Gemini bills hidden thinking as output but leaves it out of
+                    # completion_tokens; it only shows up in total_tokens.
+                    tokens_out = max(int(usage.get("completion_tokens", 0)),
+                                     int(usage.get("total_tokens", 0)) - tokens_in)
+                    self.usage.prompt_tokens += tokens_in
+                    self.usage.completion_tokens += tokens_out
                     log.info(
                         "llm ok  tag=%s model=%s %.1fs in=%s out=%s",
                         tag,
                         payload["model"],
                         time.perf_counter() - t0,
-                        usage.get("prompt_tokens"),
-                        usage.get("completion_tokens"),
+                        tokens_in,
+                        tokens_out,
                     )
-                    return data["choices"][0]["message"]["content"] or ""
+                    choice = data["choices"][0]
+                    if choice.get("finish_reason") == "length":
+                        # JSON repair would turn this into valid-looking output
+                        # with the tail missing, so refuse it.
+                        raise LLMError(
+                            f"reply for tag={tag!r} was cut off at {payload['max_tokens']} "
+                            "tokens (thinking included); raise LLM_MAX_TOKENS",
+                            fallbackable=False,
+                        )
+                    return choice["message"].get("content") or ""
+                except LLMError:
+                    raise
                 except httpx.HTTPStatusError as exc:
                     status = exc.response.status_code if exc.response is not None else None
                     if status not in RETRYABLE_STATUS:

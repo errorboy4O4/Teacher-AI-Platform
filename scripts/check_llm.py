@@ -99,7 +99,7 @@ def main() -> int:
             {"role": "user", "content": "Reply with exactly: OK"},
         ],
         "temperature": 0,
-        "max_tokens": 40,
+        "max_tokens": 1000,     # thinking models spend part of this before replying
     }
     try:
         response = httpx.post(
@@ -133,7 +133,7 @@ def main() -> int:
             }
         ],
         "temperature": 0,
-        "max_tokens": 80,
+        "max_tokens": 1000,
         "response_format": {"type": "json_object"},
     }
     try:

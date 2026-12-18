@@ -50,7 +50,7 @@ class Settings:
         ]
     )
     temperature: float = field(default_factory=lambda: float(_env("LLM_TEMPERATURE", "0.3")))
-    max_tokens: int = field(default_factory=lambda: int(_env("LLM_MAX_TOKENS", "4096")))
+    max_tokens: int = field(default_factory=lambda: int(_env("LLM_MAX_TOKENS", "16384")))
     request_timeout: int = field(default_factory=lambda: int(_env("LLM_TIMEOUT", "120")))
     max_retries: int = field(default_factory=lambda: int(_env("LLM_MAX_RETRIES", "3")))
     max_concurrency: int = field(default_factory=lambda: int(_env("LLM_MAX_CONCURRENCY", "4")))

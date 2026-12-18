@@ -69,7 +69,7 @@ is what makes the test suite hermetic and lets a reviewer verify the
 architecture in under a minute:
 
 ```bash
-pytest -q          # 59 tests, no network, no key
+pytest -q          # 62 tests, no network, no key
 ```
 
 ---
@@ -521,6 +521,7 @@ model's daily quota is exhausted mid-run, the client walks
 | `LLM_STRONG_MODEL` | empty | Optional quality tier for extraction, planning and content. Empty ⇒ `LLM_MODEL` everywhere |
 | `LLM_PRICE_IN` / `LLM_PRICE_OUT` | empty | USD per 1M tokens. Empty ⇒ no cost is recorded |
 | `LLM_FALLBACK_MODELS` | — | Comma-separated backups, tried in order on 429/5xx |
+| `LLM_MAX_TOKENS` | `16384` | Output cap per call, hidden thinking included. A reply cut off here fails loudly instead of being repaired into partial content |
 | `LLM_MAX_CONCURRENCY` | `4` | Fan-out ceiling |
 | `EMBEDDING_BACKEND` | `auto` | `auto` · `api` · `local`. Without an embeddings key every setting ends up on local TF-IDF (lexical) |
 | `TOPICAL_GROUNDING_THRESHOLD` | `0.35` | Tuned for the local embedder. `FAITHFULNESS_THRESHOLD` still works as a deprecated alias |
@@ -534,7 +535,7 @@ model's daily quota is exhausted mid-run, the client walks
 ## Testing
 
 ```bash
-pytest -q        # 59 tests, hermetic — no network, no API key
+pytest -q        # 62 tests, hermetic — no network, no API key
 ```
 
 | File | Covers |
@@ -605,7 +606,7 @@ progress · concurrent per-period generation · disk response cache · retry wit
 jittered backoff · **model fallback chain across providers/quota pools** ·
 embedding retry with graceful degradation to local scoring · per-stage
 token/cost accounting · JSON + 3 rendered PDFs ·
-FastAPI + Streamlit + CLI · 59 hermetic tests.
+FastAPI + Streamlit + CLI · 62 hermetic tests.
 
 ### Deliberately not built
 
@@ -695,5 +696,5 @@ app/
 ui/streamlit_app.py
 scripts/generate_samples.py
 samples/                    committed sample packages
-tests/                      59 hermetic tests + STEM, humanities & PDF fixtures
+tests/                      62 hermetic tests + STEM, humanities & PDF fixtures
 ```

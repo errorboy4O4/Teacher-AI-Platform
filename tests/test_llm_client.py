@@ -99,3 +99,33 @@ def test_no_cost_when_a_model_without_a_known_price_answered(monkeypatch, tmp_pa
     assert c.usage.cost(c.s) == 1.0
     asyncio.run(c.complete(system="x", user="y", tier="strong"))
     assert c.usage.cost(c.s) is None
+
+
+def _reply(monkeypatch, tmp_path, message, finish, usage):
+    class Provider(FlakyProvider):
+        async def post(self, url, headers=None, json=None):
+            self.called.append(json["model"])
+            return httpx.Response(200, request=httpx.Request("POST", url), json={
+                "choices": [{"message": message, "finish_reason": finish}], "usage": usage})
+    c = _client(monkeypatch, tmp_path, max_retries=3)
+    monkeypatch.setattr("httpx.AsyncClient", Provider)
+    return c
+
+
+def test_hidden_thinking_tokens_are_counted_as_output(monkeypatch, tmp_path):
+    """Gemini bills thinking as output but reports it only in total_tokens."""
+    c = _reply(monkeypatch, tmp_path, {"content": "{}"}, "stop",
+               {"prompt_tokens": 22, "completion_tokens": 63, "total_tokens": 362})
+    asyncio.run(c.complete(system="x", user="y"))
+    assert (c.usage.prompt_tokens, c.usage.completion_tokens) == (22, 340)
+
+
+@pytest.mark.parametrize("message", [{}, {"content": '{"items": [1, 2'}])
+def test_truncated_reply_fails_loudly_instead_of_being_repaired(monkeypatch, tmp_path, message):
+    c = _reply(monkeypatch, tmp_path, message, "length",
+               {"prompt_tokens": 22, "completion_tokens": 0, "total_tokens": 98})
+    with pytest.raises(LLMError, match="LLM_MAX_TOKENS"):
+        asyncio.run(c.complete(system="x", user="y"))
+    assert len(FlakyProvider.called) == 1          # no identical retries
+    assert list(tmp_path.glob("*.json")) == []     # and nothing cached
+    assert c.usage.completion_tokens == 76         # still paid for
