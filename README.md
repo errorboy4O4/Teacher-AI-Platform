@@ -28,7 +28,7 @@ chapter.pdf  ──►  10-stage AI pipeline  ──►  TeacherKnowledgePackage
 - [API reference](#api-reference)
 - [Configuration](#configuration)
 - [Testing](#testing)
-- [Deployment](#deployment)
+- [Deployment](#deployment) (Vercel demo: [DEPLOY.md](DEPLOY.md))
 - [What is built vs. what is stubbed](#what-is-built-vs-what-is-stubbed)
 - [Design decisions and trade-offs](#design-decisions-and-trade-offs)
 - [Repository layout](#repository-layout)
@@ -69,7 +69,7 @@ is what makes the test suite hermetic and lets a reviewer verify the
 architecture in under a minute:
 
 ```bash
-pytest -q          # 62 tests, no network, no key
+pytest -q          # 94 tests, no network, no key
 ```
 
 ---
@@ -553,7 +553,7 @@ model's daily quota is exhausted mid-run, the client walks
 ## Testing
 
 ```bash
-pytest -q        # 62 tests, hermetic — no network, no API key
+pytest -q        # 94 tests, hermetic — no network, no API key
 ```
 
 | File | Covers |
@@ -566,10 +566,17 @@ pytest -q        # 62 tests, hermetic — no network, no API key
 | `test_pipeline.py` | All ten stages produce output; package round-trips its schema; teacher constraints honoured; activities fit their periods; marks add up; manifest timings; PDFs render; **progress monotonic to 100** |
 | `test_limits.py` | Size cap (UI helper and API 413, nothing left on disk); word cap trips before any LLM call |
 | `test_cross_domain.py` | Humanities chapter runs end to end; domain lenses differ |
+| `test_demo.py` | The step-by-step demo gives the same package as a local run; time budget, quota and retry; uploads, signed state, rate limits; the key is never in a response; function pins match |
+| `test_tfidf.py` | The NumPy TF-IDF used on Vercel equals scikit-learn's numbers and gives both real samples the same verdict |
 
 ---
 
 ## Deployment
+
+**Vercel** (the public demo: a static page plus one Python function, free plan):
+settings, variables and limits are in [DEPLOY.md](DEPLOY.md). The page in `frontend/`
+shows the two committed samples first. A live run is optional and split into seven
+requests, because Hobby stops a function after 300 seconds.
 
 **Render** (`render.yaml` provided — API + UI as two services):
 
@@ -583,7 +590,7 @@ render blueprint launch        # set LLM_API_KEY in the dashboard
 docker build -t teacher-ai . && docker run -p 8000:8000 --env-file .env teacher-ai
 ```
 
-**Streamlit Cloud** (recommended for the demo — one free service, no separate API
+**Streamlit Cloud** (the full app in one free service, no separate API
 server): New app → pick the repo → main file `ui/streamlit_app.py`. Under
 *Advanced settings* choose **Python 3.12** (the pinned numpy and scipy need it) and
 paste these secrets. Streamlit exposes root-level secrets as environment variables,
@@ -624,7 +631,7 @@ progress · concurrent per-period generation · disk response cache · retry wit
 jittered backoff · **model fallback chain across providers/quota pools** ·
 embedding retry with graceful degradation to local scoring · per-stage
 token/cost accounting · JSON + 3 rendered PDFs ·
-FastAPI + Streamlit + CLI · 62 hermetic tests.
+FastAPI + Streamlit + CLI · a Vercel demo page that runs the same stages · 94 hermetic tests.
 
 ### Deliberately not built
 
@@ -718,6 +725,7 @@ app/
   rag/
     chunker.py              structure-aware chunking (section-anchored)
     embedder.py             API embedder + calibrated local TF-IDF fallback
+    tfidf.py                the same TF-IDF without scikit-learn, for Vercel
     store.py                vector cosine (TF-IDF by default) + BM25
     retriever.py            retrieval + citation minting
   stages/                   s01 … s10, one file per stage
@@ -729,8 +737,14 @@ app/
     state.py                PipelineState · TeachingPreferences
     events.py               weighted progress bus (SSE source)
   publishing/pdf_render.py  Lesson Plan · Teacher Guide · Assessment Book
+  demo/                     the pipeline in short steps, for the Vercel page
+    steps · token · guards  stage groups · signed run state · usage limits
+api/                        Vercel function (index.py) and its own requirements
+frontend/                   demo page (Vite · React · TypeScript)
+vercel.json                 Vercel build and function settings, see DEPLOY.md
 ui/streamlit_app.py
 scripts/generate_samples.py
+scripts/build_demo_pdfs.py  renders the sample PDFs the demo page links to
 samples/                    committed sample packages
-tests/                      62 hermetic tests + STEM, humanities & PDF fixtures
+tests/                      94 hermetic tests + STEM, humanities & PDF fixtures
 ```
