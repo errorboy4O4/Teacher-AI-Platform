@@ -75,6 +75,7 @@ async def run(state: PipelineState, bus: ProgressBus) -> None:
         report.topical_grounding_score = round(result.score, 4)
         report.coverage["claims_checked"] = float(result.checked)
         report.coverage["claims_exempted_as_pedagogy"] = float(result.exempted)
+        report.coverage["claims_below_threshold"] = float(len(result.flagged))
         report.flagged_claims = [
             {
                 "location": c.location,
