@@ -1,10 +1,12 @@
 """Embeddings with a zero-dependency local fallback.
 
 ``auto`` tries the configured API embedding model and silently degrades to a
-local TF-IDF + SVD (LSA) vectoriser if no key is present or the call fails.
+local TF-IDF vectoriser if no key is present or the call fails. The local
+vectors are lexical (word and character n-grams), not dense semantic embeddings;
+above 200 chunks an SVD compresses them, which still only sees word co-occurrence.
 
-The fallback is not just a stub: TF-IDF/LSA cosine similarity over a
-single-document corpus is a legitimate lexical-semantic signal, and it keeps
+The fallback is not just a stub: TF-IDF cosine similarity over a
+single-document corpus is a legitimate lexical signal, and it keeps
 the topical grounding check in Stage 9 working offline and at zero cost. Its
 limitation (weak on pure paraphrase) is stated in the README.
 """

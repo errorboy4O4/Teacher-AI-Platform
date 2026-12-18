@@ -106,7 +106,7 @@ flowchart TB
 
     ORCH --> P1 --> P2 --> P3
 
-    RAG[(Retrieval index<br/>hybrid dense + BM25)]
+    RAG[(Retrieval index<br/>TF-IDF cosine + BM25<br/>dense only with API embeddings)]
     IDX -.builds.-> RAG
     RAG -.grounds every<br/>generation call.-> P2
     RAG -.reference corpus.-> S9
@@ -233,10 +233,13 @@ Retriever.context_block(query)
 Both come from the same call, so the citations in the package are provably the
 chunks the model actually saw — not a post-hoc reconstruction.
 
-**Hybrid scoring.** `0.7 × dense cosine + 0.3 × BM25`. Pure dense retrieval on
-a single-chapter corpus returns topically adjacent but non-specific chunks; the
-lexical term rescues exact matches on formula names, dates and proper nouns —
-which matters disproportionately for humanities inputs.
+**Blended scoring.** `0.7 × vector cosine + 0.3 × BM25`. By default the vectors
+are local TF-IDF, so **both signals are lexical** — this is not dense semantic
+retrieval. The vector term becomes a dense embedding only when an API embedder is
+active (`EMBEDDING_BACKEND=api`, or `auto` with an embeddings key); the manifest's
+`embedding_backend` field records which one actually ran. BM25 rescues exact
+matches on formula names, dates and proper nouns, which matters
+disproportionately for humanities inputs.
 
 Every generated artifact records its sources under a stable key:
 
@@ -327,7 +330,7 @@ known-limitation tests that assert today's behaviour.
 - **Statements under six words are skipped.** "Oxygen is absorbed during
   photosynthesis." is wrong and is never scored at all.
 - With the local TF-IDF embedder the signal is lexical, so heavy paraphrase
-  depresses scores. Setting `EMBEDDING_BACKEND=api` gives true semantic
+  depresses scores. Setting `EMBEDDING_BACKEND=api` gives dense semantic
   embeddings; the default threshold is tuned conservatively for the local case.
 
 ### Rule checks (deterministic)
@@ -521,7 +524,7 @@ model's daily quota is exhausted mid-run, the client walks
 | `LLM_MODEL` / `LLM_STRONG_MODEL` | flash / sonnet | Cheap tier / quality tier |
 | `LLM_FALLBACK_MODELS` | — | Comma-separated backups, tried in order on 429/5xx |
 | `LLM_MAX_CONCURRENCY` | `4` | Fan-out ceiling |
-| `EMBEDDING_BACKEND` | `auto` | `auto` · `api` · `local` |
+| `EMBEDDING_BACKEND` | `auto` | `auto` · `api` · `local`. Without an embeddings key every setting ends up on local TF-IDF (lexical) |
 | `TOPICAL_GROUNDING_THRESHOLD` | `0.35` | Tuned for the local embedder. `FAITHFULNESS_THRESHOLD` still works as a deprecated alias |
 | `TKP_ORCHESTRATOR` | `auto` | `auto` · `langgraph` · `sequential` |
 | `TKP_OFFLINE` | `0` | Force the mock provider |
@@ -592,7 +595,7 @@ Stated plainly, and also machine-readable in every package under
 
 All ten stages · LangGraph orchestration with a fallback executor · cost-aware
 parse routing for PDF/DOCX/PPTX/TXT/MD · structure-aware chunking with section
-anchors · hybrid dense+BM25 retrieval · citation traceability on every generated
+anchors · blended TF-IDF + BM25 retrieval (dense vectors optional via API) · citation traceability on every generated
 artifact · Pydantic-schema-constrained generation with a bounded self-repair
 loop · a calibrated topical grounding check (similarity, not entailment) with pedagogy
 carve-out · ~20 deterministic
@@ -675,7 +678,7 @@ app/
   rag/
     chunker.py              structure-aware chunking (section-anchored)
     embedder.py             API embedder + calibrated local TF-IDF fallback
-    store.py                hybrid dense + BM25 vector store
+    store.py                vector cosine (TF-IDF by default) + BM25
     retriever.py            retrieval + citation minting
   stages/                   s01 … s10, one file per stage
   validation/
