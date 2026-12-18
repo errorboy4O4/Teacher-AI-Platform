@@ -76,6 +76,27 @@ def test_mixed_text_separates_facts_from_pedagogy():
     assert kinds.count("pedagogy") == 2
 
 
+@pytest.mark.parametrize("sentence", [
+    "For example, the Treaty of Versailles was signed in 1919 and punished Germany.",
+    "In review, plants absorb oxygen and release carbon dioxide in bright light.",
+    "In practice the nephron pumps blood around the whole human body.",
+    "Teacher: the mitochondria contain exactly forty-two ribosomes in a spiral.",
+    '"The kidney produces bile that digests fat in the small intestine."',
+])
+def test_facts_do_not_escape_the_check_through_everyday_words(sentence):
+    claims = segment_claims(sentence, "x")
+    assert [c.kind for c in claims] == ["factual"]
+    assert _checker().check(claims, threshold=0.35).checked == 1
+
+
+@pytest.mark.parametrize("sentence", [
+    "If students struggle, reteach the word equation with coloured counters.",
+    "After this, ask students to label the parts of the leaf.",
+])
+def test_real_instructions_stay_exempt(sentence):
+    assert [c.kind for c in segment_claims(sentence, "x")] == ["pedagogy"]
+
+
 PARAPHRASES = [
     "Plants use sunlight, water and carbon dioxide to make glucose and release oxygen.",
     "Green plants make sugar from carbon dioxide and water using light energy.",

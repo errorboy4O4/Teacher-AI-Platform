@@ -63,21 +63,19 @@ _PEDAGOGY_LEAD = re.compile(
     r"make sure|ensure|allow|spend|use the|now|next|finally|then)\b",
     re.IGNORECASE,
 )
+# Keep this list to phrases that only occur in instructions. Words such as "for
+# example", "review" or "practice" also open factual sentences, and a speaker
+# label or a quotation mark says nothing about whether the content is a fact:
+# exempting those hides claims from the check.
 _PEDAGOGY_MARKER = re.compile(
     r"\b("
-    r"as an analogy|you might compare|think of it like|imagine|"
-    r"for example|everyday example|classroom example|"
-    r"student:|teacher:|expected:|"
-    r"diagnostic|remedial|remediation|"
+    r"as an analogy|you might compare|think of it like|imagine|for example, ask|"
     r"success criteria|rubric|marks?\b|"
     r"students will|by the end of this period|"
     r"learning objective|homework|exit ticket|entry ticket|"
-    r"group work|worksheet|role play|discussion|"
+    r"group work|worksheet|role play|"
     r"ask students|invite students|tell students|"
-    r"if students struggle|reteach|review|practice|"
-    r"diagnostic|remedial|remediation|"
-    r"student:|teacher:|expected:|"
-    r"ask students|invite students|tell students"
+    r"if students struggle|reteach"
     r")\b",
     re.IGNORECASE,
 )
@@ -120,9 +118,6 @@ def segment_claims(text: str, location: str) -> list[Claim]:
             sentence.endswith("?")
             or _PEDAGOGY_LEAD.match(sentence)
             or _PEDAGOGY_MARKER.search(sentence)
-            or sentence.startswith(
-                ("Student:", "Teacher:", '"', "'")
-            )
         ):
             kind = "pedagogy"
 
