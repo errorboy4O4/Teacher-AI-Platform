@@ -32,20 +32,12 @@ def header(text: str) -> None:
     print(f"\n{text}\n{'-' * len(text)}")
 
 
-def mask(value: str) -> str:
-    if not value:
-        return "(empty)"
-    if len(value) <= 8:
-        return "***"
-    return f"{value[:6]}...{value[-4:]}"
-
-
 def main() -> int:
     header("1. Environment")
     env = ROOT / ".env"
     if not env.exists():
         print(f"{BAD} no .env file at {env}")
-        print("       Copy .env.example to .env and add your RoutLLM key.")
+        print("       Copy .env.example to .env and add your API key.")
         return 1
 
     print(f"{OK} .env found at {env}")
@@ -53,7 +45,7 @@ def main() -> int:
         print(f"{BAD} LLM_API_KEY is empty")
         return 1
 
-    print(f"{OK} LLM_API_KEY loaded ({mask(settings.api_key)})")
+    print(f"{OK} LLM_API_KEY loaded ({len(settings.api_key)} chars, value not shown)")
     print(f"{INFO} base URL   = {settings.base_url}")
     print(f"{INFO} model      = {settings.model}")
     print(f"{INFO} strong     = {settings.strong_model or '(same model)'}")
@@ -83,7 +75,7 @@ def main() -> int:
             print(f"       Response: {response.text[:300]}")
         else:
             models = sorted(
-                item.get("id", "")
+                item["id"].removeprefix("models/")      # Google prefixes its ids
                 for item in response.json().get("data", [])
                 if item.get("id")
             )
@@ -107,7 +99,7 @@ def main() -> int:
             {"role": "user", "content": "Reply with exactly: OK"},
         ],
         "temperature": 0,
-        "max_tokens": 40,
+        "max_tokens": 1000,     # thinking models spend part of this before replying
     }
     try:
         response = httpx.post(
@@ -141,7 +133,7 @@ def main() -> int:
             }
         ],
         "temperature": 0,
-        "max_tokens": 80,
+        "max_tokens": 1000,
         "response_format": {"type": "json_object"},
     }
     try:

@@ -95,7 +95,7 @@ class KnowledgeBase(TKPModel):
         return [c.name for c in self.concepts]
 
     def grounding_corpus(self) -> list[str]:
-        """Text used as the reference set for the Stage 9 faithfulness check."""
+        """Text used as the reference set for the Stage 9 topical grounding check."""
         out: list[str] = []
         out += [f"{c.name}: {c.explanation}" for c in self.concepts]
         out += [f"{d.term}: {d.definition}" for d in self.definitions]

@@ -21,6 +21,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.config import settings                       # noqa: E402
+from app.limits import UploadTooLarge, check_upload_size  # noqa: E402
 from app.orchestrator.events import ProgressBus       # noqa: E402
 from app.orchestrator.graph import run_pipeline       # noqa: E402
 from app.orchestrator.state import TeachingPreferences  # noqa: E402
@@ -88,14 +89,23 @@ with st.sidebar:
     st.caption(f"Model: `{'mock:deterministic' if settings.use_mock else settings.resolve_model('strong')}`")
 
 uploaded = st.file_uploader("Chapter or lecture notes",
-                            type=["pdf", "docx", "pptx", "txt", "md"])
+                            type=["pdf", "docx", "pptx", "txt", "md"],
+                            help=f"Up to {settings.max_upload_mb} MB and "
+                                 f"{settings.max_document_words:,} words - about one chapter.")
 profile_label = st.selectbox("What does this document mostly contain?", list(PROFILES))
 st.caption("This routes parsing effort — cheap parsers for plain text, "
            "heavier ones only when the layout needs it.")
 
+if uploaded:
+    try:
+        check_upload_size(uploaded.size)
+    except UploadTooLarge as exc:
+        st.error(str(exc))
+        uploaded = None
+
 if uploaded and st.button("Generate Teacher Knowledge Package", type="primary"):
     tmp = Path("uploads"); tmp.mkdir(exist_ok=True)
-    src = tmp / uploaded.name
+    src = tmp / Path(uploaded.name).name   # the name is client-supplied
     src.write_bytes(uploaded.getbuffer())
 
     prefs = TeachingPreferences(
@@ -149,7 +159,9 @@ if state is not None:
     m[0].metric("Concepts", len(state.knowledge.concepts))
     m[1].metric("Activities", len(state.activities.activities))
     m[2].metric("Assessment items", len(state.assessment.items))
-    m[3].metric("Grounding score", f"{v.faithfulness_score:.2f}")
+    m[3].metric("Topical grounding", f"{v.topical_grounding_score:.2f}",
+                help="Mean similarity of generated statements to the source text. "
+                     "Measures topic overlap, not factual correctness.")
     m[4].metric("Validation", "PASS" if v.passed else "FAIL")
 
     tabs = st.tabs(["Plan", "Periods", "Activities", "Assessment", "Gaps",
@@ -220,7 +232,9 @@ if state is not None:
                 st.write(f"**Remedy ({g.remediation_time_minutes} min):** {g.remedial_action}")
 
     with tabs[5]:
-        st.metric("Mean grounding similarity", f"{v.faithfulness_score:.3f}")
+        st.metric("Topical grounding (mean similarity)", f"{v.topical_grounding_score:.3f}")
+        st.caption("Topic overlap with the source, not a fact check: a wrong statement "
+                   "written in the chapter's own vocabulary can still score high.")
         st.write("**Coverage**"); st.json(v.coverage)
         if v.issues:
             st.write("**Issues**")
@@ -228,7 +242,7 @@ if state is not None:
                 fn = {"error": st.error, "warning": st.warning}.get(i.severity, st.info)
                 fn(f"[{i.check}] {i.message}" + (f"  ·  {i.location}" if i.location else ""))
         if v.flagged_claims:
-            st.write("**Weakly grounded statements** (review before classroom use)")
+            st.write("**Statements with low topical similarity** (review before classroom use)")
             st.dataframe(v.flagged_claims, use_container_width=True)
 
     with tabs[6]:

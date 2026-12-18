@@ -21,6 +21,7 @@ import logging
 import uuid
 from pathlib import Path
 
+from app.config import settings
 from app.parsing.office_parser import parse_docx, parse_pptx
 from app.parsing.pdf_parser import parse_pdf
 from app.parsing.text_parser import parse_text
@@ -123,4 +124,10 @@ def parse_document(
         )
     if not doc.sections:
         raise UnsupportedDocument("No extractable text found in the document.")
+    cap = settings.max_document_words
+    if cap and doc.metadata.word_count > cap:
+        raise UnsupportedDocument(
+            f"This document has {doc.metadata.word_count:,} words; the limit is "
+            f"{cap:,} words. Please upload a single chapter rather than a whole book."
+        )
     return doc

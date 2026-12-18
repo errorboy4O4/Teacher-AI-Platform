@@ -5,10 +5,12 @@ deliberately narrow (``add`` / ``search``) so that swap is a one-file change.
 An in-memory store is the correct choice here because the corpus is a single
 chapter (tens to low hundreds of chunks) and lives for one request.
 
-Scoring is hybrid: dense cosine + BM25-ish lexical overlap. Pure dense
-retrieval on a small single-document corpus tends to return topically-adjacent
-but non-specific chunks; the lexical term rescues exact matches on formula
-names, dates and proper nouns, which matters a lot for humanities inputs.
+Scoring blends vector cosine with BM25. By default the vectors are local TF-IDF,
+so BOTH signals are lexical: the blend is two views of word overlap, not dense
+semantic retrieval. The vectors are dense embeddings only when an API embedder
+is active (EMBEDDING_BACKEND=api, or auto with an embeddings key). In either
+case BM25 rescues exact matches on formula names, dates and proper nouns, which
+matters a lot for humanities inputs.
 """
 
 from __future__ import annotations
@@ -34,14 +36,14 @@ def _tokens(text: str) -> list[str]:
 class ScoredChunk:
     chunk: Chunk
     score: float
-    dense: float = 0.0
-    lexical: float = 0.0
+    vector: float = 0.0     # TF-IDF cosine by default; dense only with an API embedder
+    bm25: float = 0.0
 
 
 class VectorStore:
     def __init__(self, embedder: Embedder, *, alpha: float = 0.7) -> None:
         self.embedder = embedder
-        self.alpha = alpha          # weight on the dense component
+        self.alpha = alpha          # weight on the vector-cosine component
         self.chunks: list[Chunk] = []
         self._matrix: np.ndarray | None = None
         self._df: Counter[str] = Counter()
@@ -90,17 +92,17 @@ class VectorStore:
         if self._matrix is None or not self.chunks:
             return []
         q = self.embedder.encode([query])[0]
-        dense = self._matrix @ q
-        dense = (dense + 1.0) / 2.0            # cosine [-1,1] -> [0,1]
-        lexical = self._bm25(query)
-        combined = self.alpha * dense + (1 - self.alpha) * lexical
+        vector = self._matrix @ q
+        vector = (vector + 1.0) / 2.0          # cosine [-1,1] -> [0,1]
+        bm25 = self._bm25(query)
+        combined = self.alpha * vector + (1 - self.alpha) * bm25
         order = np.argsort(-combined)[: max(1, top_k)]
         return [
             ScoredChunk(
                 chunk=self.chunks[i],
                 score=float(combined[i]),
-                dense=float(dense[i]),
-                lexical=float(lexical[i]),
+                vector=float(vector[i]),
+                bm25=float(bm25[i]),
             )
             for i in order
         ]

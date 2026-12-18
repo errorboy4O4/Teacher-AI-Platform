@@ -39,6 +39,13 @@ def build_package(state: PipelineState) -> TeacherKnowledgePackage:
     )
 
 
+def write_package_json(package: TeacherKnowledgePackage, path: Path) -> None:
+    path.write_text(
+        json.dumps(package.model_dump(mode="json"), indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+
 async def run(state: PipelineState, bus: ProgressBus) -> None:
     bus.start(STAGE, "Assembling the Teacher Knowledge Package")
 
@@ -47,10 +54,7 @@ async def run(state: PipelineState, bus: ProgressBus) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     json_path = out_dir / "TeacherKnowledgePackage.json"
-    json_path.write_text(
-        json.dumps(package.model_dump(mode="json"), indent=2, ensure_ascii=False),
-        encoding="utf-8",
-    )
+    write_package_json(package, json_path)
     state.artifacts["package_json"] = str(json_path)
     state.artifacts["package"] = package
     bus.tick(0.5, "TeacherKnowledgePackage.json written", path=str(json_path))

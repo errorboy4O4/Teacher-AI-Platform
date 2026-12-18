@@ -1,10 +1,15 @@
-"""Grounding / hallucination check.
+"""Topical grounding check.
+
+Answers one question: does each generated subject-matter statement talk about
+what the source talks about? It is cosine similarity, not entailment. It
+catches invented or off-topic material; it does NOT catch a wrong statement
+made in the chapter's own vocabulary.
 
 The FAQ draws the line precisely: subject-matter content must be faithful to
 the primary source, while pedagogy (activities, analogies, question design,
 motivation) may come from outside knowledge. A naive "embed everything and
 compare" check therefore produces mostly false positives - it flags every good
-teaching instruction as a hallucination.
+teaching instruction as unsupported.
 
 So this runs in two steps:
 
@@ -21,10 +26,14 @@ So this runs in two steps:
      number.
 
 Honest limitations, stated here and in the README:
-  * Similarity is a proxy for entailment. A claim that is topically close but
-    factually inverted ("oxygen is absorbed during photosynthesis") can score
-    high. A proper NLI or LLM-judge entailment pass is the correct upgrade and
-    is wired as an optional second tier below.
+  * Inverted facts pass. "Photosynthesis uses glucose and oxygen ... to produce
+    carbon dioxide and water" scores 0.92, above any genuine paraphrase we
+    measured, so no threshold can fix it. The known-limitation tests in
+    ``tests/test_topical_grounding.py`` pin this down. The upgrade is an NLI or
+    LLM-judge entailment pass; it is NOT built. The seam for it is
+    ``TopicalGroundingChecker.check``, where each claim already carries its
+    nearest source passage - the exact pair an entailment model needs.
+  * Statements under six words are dropped by segmentation and never scored.
   * With the local TF-IDF embedder the signal is lexical, so heavy paraphrase
     depresses scores. Threshold defaults are tuned conservatively for that.
 """
@@ -41,7 +50,7 @@ import numpy as np
 from app.config import settings
 from app.rag.embedder import Embedder
 
-log = logging.getLogger("tkp.validate.faithfulness")
+log = logging.getLogger("tkp.validate.topical_grounding")
 
 _SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9])")
 
@@ -54,21 +63,19 @@ _PEDAGOGY_LEAD = re.compile(
     r"make sure|ensure|allow|spend|use the|now|next|finally|then)\b",
     re.IGNORECASE,
 )
+# Keep this list to phrases that only occur in instructions. Words such as "for
+# example", "review" or "practice" also open factual sentences, and a speaker
+# label or a quotation mark says nothing about whether the content is a fact:
+# exempting those hides claims from the check.
 _PEDAGOGY_MARKER = re.compile(
     r"\b("
-    r"as an analogy|you might compare|think of it like|imagine|"
-    r"for example|everyday example|classroom example|"
-    r"student:|teacher:|expected:|"
-    r"diagnostic|remedial|remediation|"
+    r"as an analogy|you might compare|think of it like|imagine|for example, ask|"
     r"success criteria|rubric|marks?\b|"
     r"students will|by the end of this period|"
     r"learning objective|homework|exit ticket|entry ticket|"
-    r"group work|worksheet|role play|discussion|"
+    r"group work|worksheet|role play|"
     r"ask students|invite students|tell students|"
-    r"if students struggle|reteach|review|practice|"
-    r"diagnostic|remedial|remediation|"
-    r"student:|teacher:|expected:|"
-    r"ask students|invite students|tell students"
+    r"if students struggle|reteach"
     r")\b",
     re.IGNORECASE,
 )
@@ -85,7 +92,7 @@ class Claim:
 
 
 @dataclass
-class FaithfulnessResult:
+class TopicalGroundingResult:
     score: float = 0.0
     checked: int = 0
     exempted: int = 0
@@ -111,9 +118,6 @@ def segment_claims(text: str, location: str) -> list[Claim]:
             sentence.endswith("?")
             or _PEDAGOGY_LEAD.match(sentence)
             or _PEDAGOGY_MARKER.search(sentence)
-            or sentence.startswith(
-                ("Student:", "Teacher:", '"', "'")
-            )
         ):
             kind = "pedagogy"
 
@@ -128,7 +132,7 @@ def segment_claims(text: str, location: str) -> list[Claim]:
     return claims
 
 
-class FaithfulnessChecker:
+class TopicalGroundingChecker:
     def __init__(self, embedder: Embedder, grounding_corpus: Iterable[str]) -> None:
         self.embedder = embedder
         self.corpus = [c for c in grounding_corpus if c and c.strip()]
@@ -138,9 +142,9 @@ class FaithfulnessChecker:
 
     def check(
         self, claims: list[Claim], threshold: float | None = None
-    ) -> FaithfulnessResult:
-        threshold = settings.faithfulness_threshold if threshold is None else threshold
-        result = FaithfulnessResult()
+    ) -> TopicalGroundingResult:
+        threshold = settings.topical_grounding_threshold if threshold is None else threshold
+        result = TopicalGroundingResult()
 
         factual = [c for c in claims if c.kind == "factual"]
         result.exempted = len(claims) - len(factual)
@@ -164,7 +168,7 @@ class FaithfulnessChecker:
         result.checked = len(factual)
         result.score = float(np.mean(best))
         result.per_location = {k: round(float(np.mean(v)), 4) for k, v in by_loc.items()}
-        log.info("faithfulness: %d claims checked, %d exempted as pedagogy, "
+        log.info("topical grounding: %d claims checked, %d exempted as pedagogy, "
                  "mean=%.3f, flagged=%d",
                  result.checked, result.exempted, result.score, len(result.flagged))
         return result

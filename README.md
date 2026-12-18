@@ -20,7 +20,7 @@ chapter.pdf  ──►  10-stage AI pipeline  ──►  TeacherKnowledgePackage
 - [Orchestration pattern](#orchestration-pattern)
 - [The ten stages](#the-ten-stages)
 - [Grounding and traceability (RAG)](#grounding-and-traceability-rag)
-- [Validation: the hallucination check](#validation-the-hallucination-check)
+- [Validation: the topical grounding check](#validation-the-topical-grounding-check)
 - [Cross-domain versatility](#cross-domain-versatility)
 - [Cost-aware parse routing](#cost-aware-parse-routing)
 - [Progress streaming](#progress-streaming)
@@ -69,7 +69,7 @@ is what makes the test suite hermetic and lets a reviewer verify the
 architecture in under a minute:
 
 ```bash
-pytest -q          # 27 tests, no network, no key
+pytest -q          # 62 tests, no network, no key
 ```
 
 ---
@@ -101,12 +101,12 @@ flowchart TB
     end
 
     subgraph P3["Phase 3 — Validation & Publishing"]
-        S9[9 · Validate<br/>rules + grounding score] --> S10[10 · Publish<br/>JSON + 3 PDFs]
+        S9[9 · Validate<br/>rules + topical grounding] --> S10[10 · Publish<br/>JSON + 3 PDFs]
     end
 
     ORCH --> P1 --> P2 --> P3
 
-    RAG[(Retrieval index<br/>hybrid dense + BM25)]
+    RAG[(Retrieval index<br/>TF-IDF cosine + BM25<br/>dense only with API embeddings)]
     IDX -.builds.-> RAG
     RAG -.grounds every<br/>generation call.-> P2
     RAG -.reference corpus.-> S9
@@ -192,14 +192,13 @@ failure on period 3 costs you period 3, not the lesson set.
 | 6 | Activity Generation | `ActivitySet` | Typed formats, materials, instructions, success criteria, low-resource variant |
 | 7 | Assessment Generation | `Assessment` | Graded paper ∥ formative checks, answer keys, rubrics, solution steps |
 | 8 | Learning Gap Analysis | `GapAnalysis` | Misconception, severity, cause, diagnostic question, tell-tale signs, costed remedy |
-| 9 | Validation | `ValidationReport` | Rule checks + grounding score + flagged claims |
+| 9 | Validation | `ValidationReport` | Rule checks + topical grounding score + flagged claims |
 | 10 | Publishing | JSON + 3 PDFs | PDFs rendered from the same object as the JSON, so they cannot diverge |
 
 **Everything downstream of Stage 3 is generated from the `KnowledgeBase`, not
 from raw document text.** That is the central design decision: it creates one
-clean grounding boundary. If extraction is faithful, generation inherits
-faithfulness by construction — and Stage 9 gets a reference corpus to score
-against.
+clean grounding boundary: later stages work from one extracted, source-anchored
+object, and Stage 9 gets a reference corpus to compare against.
 
 ### Period count is computed, not templated
 
@@ -234,10 +233,13 @@ Retriever.context_block(query)
 Both come from the same call, so the citations in the package are provably the
 chunks the model actually saw — not a post-hoc reconstruction.
 
-**Hybrid scoring.** `0.7 × dense cosine + 0.3 × BM25`. Pure dense retrieval on
-a single-chapter corpus returns topically adjacent but non-specific chunks; the
-lexical term rescues exact matches on formula names, dates and proper nouns —
-which matters disproportionately for humanities inputs.
+**Blended scoring.** `0.7 × vector cosine + 0.3 × BM25`. By default the vectors
+are local TF-IDF, so **both signals are lexical** — this is not dense semantic
+retrieval. The vector term becomes a dense embedding only when an API embedder is
+active (`EMBEDDING_BACKEND=api`, or `auto` with an embeddings key); the manifest's
+`embedding_backend` field records which one actually ran. BM25 rescues exact
+matches on formula names, dates and proper nouns, which matters
+disproportionately for humanities inputs.
 
 Every generated artifact records its sources under a stable key:
 
@@ -253,12 +255,18 @@ Every generated artifact records its sources under a stable key:
 
 ---
 
-## Validation: the hallucination check
+## Validation: the topical grounding check
+
+This check asks whether generated statements **talk about what the source talks
+about**. It is cosine similarity, not entailment: it catches invented or
+off-topic material, and it does **not** catch a wrong statement written in the
+chapter's own vocabulary. [Measured below](#2-topical-grounding-score), not
+glossed over.
 
 The FAQ draws the line precisely, so the checker does too. Subject matter must
 be faithful to the source; **pedagogy may come from outside knowledge**. A naive
 "embed everything and compare" check fails this — it flags every good teaching
-instruction as a hallucination. So the check runs in two steps.
+instruction as unsupported. So the check runs in two steps.
 
 ### 1. Claim segmentation
 
@@ -269,26 +277,38 @@ Generated prose is split into sentences and each is labelled:
   analogies (`as an analogy`, `you might compare`). These are teaching craft.
 - **factual → checked** — everything that asserts subject matter.
 
-### 2. Grounding score
+### 2. Topical grounding score
 
 Each factual claim is embedded and scored by maximum cosine similarity against
 a reference corpus of *source chunks + the extracted knowledge base*. Claims
-below `FAITHFULNESS_THRESHOLD` (default `0.35`) are flagged **with their
+below `TOPICAL_GROUNDING_THRESHOLD` (default `0.35`) are flagged **with their
 nearest source passage attached**, so a human adjudicates rather than trusting
 a number.
 
-Measured separation on the test fixtures:
+Measured on the four-sentence source in `tests/test_topical_grounding.py`, with
+the default local embedder:
 
-| Claim | Score | Outcome |
-|---|---|---|
-| Sentence restated from the source | **0.89** | grounded |
-| Genuine paraphrase of source content | **0.49** | grounded |
-| Fabricated but topically adjacent ("forty-two ribosomes… Dr Alvarez, 1987") | **0.06** | **flagged** |
-| Off-topic fabrication (Treaty of Versailles) | **0.00** | **flagged** |
-| `"Ask students to name three things a plant needs."` | — | exempt (pedagogy) |
+| Claim | True? | Score | Outcome |
+|---|---|---|---|
+| Sentence restated from the source | yes | **0.89** | passes |
+| Genuine paraphrases of source content (5 cases) | yes | **0.38 – 0.59** | pass |
+| Fabricated but topically adjacent ("forty-two ribosomes… Dr Alvarez, 1987") | no | **0.06** | **flagged** |
+| Off-topic fabrication (Treaty of Versailles) | no | **0.07** | **flagged** |
+| `"Ask students to name three things a plant needs."` | — | — | exempt (pedagogy) |
+| **Known limitation — wrong facts that pass:** | | | |
+| Inputs and outputs swapped ("uses glucose and oxygen… to produce carbon dioxide and water") | **no** | **0.92** | passes ⚠ |
+| Negated ("through which *no* gaseous exchange occurs") | **no** | **1.00** | passes ⚠ |
+| Reaction reversed ("ethanol and carbon dioxide are converted into glucose") | **no** | **0.89** | passes ⚠ |
+| Negated and replaced ("*not* the nephron but the alveolus") | **no** | **1.00** | passes ⚠ |
+| Gas exchange reversed ("oxygen is absorbed and carbon dioxide is released") | **no** | **0.45** | passes ⚠ |
 
-Locked in by `tests/test_faithfulness.py`, which asserts both the separation
-margin and the pedagogy carve-out.
+Four of the five inverted facts outscore every genuine paraphrase, so **no
+threshold can separate them**. The word-level features drop English stop words,
+"no" and "not" included, which is why negation is almost invisible.
+
+Locked in by `tests/test_topical_grounding.py`: the separation margin, the
+pedagogy carve-out, and the wrong-fact cases as clearly labelled
+known-limitation tests that assert today's behaviour.
 
 > **This check was calibrated, not assumed.** The first implementation reduced
 > TF-IDF with `TruncatedSVD` and scored **0.83 on a pure fabrication** — the
@@ -301,12 +321,16 @@ margin and the pedagogy carve-out.
 
 ### Honest limitations
 
-- **Similarity is a proxy for entailment.** A topically-close but factually
-  *inverted* claim ("oxygen is absorbed during photosynthesis") can still score
-  high. The correct upgrade is an NLI model or an LLM-judge entailment pass over
-  the flagged set; the seam is there, the second tier is not built.
+- **It does not check truth.** Inverted facts pass, as the table shows. The
+  correct upgrade is an NLI model or an LLM-judge entailment pass. It has to run
+  over *all* factual claims, not just the flagged set, because the inverted ones
+  are never flagged. The seam is `TopicalGroundingChecker.check`, where every
+  claim already carries its nearest source passage. The second tier is not
+  built: an unvalidated judge would swap one overclaim for another.
+- **Statements under six words are skipped.** "Oxygen is absorbed during
+  photosynthesis." is wrong and is never scored at all.
 - With the local TF-IDF embedder the signal is lexical, so heavy paraphrase
-  depresses scores. Setting `EMBEDDING_BACKEND=api` gives true semantic
+  depresses scores. Setting `EMBEDDING_BACKEND=api` gives dense semantic
   embeddings; the default threshold is tuned conservatively for the local case.
 
 ### Rule checks (deterministic)
@@ -396,22 +420,37 @@ Two details that matter:
 | Windowed extraction | Stage 3 | Avoids the mid-context loss that kills recall on 30k-char prompts |
 | Retry with jittered backoff | LLM client + API embedder | Survives 429/5xx without a thundering herd |
 | Model fallback chain | `LLM_FALLBACK_MODELS` | A dead or exhausted model fails over to the next instead of killing the run |
-| Per-stage accounting | `RunManifest.stage_timings` | Every run reports seconds, calls, tokens and USD per stage |
+| Per-stage accounting | `RunManifest.stage_timings` | Every run reports seconds, calls and tokens per stage, plus one USD estimate per run when prices are configured |
 
-Every package carries its own receipt:
+Every package carries its own receipt under `run`: orchestrator, the models that
+**actually answered** (`models_used`, so a fallback cannot hide behind the
+configured name), embedding backend, total seconds, and calls and tokens per
+stage. `estimated_cost_usd` is tokens × the `LLM_PRICE_IN` / `LLM_PRICE_OUT` you
+configured for `LLM_MODEL`. It is `null` when they are unset or when any other
+model answered — the code never guesses a price.
+
+This one is copied from
+[`samples/science_life_processes.json`](samples/science_life_processes.json), shortened to one stage:
 
 ```json
 "run": {
-  "orchestrator": "langgraph",
-  "model": "anthropic/claude-3.5-sonnet",
+  "run_id": "0a8f5c8ac881",
+  "created_at": "2026-12-18T07:46:43.922938Z",
+  "model": "gemini-3-flash-preview",
+  "models_used": {
+    "gemini-3-flash-preview": 13
+  },
   "embedding_backend": "local:tfidf",
-  "total_seconds": 78.4,
-  "estimated_cost_usd": 0.031,
-  "stage_timings": [{"stage": "content_generation", "seconds": 21.7,
-                     "llm_calls": 4, "prompt_tokens": 9120,
-                     "completion_tokens": 6402, "cached": 0}]
+  "orchestrator": "langgraph",
+  "total_seconds": 297.77,
+  "estimated_cost_usd": 0.149453,
+  "stage_timings": [ ..., {"stage": "content_generation", "seconds": 64.703, "llm_calls": 6, "prompt_tokens": 12880, "completion_tokens": 10686, "cached": 0}, ... ]
 }
 ```
+
+The whole run was 13 calls, 26,788 tokens in and 45,353 out, hidden thinking included.
+The cost is an **estimate at Google's paid list price** for this model ($0.50 in /
+$3.00 out per 1M tokens, checked 2026-12-18). The run itself used the free tier.
 
 ---
 
@@ -420,7 +459,7 @@ Every package carries its own receipt:
 | Method | Path | Purpose |
 |---|---|---|
 | `GET` | `/api/health` | Status, active model, orchestrator, supported formats |
-| `POST` | `/api/upload` | multipart upload → `{run_id}` |
+| `POST` | `/api/upload` | multipart upload → `{run_id}`; 413 over `MAX_UPLOAD_MB` |
 | `POST` | `/api/runs/{id}/start` | Begin the pipeline with teaching preferences |
 | `GET` | `/api/runs/{id}/events` | **SSE** progress stream |
 | `GET` | `/api/runs/{id}` | Status, progress, validation summary, manifest |
@@ -470,22 +509,21 @@ and the trailing slash both matter:
 ```dotenv
 LLM_API_KEY=AIza...
 LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
-LLM_MODEL=gemini-3.5-flash
-LLM_STRONG_MODEL=gemini-3.5-pro
-LLM_FALLBACK_MODELS=gemini-3.5-flash,gemini-3.5-flash-lite
+LLM_MODEL=gemini-3-flash-preview
+LLM_FALLBACK_MODELS=gemini-3.5-flash,gemini-3.5-flash-lite   # optional
 LLM_MAX_CONCURRENCY=2      # free tier is rate-limited per minute
-EMBEDDING_BACKEND=api
-EMBEDDING_MODEL=gemini-embedding-001
-EMBEDDING_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
-EMBEDDING_API_KEY=AIza...  # same key
+EMBEDDING_BACKEND=local
 ```
 
-> **Google retires model generations for new keys.** The 2.x series
-> (`gemini-2.5-flash`, …) returns 404 *"no longer available to new users"* on
-> recently created keys, and free-tier quotas vary wildly per model
-> (`gemini-3.5-flash` ≈ 20 requests/day vs. the lite models' ≈ 1,500). Run
-> `python scripts/check_llm.py` and pick models from the list **your** key can
-> see — don't copy names blindly, including from this README.
+`EMBEDDING_BACKEND=local` is the setup every score in this README was measured
+with. Dense embeddings are available through `EMBEDDING_BACKEND=api` plus
+`EMBEDDING_MODEL`, `EMBEDDING_BASE_URL` and `EMBEDDING_API_KEY`, but the 0.35
+threshold has not been calibrated for them.
+
+> **Google retires model generations.** `gemini-2.0-flash` is shut down and
+> `gemini-2.5-pro` is deprecated, and free-tier quotas differ per model. Run
+> `python scripts/check_llm.py` and pick from the list **your** key can see —
+> don't copy names blindly, including from this README.
 
 Stage 5 fans out one call per period, so on a free tier keep
 `LLM_MAX_CONCURRENCY=2` — the client already retries 429s with jittered backoff,
@@ -497,11 +535,16 @@ model's daily quota is exhausted mid-run, the client walks
 |---|---|---|
 | `LLM_API_KEY` | — | Empty ⇒ deterministic offline mock |
 | `LLM_BASE_URL` | `https://openrouter.ai/api/v1` | Any OpenAI-compatible base |
-| `LLM_MODEL` / `LLM_STRONG_MODEL` | flash / sonnet | Cheap tier / quality tier |
+| `LLM_MODEL` | `google/gemini-3-flash-preview` | OpenRouter spelling, matching the default base URL. On Google's endpoint it is `gemini-3-flash-preview` |
+| `LLM_STRONG_MODEL` | empty | Optional quality tier for extraction, planning and content. Empty ⇒ `LLM_MODEL` everywhere |
+| `LLM_PRICE_IN` / `LLM_PRICE_OUT` | empty | USD per 1M tokens. Empty ⇒ no cost is recorded |
 | `LLM_FALLBACK_MODELS` | — | Comma-separated backups, tried in order on 429/5xx |
+| `LLM_MAX_TOKENS` | `16384` | Output cap per call, hidden thinking included. A reply cut off here fails loudly instead of being repaired into partial content |
 | `LLM_MAX_CONCURRENCY` | `4` | Fan-out ceiling |
-| `EMBEDDING_BACKEND` | `auto` | `auto` · `api` · `local` |
-| `FAITHFULNESS_THRESHOLD` | `0.35` | Tuned for the local embedder |
+| `EMBEDDING_BACKEND` | `auto` | `auto` · `api` · `local`. Without an embeddings key every setting ends up on local TF-IDF (lexical) |
+| `TOPICAL_GROUNDING_THRESHOLD` | `0.35` | Tuned for the local embedder. `FAITHFULNESS_THRESHOLD` still works as a deprecated alias |
+| `MAX_UPLOAD_MB` | `10` | Larger uploads are refused with a clear message (API: HTTP 413). Keep `maxUploadSize` in `.streamlit/config.toml` equal |
+| `MAX_DOCUMENT_WORDS` | `20000` | Checked after parsing, before any LLM call. This is the cap that bounds LLM spend; `0` disables it |
 | `TKP_ORCHESTRATOR` | `auto` | `auto` · `langgraph` · `sequential` |
 | `TKP_OFFLINE` | `0` | Force the mock provider |
 
@@ -510,15 +553,18 @@ model's daily quota is exhausted mid-run, the client walks
 ## Testing
 
 ```bash
-pytest -q        # 27 tests, hermetic — no network, no API key
+pytest -q        # 62 tests, hermetic — no network, no API key
 ```
 
 | File | Covers |
 |---|---|
 | `test_parsing.py` | Heading detection, equation density, stable section ids, unsupported files, **NCERT-style PDF structure preserved through both parse tiers** |
 | `test_rag.py` | Every chunk anchors to a real section; retrieval hits the right section; citations are the chunks the model saw |
-| `test_faithfulness.py` | Grounded > fabricated by a margin; fabrications flagged; **pedagogy exempted**; mixed text split correctly |
+| `test_topical_grounding.py` | Grounded > fabricated by a margin; fabrications flagged; **pedagogy exempted**; mixed text split correctly; everyday words do not exempt a fact; **known limitation: inverted facts pass**; old env var and field names still load |
+| `test_manifest.py` | Totals on disk match the run; cost covers one run only; no USD figure without a configured price; the manifest names the models that answered |
+| `test_llm_client.py` | Mock and real caches never mix; bad keys fail fast; strong tier calls the strong model; fallbacks are attributed |
 | `test_pipeline.py` | All ten stages produce output; package round-trips its schema; teacher constraints honoured; activities fit their periods; marks add up; manifest timings; PDFs render; **progress monotonic to 100** |
+| `test_limits.py` | Size cap (UI helper and API 413, nothing left on disk); word cap trips before any LLM call |
 | `test_cross_domain.py` | Humanities chapter runs end to end; domain lenses differ |
 
 ---
@@ -537,22 +583,21 @@ render blueprint launch        # set LLM_API_KEY in the dashboard
 docker build -t teacher-ai . && docker run -p 8000:8000 --env-file .env teacher-ai
 ```
 
-**Streamlit Cloud** (recommended for the demo — one free service, no separate
-API server): New app → pick the repo → main file `ui/streamlit_app.py`. The UI
-bridges `st.secrets` into the environment at startup, so paste your config as
-TOML under *Advanced settings → Secrets*:
+**Streamlit Cloud** (recommended for the demo — one free service, no separate API
+server): New app → pick the repo → main file `ui/streamlit_app.py`. Under
+*Advanced settings* choose **Python 3.12** (the pinned numpy and scipy need it) and
+paste these secrets. Streamlit exposes root-level secrets as environment variables,
+which is how the app reads them:
 
 ```toml
-LLM_API_KEY = "AIza..."
+LLM_API_KEY = "your-key"
 LLM_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
-LLM_MODEL = "gemini-3.5-flash"
-LLM_STRONG_MODEL = "gemini-3.5-pro"
-LLM_FALLBACK_MODELS = "gemini-3.5-flash,gemini-3.5-flash-lite"
-EMBEDDING_BACKEND = "api"
-EMBEDDING_MODEL = "gemini-embedding-001"
-EMBEDDING_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
-EMBEDDING_API_KEY = "AIza..."
+LLM_MODEL = "gemini-3-flash-preview"
+LLM_MAX_CONCURRENCY = "1"
+EMBEDDING_BACKEND = "local"
 ```
+
+Without `LLM_BASE_URL` the app defaults to OpenRouter and a Google key will not work.
 
 The Streamlit UI calls `run_pipeline` in-process rather than looping back
 through HTTP. Streamlit Cloud gives one process; running a uvicorn server
@@ -570,15 +615,16 @@ Stated plainly, and also machine-readable in every package under
 
 All ten stages · LangGraph orchestration with a fallback executor · cost-aware
 parse routing for PDF/DOCX/PPTX/TXT/MD · structure-aware chunking with section
-anchors · hybrid dense+BM25 retrieval · citation traceability on every generated
+anchors · blended TF-IDF + BM25 retrieval (dense vectors optional via API) · citation traceability on every generated
 artifact · Pydantic-schema-constrained generation with a bounded self-repair
-loop · a calibrated grounding check with pedagogy carve-out · ~20 deterministic
+loop · a calibrated topical grounding check (similarity, not entailment) with pedagogy
+carve-out · ~20 deterministic
 cross-artifact rule checks · SSE progress streaming with weighted monotonic
 progress · concurrent per-period generation · disk response cache · retry with
 jittered backoff · **model fallback chain across providers/quota pools** ·
 embedding retry with graceful degradation to local scoring · per-stage
 token/cost accounting · JSON + 3 rendered PDFs ·
-FastAPI + Streamlit + CLI · 27 hermetic tests.
+FastAPI + Streamlit + CLI · 62 hermetic tests.
 
 ### Deliberately not built
 
@@ -588,13 +634,32 @@ FastAPI + Streamlit + CLI · 27 hermetic tests.
 | **Curriculum board alignment** | `CURRICULUM_BOARD` config flag, passed into prompts; no mapping or scoring | Genuine CBSE/ICSE alignment needs the actual curriculum framework as a second corpus |
 | **Multilingual generation** | Prompt-level only (`language` propagates); unevaluated | Would need native-speaker evaluation to claim honestly |
 | **Semantic figure/equation extraction** | Figure inventory + equation density; no LaTeX or diagram semantics | Needs a vision model; equation density is enough to drive routing and the STEM lens |
-| **NLI entailment for faithfulness** | Embedding similarity only | The correct upgrade, and the honest limitation of the current check. The seam is in `FaithfulnessChecker` |
+| **Entailment / fact checking** | Topical similarity only; inverted facts pass (see the measured table) | Needs an NLI model or an LLM judge, and a labelled set to validate it against. The seam is `TopicalGroundingChecker.check` |
 | **Persistent storage** | In-memory run registry; artifacts on local disk | Single-process demo. Swapping to Redis + object storage is a two-file change |
 
-The samples in `/samples` regenerate with `python scripts/generate_samples.py`.
-**If they were produced without an `LLM_API_KEY` they contain mock placeholder
-text**, and `samples/README.md` says so — regenerate with a real key before
-treating them as content samples.
+### The committed samples
+
+Both packages in [`samples/`](samples/) are unedited output of live
+`gemini-3-flash-preview` runs on the two short fixture chapters in
+`tests/fixtures/`, at the default 0.35 threshold. A package fails when more than 25%
+of its checked claims fall below it.
+
+| Sample | Claims below threshold | Validation |
+|---|---|---|
+| Science — Life Processes | 32 / 150 (21%) | **PASS** |
+| History — Nationalism in Europe | 57 / 159 (36%) | **FAIL** |
+
+The history failure is published as it came out; the threshold was not tuned to hide
+it. The package lists its 40 lowest-scoring claims. Most are teacher talk
+("Today is our final session…"), motivational lines, or true statements reworded away
+from the chapter's vocabulary, which a lexical score cannot credit. A few do add
+detail the source does not contain: "doctors, and teachers" in the new middle class,
+and the 1848 constitution being rejected *by the monarchy* where the chapter only says
+it was rejected. Those are what the check is for.
+
+Regenerate with `python scripts/generate_samples.py` (about 13 requests per sample, so
+two samples do not fit in a 20-requests-a-day free tier). Use `--only <name>` for one.
+Without a key the script writes mock placeholder text and `samples/README.md` says so.
 
 ---
 
@@ -638,6 +703,7 @@ app/
   api.py                    FastAPI gateway (upload · start · SSE · download)
   cli.py                    command-line entry point
   config.py                 env-driven settings, no hardcoded constants
+  limits.py                 upload size cap shared by the UI and the API
   prompts.py                role prompts · grounding contract · domain lenses
   schemas/                  Pydantic v2 contracts for every stage
     base · document · knowledge · teaching · package
@@ -652,11 +718,11 @@ app/
   rag/
     chunker.py              structure-aware chunking (section-anchored)
     embedder.py             API embedder + calibrated local TF-IDF fallback
-    store.py                hybrid dense + BM25 vector store
+    store.py                vector cosine (TF-IDF by default) + BM25
     retriever.py            retrieval + citation minting
   stages/                   s01 … s10, one file per stage
   validation/
-    faithfulness.py         claim segmentation + grounding score
+    topical_grounding.py    claim segmentation + topical similarity score
     rules.py                deterministic cross-artifact checks
   orchestrator/
     graph.py                LangGraph runner + sequential fallback
@@ -666,5 +732,5 @@ app/
 ui/streamlit_app.py
 scripts/generate_samples.py
 samples/                    committed sample packages
-tests/                      27 hermetic tests + STEM, humanities & PDF fixtures
+tests/                      62 hermetic tests + STEM, humanities & PDF fixtures
 ```

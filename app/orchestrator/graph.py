@@ -29,6 +29,7 @@ import asyncio
 import logging
 import os
 import time
+from pathlib import Path
 from typing import Awaitable, Callable
 
 from app.config import settings
@@ -209,6 +210,7 @@ async def run_pipeline(
         "figure/equation semantic extraction (inventory + density only)",
     ]
 
+    usage_before = llm.usage.snapshot()      # the client outlives a single run
     t0 = time.perf_counter()
     try:
         await runner.run(state, bus)
@@ -219,13 +221,23 @@ async def run_pipeline(
         raise
     finally:
         state.manifest.total_seconds = round(time.perf_counter() - t0, 2)
-        state.manifest.estimated_cost_usd = round(llm.usage.cost(settings), 6)
+        usage = llm.usage.delta(usage_before)
+        # Report what answered, not what was configured: a fallback may have.
+        if usage.by_model:
+            state.manifest.models_used = dict(usage.by_model.most_common())
+            state.manifest.model = ", ".join(state.manifest.models_used)
+        cost = usage.cost(settings)
+        state.manifest.estimated_cost_usd = None if cost is None else round(cost, 6)
+
+    # Stage 10 writes the JSON before the run is over, so the copy on disk lacks
+    # the totals and its own timing. Rewrite it now that the manifest is final.
+    s10.write_package_json(state.artifacts["package"], Path(state.artifacts["package_json"]))
 
     bus.done(
         "Teacher Knowledge Package ready",
         run_id=state.run_id,
         output_dir=state.artifacts.get("package_json", ""),
-        faithfulness=state.validation.faithfulness_score,
+        topical_grounding=state.validation.topical_grounding_score,
         passed=state.validation.passed,
         seconds=state.manifest.total_seconds,
         cost_usd=state.manifest.estimated_cost_usd,

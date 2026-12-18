@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Optional
 
 # Load .env before any Settings field default is evaluated. Without this the
 # dataclass field factories below read a bare environment and every value
@@ -27,13 +28,18 @@ def _env_bool(key: str, default: bool = False) -> bool:
     return default if not v else v.lower() in {"1", "true", "yes", "on"}
 
 
+def _env_float(key: str) -> Optional[float]:
+    v = _env(key)
+    return float(v) if v else None
+
+
 @dataclass
 class Settings:
     # ---- LLM provider (OpenAI-compatible; works with OpenRouter, OpenAI,
     # Groq, Together, or a local vLLM/Ollama endpoint) -------------------
     api_key: str = field(default_factory=lambda: _env("LLM_API_KEY") or _env("OPENROUTER_API_KEY") or _env("OPENAI_API_KEY"))
     base_url: str = field(default_factory=lambda: _env("LLM_BASE_URL", "https://openrouter.ai/api/v1"))
-    model: str = field(default_factory=lambda: _env("LLM_MODEL", "google/gemini-2.0-flash-001"))
+    model: str = field(default_factory=lambda: _env("LLM_MODEL", "google/gemini-3-flash-preview"))
     strong_model: str = field(default_factory=lambda: _env("LLM_STRONG_MODEL", ""))
     # Comma-separated backup models, tried in order when the primary is
     # rate-limited (429) or its upstream is down (5xx). This is what keeps a
@@ -44,14 +50,16 @@ class Settings:
         ]
     )
     temperature: float = field(default_factory=lambda: float(_env("LLM_TEMPERATURE", "0.3")))
-    max_tokens: int = field(default_factory=lambda: int(_env("LLM_MAX_TOKENS", "4096")))
+    max_tokens: int = field(default_factory=lambda: int(_env("LLM_MAX_TOKENS", "16384")))
     request_timeout: int = field(default_factory=lambda: int(_env("LLM_TIMEOUT", "120")))
     max_retries: int = field(default_factory=lambda: int(_env("LLM_MAX_RETRIES", "3")))
     max_concurrency: int = field(default_factory=lambda: int(_env("LLM_MAX_CONCURRENCY", "4")))
 
-    # Price per 1M tokens, for the cost line in the run manifest.
-    price_in_per_m: float = field(default_factory=lambda: float(_env("LLM_PRICE_IN", "0.10")))
-    price_out_per_m: float = field(default_factory=lambda: float(_env("LLM_PRICE_OUT", "0.40")))
+    # Price per 1M tokens, for the cost line in the run manifest. No default:
+    # a price that does not belong to LLM_MODEL yields an invented USD figure,
+    # so unset means "cost not computed".
+    price_in_per_m: Optional[float] = field(default_factory=lambda: _env_float("LLM_PRICE_IN"))
+    price_out_per_m: Optional[float] = field(default_factory=lambda: _env_float("LLM_PRICE_OUT"))
 
     # ---- Embeddings ---------------------------------------------------
     # "auto" -> use the API embedding model if reachable, else local TF-IDF.
@@ -66,7 +74,15 @@ class Settings:
     retrieval_top_k: int = field(default_factory=lambda: int(_env("RETRIEVAL_TOP_K", "6")))
 
     # ---- Validation ----------------------------------------------------
-    faithfulness_threshold: float = field(default_factory=lambda: float(_env("FAITHFULNESS_THRESHOLD", "0.35")))
+    # FAITHFULNESS_THRESHOLD is the deprecated name; it still works, and the
+    # new name wins when both are set.
+    topical_grounding_threshold: float = field(default_factory=lambda: float(
+        _env("TOPICAL_GROUNDING_THRESHOLD") or _env("FAITHFULNESS_THRESHOLD") or "0.35"))
+
+    # ---- Upload limits (a public demo runs on the owner's key) ----------
+    # Keep maxUploadSize in .streamlit/config.toml equal to max_upload_mb.
+    max_upload_mb: int = field(default_factory=lambda: int(_env("MAX_UPLOAD_MB", "10")))
+    max_document_words: int = field(default_factory=lambda: int(_env("MAX_DOCUMENT_WORDS", "20000")))  # 0 = no cap
 
     # ---- Runtime -------------------------------------------------------
     offline: bool = field(default_factory=lambda: _env_bool("TKP_OFFLINE", False))
@@ -103,6 +119,12 @@ settings = Settings()
 def startup_warnings() -> list[str]:
     """Human-readable configuration problems, surfaced by the API and the UI."""
     warnings: list[str] = []
+    if _env("FAITHFULNESS_THRESHOLD"):
+        warnings.append(
+            "FAITHFULNESS_THRESHOLD is deprecated (the check measures topical "
+            "similarity, not faithfulness). It still works; rename it to "
+            "TOPICAL_GROUNDING_THRESHOLD."
+        )
     if not settings.has_api_key:
         warnings.append(
             "No LLM_API_KEY found - running the deterministic mock provider."

@@ -1,15 +1,18 @@
 {
   "tkp_version": "1.0",
   "run": {
-    "run_id": "a48a46b1c0ee",
-    "created_at": "2026-08-02T06:15:20.139897Z",
-    "model": "mock:deterministic",
+    "run_id": "12db32bca2fa",
+    "created_at": "2026-12-18T08:02:09.114234Z",
+    "model": "gemini-3-flash-preview",
+    "models_used": {
+      "gemini-3-flash-preview": 13
+    },
     "embedding_backend": "local:tfidf",
     "orchestrator": "langgraph",
     "stage_timings": [
       {
         "stage": "document_intelligence",
-        "seconds": 0.018,
+        "seconds": 1.435,
         "llm_calls": 0,
         "prompt_tokens": 0,
         "completion_tokens": 0,
@@ -17,63 +20,63 @@
       },
       {
         "stage": "classification",
-        "seconds": 0.002,
+        "seconds": 4.926,
         "llm_calls": 1,
-        "prompt_tokens": 0,
-        "completion_tokens": 0,
+        "prompt_tokens": 1581,
+        "completion_tokens": 775,
         "cached": 0
       },
       {
         "stage": "knowledge_extraction",
-        "seconds": 0.006,
+        "seconds": 13.904,
         "llm_calls": 1,
-        "prompt_tokens": 0,
-        "completion_tokens": 0,
+        "prompt_tokens": 2507,
+        "completion_tokens": 3056,
         "cached": 0
       },
       {
         "stage": "teaching_planner",
-        "seconds": 0.002,
+        "seconds": 9.645,
         "llm_calls": 1,
-        "prompt_tokens": 0,
-        "completion_tokens": 0,
+        "prompt_tokens": 1931,
+        "completion_tokens": 2100,
         "cached": 0
       },
       {
         "stage": "content_generation",
-        "seconds": 0.01,
-        "llm_calls": 2,
-        "prompt_tokens": 0,
-        "completion_tokens": 0,
+        "seconds": 64.099,
+        "llm_calls": 6,
+        "prompt_tokens": 13616,
+        "completion_tokens": 10593,
         "cached": 0
       },
       {
         "stage": "activity_generation",
-        "seconds": 0.005,
+        "seconds": 16.736,
         "llm_calls": 1,
-        "prompt_tokens": 0,
-        "completion_tokens": 0,
+        "prompt_tokens": 2145,
+        "completion_tokens": 3192,
         "cached": 0
       },
       {
         "stage": "assessment_generation",
-        "seconds": 0.009,
+        "seconds": 45.986,
         "llm_calls": 2,
-        "prompt_tokens": 0,
-        "completion_tokens": 0,
+        "prompt_tokens": 4327,
+        "completion_tokens": 10591,
         "cached": 0
       },
       {
         "stage": "gap_analysis",
-        "seconds": 0.012,
+        "seconds": 16.005,
         "llm_calls": 1,
-        "prompt_tokens": 0,
-        "completion_tokens": 0,
+        "prompt_tokens": 2085,
+        "completion_tokens": 3101,
         "cached": 0
       },
       {
         "stage": "validation",
-        "seconds": 0.012,
+        "seconds": 0.023,
         "llm_calls": 0,
         "prompt_tokens": 0,
         "completion_tokens": 0,
@@ -81,15 +84,15 @@
       },
       {
         "stage": "publishing",
-        "seconds": 0.07,
+        "seconds": 0.099,
         "llm_calls": 0,
         "prompt_tokens": 0,
         "completion_tokens": 0,
         "cached": 0
       }
     ],
-    "total_seconds": 0.15,
-    "estimated_cost_usd": 0.0,
+    "total_seconds": 172.87,
+    "estimated_cost_usd": 0.11432,
     "stubbed_features": [
       "OCR for scanned PDFs (routing exists, extraction not implemented)",
       "curriculum board alignment (config flag only)",
@@ -110,202 +113,513 @@
     "title": "1.1 The French Revolution and the Idea of the Nation"
   },
   "classification": {
-    "subject": "[mock] subject: nation / europe",
-    "sub_discipline": "[mock] sub discipline: revolutions / language",
+    "subject": "History",
+    "sub_discipline": "European History",
     "grade": "Class 10",
     "grade_confidence": 1.0,
-    "difficulty": "advanced",
-    "topic": "[mock] topic: language / nationalism",
-    "chapter": "[mock] chapter: nation / europe",
-    "category": "[mock] category: nationalism / idea -- textbook_chapter | research_paper | lecture_notes | slides | other",
-    "language": "[mock] language: nationalism / idea",
-    "domain_type": "language",
-    "rationale": "[mock] rationale: french / middle"
+    "difficulty": "intermediate",
+    "topic": "The Rise of Nationalism in Europe",
+    "chapter": "The Rise of Nationalism in Europe",
+    "category": "textbook_chapter",
+    "language": "en",
+    "domain_type": "humanities",
+    "rationale": "The content aligns precisely with the standard Class 10 Social Science curriculum (specifically NCERT/CBSE Chapter 1). It covers the transition from monarchical rule to nation-states, the role of the middle class, and the use of allegories like Marianne and Germania. The vocabulary (autocracy, constitutionalism, allegory) and the historical scope (1789 to 1848) are characteristic of the secondary school level where students move from narrative history to conceptual analysis of political ideologies."
   },
   "knowledge": {
     "learning_objectives": [
-      "[mock] learning objectives: class / idea"
+      "Identify the measures and practices introduced during the French Revolution that created a sense of collective identity.",
+      "Explain the social and economic factors that led to the rise of the middle class and their role in spreading national unity.",
+      "Compare the political and individual aspects of liberal nationalism in the 19th century.",
+      "Analyze the causes and outcomes of the 1848 revolutions across Europe.",
+      "Evaluate how artists used allegories to personify the abstract idea of the nation."
     ],
     "prerequisites": [
-      "[mock] prerequisites: french / page"
+      "Basic timeline of the French Revolution (1789).",
+      "Understanding of the term 'monarchy' and 'aristocracy'.",
+      "General awareness of the Industrial Revolution's impact on social hierarchy."
     ],
     "concepts": [
       {
         "source_section_ids": [
-          "[mock] source section ids: middle / europe",
-          "[mock] source section ids: middle / europe"
+          "c0001"
         ],
-        "source_quote": "[mock] source quote: europe / nation -- Verbatim span from the source document supporting this item.",
-        "name": "[mock] name: french / page",
-        "explanation": "[mock] explanation: classes / national",
+        "source_quote": "The revolutionaries introduced measures that created a sense of collective identity among the French people.",
+        "name": "Collective Identity",
+        "explanation": "The deliberate creation of a shared sense of belonging among a population through common symbols, laws, and terminology (like 'citizen') to replace local or monarchical loyalties.",
+        "depth": "core",
+        "prerequisite_concepts": []
+      },
+      {
+        "source_section_ids": [
+          "c0002"
+        ],
+        "source_quote": "It was among the educated middle classes that ideas of national unity gained popularity.",
+        "name": "The Middle Class as a Catalyst",
+        "explanation": "The growth of industrial production created a new social group of industrialists and professionals who, unlike the aristocracy, sought national unity and the end of aristocratic privileges.",
+        "depth": "core",
+        "prerequisite_concepts": []
+      },
+      {
+        "source_section_ids": [
+          "c0003"
+        ],
+        "source_quote": "Politically it emphasised government by consent and the end of autocracy.",
+        "name": "Liberal Nationalism",
+        "explanation": "A political ideology that combined the desire for national self-determination with the principles of individual freedom, equality before the law, and representative government.",
+        "depth": "core",
+        "prerequisite_concepts": []
+      },
+      {
+        "source_section_ids": [
+          "c0004"
+        ],
+        "source_quote": "Educated middle classes demanded constitutionalism with national unification.",
+        "name": "Constitutionalism",
+        "explanation": "The demand for a government governed by a set of written principles or a constitution, often coupled with the desire for a unified nation-state.",
         "depth": "supporting",
-        "prerequisite_concepts": [
-          "[mock] prerequisite concepts: europe / nation",
-          "[mock] prerequisite concepts: europe / nation"
-        ]
+        "prerequisite_concepts": []
+      },
+      {
+        "source_section_ids": [
+          "c0005"
+        ],
+        "source_quote": "Such personifications gave the abstract idea of a nation a concrete form that people could identify with.",
+        "name": "National Allegory",
+        "explanation": "The use of a person (usually a female figure) to represent the abstract concept of a nation, making it easier for citizens to visualize and feel loyalty toward their country.",
+        "depth": "supporting",
+        "prerequisite_concepts": []
       }
     ],
     "definitions": [
       {
         "source_section_ids": [
-          "[mock] source section ids: europe / nation",
-          "[mock] source section ids: europe / nation"
+          "c0001"
         ],
-        "source_quote": "[mock] source quote: nation / none -- Verbatim span from the source document supporting this item.",
-        "term": "[mock] term: page / class",
-        "definition": "[mock] definition: idea / french"
-      }
-    ],
-    "formulae": [
+        "source_quote": "Ideas of la patrie (the fatherland) and le citoyen (the citizen) emphasised a united community",
+        "term": "la patrie",
+        "definition": "The concept of the 'fatherland', used to emphasize a united community with shared heritage."
+      },
       {
         "source_section_ids": [
-          "[mock] source section ids: middle / europe",
-          "[mock] source section ids: middle / europe"
+          "c0001"
         ],
-        "source_quote": "[mock] source quote: europe / nation -- Verbatim span from the source document supporting this item.",
-        "name": "[mock] name: french / page",
-        "expression": "[mock] expression: class / idea",
-        "variables": {},
-        "conditions": "[mock] conditions: class / idea"
+        "source_quote": "le citoyen (the citizen) emphasised a united community enjoying equal rights under a constitution.",
+        "term": "le citoyen",
+        "definition": "The concept of 'the citizen', emphasizing that individuals are members of a state with equal rights."
+      },
+      {
+        "source_section_ids": [
+          "c0003"
+        ],
+        "source_quote": "The term liberalism derives from the Latin root liber, meaning free.",
+        "term": "Liberalism",
+        "definition": "A political and social philosophy standing for individual freedom, equality before the law, and government by consent."
+      },
+      {
+        "source_section_ids": [
+          "c0005"
+        ],
+        "source_quote": "Artists of the eighteenth and nineteenth centuries personified nations as female figures.",
+        "term": "Allegory",
+        "definition": "A symbol or figure used to represent an abstract idea; in this context, female figures representing nations."
       }
     ],
+    "formulae": [],
     "keywords": [
-      "[mock] keywords: classes / national"
+      "nationalism",
+      "french revolution",
+      "liberalism",
+      "autocracy",
+      "frankfurt parliament",
+      "marianne",
+      "germania",
+      "constitutionalism",
+      "middle class"
     ],
     "examples": [
       {
         "source_section_ids": [
-          "[mock] source section ids: middle / europe",
-          "[mock] source section ids: middle / europe"
+          "c0004"
         ],
-        "source_quote": "[mock] source quote: europe / nation -- Verbatim span from the source document supporting this item.",
-        "title": "[mock] title: nationalism / section",
-        "problem": "[mock] problem: page / class",
-        "solution_outline": "[mock] solution outline: french / page"
+        "source_quote": "In Frankfurt an all-German National Assembly drafted a constitution for a German nation to be headed by a monarchy subject to parliament",
+        "title": "The Frankfurt Parliament of 1848",
+        "problem": "How did the middle class attempt to unify Germany during the 1848 revolutions?",
+        "solution_outline": "The educated middle class convened an all-German National Assembly in Frankfurt to draft a constitution. They proposed a constitutional monarchy where the king would be subject to a parliament. However, the proposal was ultimately rejected by the ruling monarchs."
+      },
+      {
+        "source_section_ids": [
+          "c0001"
+        ],
+        "source_quote": "A new French flag replaced the royal standard, and a centralised administrative system framed uniform laws for all citizens.",
+        "title": "Creating French National Identity",
+        "problem": "What specific administrative and symbolic changes were made to unify France after 1789?",
+        "solution_outline": "The revolutionaries replaced the royal standard with a new tricolor flag, introduced the concepts of 'la patrie' and 'le citoyen', and established a centralized administrative system to ensure uniform laws for all citizens regardless of region."
       }
     ],
     "applications": [
-      "[mock] applications: nation / none"
+      "Analyzing how modern national flags and anthems serve as tools for collective identity.",
+      "Comparing 19th-century restricted suffrage (property-based) with modern universal adult franchise.",
+      "Identifying national personifications in modern political cartoons or monuments."
     ],
     "misconceptions": [
       {
         "source_section_ids": [
-          "[mock] source section ids: nation / none",
-          "[mock] source section ids: nation / none"
+          "c0002"
         ],
-        "source_quote": "[mock] source quote: none / middle -- Verbatim span from the source document supporting this item.",
-        "statement": "[mock] statement: nation / none -- What students wrongly believe.",
-        "correction": "[mock] correction: french / page",
-        "why_it_happens": "[mock] why it happens: section / classes"
+        "source_quote": "In the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons",
+        "statement": "European nations like Germany and Italy have always existed as unified countries.",
+        "correction": "Until the mid-18th century, these regions were divided into many small, autonomous territories (kingdoms, duchies, cantons) with their own rulers.",
+        "why_it_happens": "Students often project modern maps onto the past (presentism) and assume current borders are ancient."
+      },
+      {
+        "source_section_ids": [
+          "c0003"
+        ],
+        "source_quote": "However, the right to vote was restricted to property-owning men.",
+        "statement": "19th-century liberalism advocated for democracy and voting rights for everyone.",
+        "correction": "Liberalism at the time focused on equality before the law and government by consent, but it did not necessarily mean universal suffrage; voting was often limited to men with property.",
+        "why_it_happens": "Students often equate the modern definition of 'liberal' or 'democracy' with historical movements that were more limited in scope."
+      },
+      {
+        "source_section_ids": [
+          "c0004"
+        ],
+        "source_quote": "a wave of revolutions swept across Europe as food shortages and widespread unemployment brought populations... out on the streets.",
+        "statement": "The 1848 revolutions were caused only by political demands for constitutions.",
+        "correction": "While political demands were central, the revolutions were triggered by severe economic distress, including food shortages and mass unemployment.",
+        "why_it_happens": "Historical narratives often focus on the 'big ideas' (constitutionalism) while overlooking the underlying economic 'push' factors."
       }
     ]
   },
   "teaching_plan": {
-    "period_count": 2,
+    "period_count": 6,
     "default_period_minutes": 40,
     "periods": [
       {
         "period_number": 1,
-        "title": "[mock] title: period / nation",
+        "title": "The French Revolution and Collective Identity",
         "duration_minutes": 40,
         "objectives": [
-          "[mock] objectives: class / mock",
-          "[mock] objectives: class / mock"
+          "Identify the measures and practices introduced during the French Revolution that created a sense of collective identity."
         ],
         "concepts_covered": [
-          "[mock] concepts covered: learning / prerequisites",
-          "[mock] concepts covered: learning / prerequisites"
+          "Collective Identity"
         ],
         "bloom_focus": "understand",
-        "pedagogical_strategy": "[mock] pedagogical strategy: nation / assumed -- e.g. 'concrete-to-abstract via demonstration then formalism'",
-        "rationale": "[mock] rationale: objectives / chapter"
+        "pedagogical_strategy": "Source-based analysis of symbols and laws to identify how they foster a sense of belonging.",
+        "rationale": "Establishes the historical starting point and the concept of 'nation-building' through deliberate state actions."
       },
       {
         "period_number": 2,
-        "title": "[mock] title: period / nation",
+        "title": "Social Change and the New Middle Class",
         "duration_minutes": 40,
         "objectives": [
-          "[mock] objectives: class / mock",
-          "[mock] objectives: class / mock"
+          "Explain the social and economic factors that led to the rise of the middle class and their role in spreading national unity."
         ],
         "concepts_covered": [
-          "[mock] concepts covered: learning / prerequisites",
-          "[mock] concepts covered: learning / prerequisites"
+          "The Middle Class as a Catalyst"
         ],
         "bloom_focus": "understand",
-        "pedagogical_strategy": "[mock] pedagogical strategy: nation / assumed -- e.g. 'concrete-to-abstract via demonstration then formalism'",
-        "rationale": "[mock] rationale: objectives / chapter"
+        "pedagogical_strategy": "Causal mapping showing the link between industrial production, new social groups, and the demand for unity.",
+        "rationale": "Explains the 'who' and 'why' behind the spread of nationalist ideas beyond the elite."
+      },
+      {
+        "period_number": 3,
+        "title": "The Ideology of Liberal Nationalism",
+        "duration_minutes": 40,
+        "objectives": [
+          "Compare the political and individual aspects of liberal nationalism in the 19th century."
+        ],
+        "concepts_covered": [
+          "Liberal Nationalism"
+        ],
+        "bloom_focus": "analyze",
+        "pedagogical_strategy": "Comparative table analysis to distinguish between individual freedom and national self-determination.",
+        "rationale": "Addresses the core ideology while pre-empting the misconception that 19th-century liberalism equaled universal democracy."
+      },
+      {
+        "period_number": 4,
+        "title": "1848: The Year of Revolutions",
+        "duration_minutes": 40,
+        "objectives": [
+          "Analyze the causes and outcomes of the 1848 revolutions across Europe."
+        ],
+        "concepts_covered": [
+          "Constitutionalism"
+        ],
+        "bloom_focus": "analyze",
+        "pedagogical_strategy": "Timeline and map work to track the spread of revolutionary demands for constitutions.",
+        "rationale": "Connects the abstract ideology of liberalism to concrete political actions and the demand for written principles of government."
+      },
+      {
+        "period_number": 5,
+        "title": "Visualizing the Nation through Allegory",
+        "duration_minutes": 40,
+        "objectives": [
+          "Evaluate how artists used allegories to personify the abstract idea of the nation."
+        ],
+        "concepts_covered": [
+          "National Allegory"
+        ],
+        "bloom_focus": "evaluate",
+        "pedagogical_strategy": "Visual analysis of personified figures to understand how abstract concepts are made relatable to citizens.",
+        "rationale": "Explores the cultural and artistic dimension of nationalism, moving from political theory to public perception."
+      },
+      {
+        "period_number": 6,
+        "title": "Synthesis and Assessment",
+        "duration_minutes": 40,
+        "objectives": [
+          "Consolidate understanding of the rise of nationalism through evidence-based writing."
+        ],
+        "concepts_covered": [
+          "Collective Identity",
+          "Liberal Nationalism",
+          "Constitutionalism"
+        ],
+        "bloom_focus": "apply",
+        "pedagogical_strategy": "Structured extended-response session using source-based prompts and a clear rubric.",
+        "rationale": "Ensures students can synthesize social, political, and cultural factors into a coherent historical argument."
       }
     ],
-    "sequencing_rationale": "[mock] sequencing rationale: objectives / chapter",
-    "pacing_notes": "[mock] pacing notes: class / mock",
+    "sequencing_rationale": "The sequence follows a narrative-causal flow: starting with the origin (French Revolution), identifying the social agents (Middle Class), defining the ideology (Liberalism), examining the political climax (1848), and concluding with cultural representation (Allegory).",
+    "pacing_notes": "The 40-minute limit requires tight focus. Period 3 is critical for addressing misconceptions about democracy, so ensure time is reserved for the comparison activity.",
     "prerequisite_recap_needed": [
-      "[mock] prerequisite recap needed: period / nation",
-      "[mock] prerequisite recap needed: period / nation"
+      "Timeline of the French Revolution (1789)",
+      "Definitions of Monarchy and Aristocracy",
+      "General impact of the Industrial Revolution on social hierarchy"
     ],
-    "total_minutes": 80
+    "total_minutes": 240
   },
   "classroom_content": [
     {
       "period_number": 1,
-      "entry_ticket": "[mock] entry ticket: section / mock -- 3-5 minute warm-up that activates prior knowledge",
-      "teacher_script": "[mock] teacher script: middle / french -- What the teacher actually says/does, in sequence",
+      "entry_ticket": "List three things that make you feel like you belong to your country (e.g., a flag, a song, a law). If you lived in 1780 and were a subject of a king rather than a citizen of a nation, would these things still exist?",
+      "teacher_script": "Today we begin our journey into the 'Rise of Nationalism in Europe.' We often assume nations like Germany or Italy have always existed, but in the mid-18th century, Europe was a patchwork of kingdoms, duchies, and cantons ruled by autonomous leaders. People identified with their local ruler, not a 'nation.' This changed in 1789 with the French Revolution. The revolutionaries didn't just want to overthow a king; they wanted to create a 'collective identity.' They introduced the ideas of 'la patrie'—the fatherland—and 'le citoyen'—the citizen. Think about that shift: you are no longer a 'subject' who obeys; you are a 'citizen' with equal rights under a constitution. To make this feel real, they replaced the royal standard with a new French flag and created uniform laws. They even used 'allegories'—female figures like Marianne—to give the abstract idea of a nation a face you could recognize. However, we must be careful: while they talked about equality, 'liberalism' at this time meant equality before the law, but it did not mean everyone could vote. In fact, the right to vote was restricted to property-owning men.",
       "blackboard_notes": [
-        "[mock] blackboard notes: period / idea",
-        "[mock] blackboard notes: period / idea"
+        "The French Revolution (1789): First clear expression of nationalism.",
+        "Collective Identity Measures:",
+        "1. La patrie (Fatherland) & Le citoyen (Citizen): Shared heritage and equal rights.",
+        "2. New Symbols: Tricolor flag replaced the royal standard.",
+        "3. Centralized System: Uniform laws for all citizens.",
+        "4. Allegory: Marianne (France) - personifying the nation.",
+        "Liberalism: Individual freedom and equality before law (but limited suffrage)."
       ],
       "classroom_activity_ref": "a01",
       "checkpoint_questions": [
         {
-          "question": "[mock] question: class / nationalism",
-          "expected_answer": "[mock] expected answer: mock / page",
-          "timing": "[mock] timing: page / none -- when to ask it",
-          "if_students_struggle": "[mock] if students struggle: class / nationalism"
+          "question": "What is the difference between being a 'subject' of a king and a 'citoyen' of a state?",
+          "expected_answer": "A subject owes loyalty to a monarch, while a citizen is a member of a united community with equal rights under a constitution.",
+          "timing": "15 minutes into the lesson",
+          "if_students_struggle": "Ask them to think about who holds the power: the person at the top (king) or the law (constitution) that applies to everyone."
         },
         {
-          "question": "[mock] question: class / nationalism",
-          "expected_answer": "[mock] expected answer: mock / page",
-          "timing": "[mock] timing: page / none -- when to ask it",
-          "if_students_struggle": "[mock] if students struggle: class / nationalism"
+          "question": "Did 19th-century liberalism guarantee the right to vote for all people?",
+          "expected_answer": "No, it emphasized equality before the law and government by consent, but voting was often restricted to property-owning men.",
+          "timing": "30 minutes into the lesson",
+          "if_students_struggle": "Remind them of the definition of liberalism in the source context regarding property and gender."
         }
       ],
-      "exit_ticket": "[mock] exit ticket: nationalism / middle",
-      "homework": "[mock] homework: class / nationalism",
-      "mentor_moment": "[mock] mentor moment: classes / nation -- Short motivational anecdote tied to the topic",
+      "exit_ticket": "Identify one symbol or practice introduced during the French Revolution and explain how it helped create a sense of collective identity among the people.",
+      "homework": "Write a short paragraph explaining why an 'allegory' like Marianne was more effective for spreading national identity among a population that might not be able to read complex political constitutions.",
+      "mentor_moment": "Identity isn't just something you are born with; it is something people build together through shared symbols and laws. Just as the revolutionaries created a sense of belonging to change their world, you have the power to define what your community stands for today.",
       "teaching_aids": [
-        "[mock] teaching aids: nation / period",
-        "[mock] teaching aids: nation / period"
+        "Image of the French Tricolor flag",
+        "Illustration of Marianne (French Allegory)",
+        "Map of 18th-century Europe showing fragmented territories"
       ]
     },
     {
       "period_number": 2,
-      "entry_ticket": "[mock] entry ticket: french / class -- 3-5 minute warm-up that activates prior knowledge",
-      "teacher_script": "[mock] teacher script: period / idea -- What the teacher actually says/does, in sequence",
+      "entry_ticket": "List two measures introduced during the French Revolution that helped create a sense of 'collective identity' among the people.",
+      "teacher_script": "Yesterday we saw how the French Revolution sparked the idea of a nation. Today, we look at how Europe changed from a collection of small territories into a place where people demanded unity. Look at the board: in the mid-18th century, Germany and Italy didn't exist as countries. They were divided into kingdoms, duchies, and cantons with their own rulers. The aristocracy held all the power. But a major shift happened: the growth of industrial production. This didn't just create factories; it created a new social group—the middle class. These were industrialists, doctors, and teachers. Unlike the aristocracy, who relied on birthright, this group valued education and 'Liberalism.' In Latin, 'liber' means free. For them, liberalism meant individual freedom and equality before the law. They wanted 'government by consent' and an end to aristocratic privileges. However, don't confuse this with modern democracy—they believed the right to vote should only belong to property-owning men. By 1848, this middle class joined forces with workers suffering from food shortages and unemployment to demand national unification and constitutions. They even used symbols, or allegories, like Marianne and Germania, to make the abstract idea of a 'nation' feel real to the common person.",
       "blackboard_notes": [
-        "[mock] blackboard notes: section / mock",
-        "[mock] blackboard notes: section / mock"
+        "1. Mid-18th Century Europe: Fragmented (Kingdoms, Duchies, Cantons).",
+        "2. Economic Change: Industrial production -> Rise of New Middle Class.",
+        "3. New Middle Class: Industrialists, professionals, educated citizens.",
+        "4. Liberalism: Freedom of individual, equality before law, government by consent.",
+        "5. 1848 Revolutions: Driven by economic distress (food shortages) + middle-class political demands.",
+        "6. National Symbols: Allegories (Marianne/Germania) used to represent the nation."
       ],
       "classroom_activity_ref": "a02",
       "checkpoint_questions": [
         {
-          "question": "[mock] question: classes / nation",
-          "expected_answer": "[mock] expected answer: class / nationalism",
-          "timing": "[mock] timing: nationalism / middle -- when to ask it",
-          "if_students_struggle": "[mock] if students struggle: classes / nation"
+          "question": "Who made up the 'new middle class' and why did they emerge?",
+          "expected_answer": "They were industrialists, professionals, and educated people who emerged due to the growth of industrial production.",
+          "timing": "15 minutes into the lesson",
+          "if_students_struggle": "Ask them to look at source [c0002] and identify which group grew alongside factories."
         },
         {
-          "question": "[mock] question: classes / nation",
-          "expected_answer": "[mock] expected answer: class / nationalism",
-          "timing": "[mock] timing: nationalism / middle -- when to ask it",
-          "if_students_struggle": "[mock] if students struggle: classes / nation"
+          "question": "Did 19th-century liberalism mean everyone could vote?",
+          "expected_answer": "No, the right to vote was restricted to property-owning men.",
+          "timing": "25 minutes into the lesson",
+          "if_students_struggle": "Clarify the difference between 'equality before the law' and 'universal suffrage' as noted in [c0003]."
         }
       ],
-      "exit_ticket": "[mock] exit ticket: nation / period",
-      "homework": "[mock] homework: classes / nation",
-      "mentor_moment": "[mock] mentor moment: page / none -- Short motivational anecdote tied to the topic",
+      "exit_ticket": "Explain in one sentence how the growth of the middle class changed the political goals of European societies.",
+      "homework": "Define 'la patrie' and 'le citoyen'. Write a short paragraph explaining how these concepts helped the middle class argue for a united nation under a constitution.",
+      "mentor_moment": "Change in history rarely happens by accident; it happens when people's daily lives—how they work and earn—shift. The middle class didn't just want power; they wanted a system where their hard work and education mattered more than who their parents were. When you study, you are following that same path of using education to create your own place in the world.",
       "teaching_aids": [
-        "[mock] teaching aids: none / section",
-        "[mock] teaching aids: none / section"
+        "Map of mid-18th century Europe showing fragmented territories",
+        "Images of the allegories Marianne and Germania",
+        "Flowchart template for causal mapping"
+      ]
+    },
+    {
+      "period_number": 3,
+      "entry_ticket": "List three regions in mid-18th century Europe that were divided into kingdoms, duchies, or cantons rather than being unified nations. (Hint: Look at Central Europe).",
+      "teacher_script": "Good morning. Today we explore 'Liberal Nationalism.' The word 'liberalism' comes from the Latin 'liber,' meaning free. For the rising middle class of the 1800s, this wasn't just a word; it was a demand for freedom and equality before the law. But we must be careful: 19th-century liberals were not modern democrats. While they wanted 'government by consent' to end autocracy, they restricted the right to vote to property-owning men. Now, look at the board. We are going to compare how liberalism applied to the individual versus how it applied to the nation. In the French Revolution, they used terms like 'la patrie' and 'le citoyen' to create a sense of a united community. By 1848, these ideas exploded into revolutions. These weren't just about constitutions; they were fueled by the 'bread and butter' issues of food shortages and unemployment. As we fill out our comparative tables, ask yourself: how does individual freedom lead to the demand for a unified nation?",
+      "blackboard_notes": [
+        "Liberalism (Latin: liber = free)",
+        "1. Social: Individual freedom & Equality before the law",
+        "2. Political: Govt by consent, end of autocracy, constitution",
+        "3. Limitation: Suffrage (voting) only for property-owning men",
+        "Nationalism: 'la patrie' (fatherland) & 'le citoyen' (citizen)",
+        "1848: Economic distress + Middle-class demands = Revolution"
+      ],
+      "classroom_activity_ref": "a03",
+      "checkpoint_questions": [
+        {
+          "question": "What was the primary restriction on voting rights in the liberal systems of the early 19th century?",
+          "expected_answer": "The right to vote was restricted to property-owning men; it was not universal.",
+          "timing": "15 minutes into the period",
+          "if_students_struggle": "Remind them that 'equality before the law' did not automatically mean 'equal political participation' for everyone."
+        },
+        {
+          "question": "How did the concepts of 'la patrie' and 'le citoyen' change how people viewed their relationship to the state?",
+          "expected_answer": "They emphasized a united community with shared heritage and equal rights under a constitution, rather than subjects of a monarch.",
+          "timing": "25 minutes into the period",
+          "if_students_struggle": "Ask them to compare being a 'subject' of a king versus a 'citizen' of a nation."
+        }
+      ],
+      "exit_ticket": "Based on our table, why did the 19th-century middle class believe that individual freedom required a unified national government with a constitution?",
+      "homework": "Write a short paragraph explaining why the 1848 revolutions were caused by more than just a desire for new laws, citing specific economic factors mentioned in the text.",
+      "mentor_moment": "The middle class of the 1800s saw that they couldn't thrive in a world of fragmented, tiny territories with different rulers. They realized that for an individual to be truly 'free' to grow, the whole community needed a shared identity and a fair set of rules. Great changes often start when people realize their personal success is tied to the progress of their neighbors.",
+      "teaching_aids": [
+        "Chalkboard/Whiteboard",
+        "Student notebooks for the comparative table",
+        "Printed excerpts of sources [c0001] through [c0004]"
+      ]
+    },
+    {
+      "period_number": 4,
+      "entry_ticket": "List two reasons why a population might suddenly rise up against its rulers. Think about both physical needs (like food) and political ideas.",
+      "teacher_script": "Today we explore 1848, the 'Year of Revolutions.' While we often think of revolutions as single events, 1848 was a wave that swept across Europe. It wasn't just triggered by ideas; it was fueled by hunger. Severe food shortages and mass unemployment brought people into the streets. As an analogy, think of economic distress as the fuel and middle-class ideas as the spark. The 'educated middle class'—a group that grew out of industrial production—began demanding constitutionalism. They wanted governments governed by written principles, not just the whims of a monarch. In the German regions, which were still divided into many small territories, this demand was linked to national unification. In 1848, the Frankfurt National Assembly actually drafted a constitution for a German nation. They even proposed a monarchy subject to a parliament. However, the king rejected it. We must also remember that these 'liberals' weren't modern democrats. While they wanted 'le citoyen' (the citizen) to have equal rights under a law, they restricted the right to vote to property-owning men. They used symbols like the allegory 'Germania' to give people a visual identity to rally around, moving away from the old royal standards.",
+      "blackboard_notes": [
+        "1848: The Year of Revolutions",
+        "CAUSES:",
+        "1. Economic: Food shortages & mass unemployment.",
+        "2. Political: Middle-class demand for Constitutionalism.",
+        "CONSTITUTIONALISM: Govt. by written principles + National Unification.",
+        "FRANKFURT ASSEMBLY (1848):",
+        "- Goal: All-German National Assembly.",
+        "- Outcome: Drafted constitution; rejected by the monarchy.",
+        "LIMITS OF LIBERALISM: Voting restricted to property-owning men."
+      ],
+      "classroom_activity_ref": "a04",
+      "checkpoint_questions": [
+        {
+          "question": "What were the two main non-political causes of the 1848 revolts?",
+          "expected_answer": "Food shortages and widespread unemployment.",
+          "timing": "10 minutes into the lesson",
+          "if_students_struggle": "Remind them that people rarely revolt on an empty stomach; look at the 'Economic' section of the board notes."
+        },
+        {
+          "question": "How did 19th-century liberalism differ from modern democracy regarding voting?",
+          "expected_answer": "It did not support universal suffrage; voting was restricted to property-owning men.",
+          "timing": "25 minutes into the lesson",
+          "if_students_struggle": "Check the definition of 'Liberalism' in the source and the specific restriction mentioned about property."
+        },
+        {
+          "question": "What was the goal of the Frankfurt National Assembly?",
+          "expected_answer": "To draft a constitution for a unified German nation headed by a monarchy subject to parliament.",
+          "timing": "35 minutes into the lesson",
+          "if_students_struggle": "Ask what the 'educated middle class' wanted to achieve for the German territories specifically."
+        }
+      ],
+      "exit_ticket": "Explain why the concept of 'constitutionalism' was so important to the middle class in 1848. Use the term 'le citoyen' in your answer.",
+      "homework": "Research and draw the allegory of 'Germania.' Label at least one symbol she carries that represents the idea of a unified nation.",
+      "mentor_moment": "Change rarely happens through a single person; it often requires a 'wave' of people who share a common vision. In 1848, even though many revolutions were suppressed, the ideas of unity and rights they planted couldn't be erased. Your ideas today are the seeds for the world you will live in tomorrow.",
+      "teaching_aids": [
+        "Blank map of 1848 Europe",
+        "Image of the Frankfurt National Assembly in St. Paul's Church",
+        "Illustration of Germania (allegory)"
+      ]
+    },
+    {
+      "period_number": 5,
+      "entry_ticket": "List three visual symbols used today to represent a country (e.g., a specific bird, a flag, or a landmark). Why do you think we use these symbols instead of just showing a map of the territory?",
+      "teacher_script": "Today we explore how 19th-century artists solved a difficult problem: How do you make people feel loyal to an abstract idea like a 'nation'? Before the mid-18th century, places like Germany and Italy were not unified countries; they were collections of small kingdoms and duchies. To create a sense of collective identity, artists used allegories. An allegory is a person or figure used to represent an abstract idea. In France, the nation was personified as Marianne. In Germany, it was Germania. These female figures gave the nation a concrete form that citizens could identify with. However, we must remember a contradiction: while these female figures represented 'Liberty' and 'the Nation,' the actual political rights of the time—championed by the middle-class liberals—were often restricted to property-owning men. Women and the poor were frequently excluded from the very 'equality' these allegories symbolized. Let's look at how these images were used to stir emotion during times of crisis, like the revolutions of 1848.",
+      "blackboard_notes": [
+        "Allegory: A figure/person representing an abstract idea.",
+        "Marianne: Personification of the French nation.",
+        "Germania: Personification of the German nation.",
+        "Purpose: To make the 'nation' concrete and relatable.",
+        "Context: Mid-18th century Europe was divided into kingdoms/cantons.",
+        "Limitation: Allegories of liberty existed despite restricted voting rights (property-owning men only)."
+      ],
+      "classroom_activity_ref": "a05",
+      "checkpoint_questions": [
+        {
+          "question": "What is the definition of an allegory in the context of 19th-century nationalism?",
+          "expected_answer": "A symbol or figure, usually a female personification, used to represent the abstract idea of the nation.",
+          "timing": "10 minutes into the period",
+          "if_students_struggle": "Ask them to think of 'Justice' as a lady with a blindfold and scales; explain that nations were drawn similarly."
+        },
+        {
+          "question": "Why did artists feel the need to create figures like Marianne and Germania?",
+          "expected_answer": "To give the abstract idea of a nation a concrete form that people could identify with and feel loyalty toward.",
+          "timing": "15 minutes into the period",
+          "if_students_struggle": "Reference source [c0005] regarding personification and concrete forms."
+        },
+        {
+          "question": "Did the 'Liberty' represented by these allegories mean that everyone had the right to vote?",
+          "expected_answer": "No, in 19th-century liberal nationalism, the right to vote was often restricted to property-owning men.",
+          "timing": "25 minutes into the period",
+          "if_students_struggle": "Review the definition of liberal nationalism in source [c0003]."
+        }
+      ],
+      "exit_ticket": "Based on today's lesson, explain one reason why an allegory might be more effective at uniting a population than a written constitution or a legal document.",
+      "homework": "Write a short paragraph (100 words) comparing the use of the French flag (as mentioned in source [c0001]) and the allegory of Marianne. Which do you think was more effective for an illiterate citizen in 1789, and why?",
+      "mentor_moment": "Symbols have the power to turn a group of strangers into a community. When you see a symbol that represents your values, it reminds you that you aren't standing alone. History shows us that humans have always needed visual stories to help them believe in big, invisible ideas like 'unity' or 'freedom.'",
+      "teaching_aids": [
+        "Image of Marianne (French allegory)",
+        "Image of Germania (German allegory)",
+        "Handout with definitions of Allegory and Liberalism"
+      ]
+    },
+    {
+      "period_number": 6,
+      "entry_ticket": "List three specific measures or symbols used by French revolutionaries to create a sense of collective identity among the people.",
+      "teacher_script": "Good morning. Today is our final session on the Rise of Nationalism. We are moving from learning facts to synthesizing them into a coherent argument. First, let's clear up a common mistake: before the mid-18th century, countries like Germany and Italy didn't exist as unified states. They were a patchwork of kingdoms and duchies [c0002]. It was the French Revolution that first gave us the blueprint for a nation-state through ideas like 'la patrie' and 'le citoyen' [c0001]. However, when we talk about 'Liberal Nationalism' in the 19th century, we must remember its limits. While it stood for individual freedom and equality before the law, it did not mean everyone could vote. Suffrage was usually restricted to property-owning men [c0003]. By 1848, this political desire for a constitution merged with a massive economic crisis—food shortages and unemployment—to spark revolutions across Europe [c0004]. To make these abstract ideas of 'nation' feel real, artists used allegories like Marianne and Germania [c0005]. Today, you will use these pieces of evidence to write an analysis of how nationalism transformed Europe.",
+      "blackboard_notes": [
+        "1. Collective Identity: 'la patrie' (fatherland), 'le citoyen' (citizen), uniform laws.",
+        "2. Liberal Nationalism: Individual freedom, equality before law, government by consent.",
+        "3. 1848 Revolutions: Triggered by economic distress (food/unemployment) + demands for constitutionalism.",
+        "4. Allegory: Female figures (Marianne, Germania) representing the nation."
+      ],
+      "classroom_activity_ref": "a06",
+      "checkpoint_questions": [
+        {
+          "question": "Who was the dominant class in mid-eighteenth-century Europe before the rise of the middle class?",
+          "expected_answer": "The aristocracy was the dominant class.",
+          "timing": "10 minutes into the period",
+          "if_students_struggle": "Remind them to look at the social structure of the kingdoms and duchies mentioned in the text."
+        },
+        {
+          "question": "Did 19th-century liberalism advocate for universal suffrage?",
+          "expected_answer": "No, the right to vote was restricted to property-owning men.",
+          "timing": "15 minutes into the period",
+          "if_students_struggle": "Clarify the difference between 'equality before the law' and 'universal voting rights' as defined in the source."
+        }
+      ],
+      "exit_ticket": "Identify one way an 'allegory' helped people identify with their nation.",
+      "homework": "Review the draft written in class. Ensure you have correctly explained why the 1848 Frankfurt National Assembly's proposal was rejected.",
+      "mentor_moment": "History shows us that big changes often start as small ideas in a classroom or a book. The 'educated middle class' we studied today didn't have armies at first; they had ideas about unity and rights. When you learn to express your ideas clearly, you gain the same power they had to shape the future.",
+      "teaching_aids": [
+        "Source text excerpts [c0001-c0005]",
+        "Writing Rubric handout",
+        "Images of Marianne and Germania (optional visual aid)"
       ]
     }
   ],
@@ -314,197 +628,690 @@
       {
         "activity_id": "a01",
         "period_number": 1,
-        "title": "[mock] title: nation / concepts",
-        "kind": "debate",
+        "title": "The Identity Toolkit",
+        "kind": "group_discussion",
         "duration_minutes": 20,
         "grouping": "small_group",
         "materials_needed": [
-          "[mock] materials needed: mock / nationalism",
-          "[mock] materials needed: mock / nationalism"
+          "Blackboard and chalk",
+          "Notebooks"
         ],
         "teacher_instructions": [
-          "[mock] teacher instructions: none / activity",
-          "[mock] teacher instructions: none / activity"
+          "Briefly explain the measures taken during the French Revolution to create collective identity.",
+          "Divide the class into groups of 4-5.",
+          "Ask groups to list the French measures (e.g., la patrie, new flag, uniform laws) and identify a modern Indian equivalent for each.",
+          "Have each group share one pair of equivalents with the class."
         ],
-        "student_task": "[mock] student task: section / class",
+        "student_task": "Identify the specific measures the French revolutionaries used to create a sense of 'we' (collective identity) and find a modern example of how your own country creates a similar feeling today.",
         "success_criteria": [
-          "[mock] success criteria: mock / nationalism",
-          "[mock] success criteria: mock / nationalism"
+          "Students correctly identify 'la patrie' and 'le citoyen' as concepts of a united community.",
+          "Students link the 'new French flag' to the concept of replacing royal standards.",
+          "Students explain how uniform laws contribute to a sense of shared citizenship."
         ],
-        "low_resource_variant": "[mock] low resource variant: concepts / none -- Fallback if the listed materials are unavailable",
+        "low_resource_variant": "Conduct as a whole-class brainstorming session using only the blackboard.",
         "concepts_reinforced": [
-          "[mock] concepts reinforced: nationalism / page",
-          "[mock] concepts reinforced: nationalism / page"
+          "Collective Identity",
+          "la patrie",
+          "le citoyen"
         ]
       },
       {
         "activity_id": "a02",
         "period_number": 2,
-        "title": "[mock] title: nation / concepts",
-        "kind": "debate",
+        "title": "The Middle Class Shift",
+        "kind": "case_study",
         "duration_minutes": 20,
-        "grouping": "small_group",
+        "grouping": "pairs",
         "materials_needed": [
-          "[mock] materials needed: mock / nationalism",
-          "[mock] materials needed: mock / nationalism"
+          "Textbook",
+          "Comparison T-chart template on board"
         ],
         "teacher_instructions": [
-          "[mock] teacher instructions: none / activity",
-          "[mock] teacher instructions: none / activity"
+          "Explain the transition from an aristocratic society to one where the middle class gained influence due to industrial production.",
+          "Ask pairs to compare the 'Aristocracy' and the 'New Middle Class' based on source c0002.",
+          "Focus on: Source of wealth, education level, and political goals."
         ],
-        "student_task": "[mock] student task: section / class",
+        "student_task": "Create a T-chart comparing the dominant Aristocracy of the mid-18th century with the emerging Middle Class. Explain why the middle class became the group that popularized national unity.",
         "success_criteria": [
-          "[mock] success criteria: mock / nationalism",
-          "[mock] success criteria: mock / nationalism"
+          "Students identify the middle class as industrialists, businessmen, and professionals.",
+          "Students note that national unity ideas gained popularity specifically among the 'educated' middle classes.",
+          "Students contrast autonomous territories of rulers with the middle class's desire for unity."
         ],
-        "low_resource_variant": "[mock] low resource variant: concepts / none -- Fallback if the listed materials are unavailable",
+        "low_resource_variant": "Students draw the T-chart in their notebooks after a brief teacher-led lecture.",
         "concepts_reinforced": [
-          "[mock] concepts reinforced: nationalism / page",
-          "[mock] concepts reinforced: nationalism / page"
+          "The Middle Class as a Catalyst",
+          "Industrial Production"
+        ]
+      },
+      {
+        "activity_id": "a03",
+        "period_number": 3,
+        "title": "The Suffrage Paradox",
+        "kind": "debate",
+        "duration_minutes": 25,
+        "grouping": "whole_class",
+        "materials_needed": [
+          "Timer"
+        ],
+        "teacher_instructions": [
+          "Define Liberalism based on the Latin root 'liber' (free).",
+          "Present the paradox: Liberalism stood for 'equality of all before the law' but restricted voting to 'property-owning men'.",
+          "Divide the class into two sides: one defending the 19th-century liberal view of 'property as a stake in society' and the other arguing for the 'equality' promise of liberalism.",
+          "Moderate a short 15-minute debate."
+        ],
+        "student_task": "Debate whether the early 19th-century version of liberalism was truly 'liberal' if it excluded non-propertied men and women from political rights.",
+        "success_criteria": [
+          "Students use the term 'government by consent' in their arguments.",
+          "Students distinguish between 'equality before the law' and 'universal suffrage'.",
+          "Students correctly identify that the right to vote was a restricted privilege in this era."
+        ],
+        "low_resource_variant": "Structured 'Think-Pair-Share' if the class is too large for an orderly debate.",
+        "concepts_reinforced": [
+          "Liberal Nationalism",
+          "Equality before the law",
+          "Restricted Suffrage"
+        ]
+      },
+      {
+        "activity_id": "a04",
+        "period_number": 4,
+        "title": "The Frankfurt Assembly Simulation",
+        "kind": "simulation",
+        "duration_minutes": 25,
+        "grouping": "small_group",
+        "materials_needed": [
+          "Paper for 'drafting' a constitution"
+        ],
+        "teacher_instructions": [
+          "Set the scene: 1848, widespread unemployment and food shortages.",
+          "Assign groups to represent the 'All-German National Assembly' at St. Paul’s Church.",
+          "Task them to write two sentences: one defining the 'monarchy subject to parliament' and one demanding 'national unification'.",
+          "Teacher acts as the King of Prussia and 'rejects' the proposal at the end to show the outcome."
+        ],
+        "student_task": "Act as delegates to the Frankfurt Parliament. Draft a basic proposal for a unified German nation and decide how much power the King should keep.",
+        "success_criteria": [
+          "Students include the concept of 'constitutionalism' in their draft.",
+          "Students reflect the demand for a 'monarchy subject to parliament'.",
+          "Students identify the social triggers (food shortages, unemployment) that led to the 1848 uprising."
+        ],
+        "low_resource_variant": "A scripted role-play between three students (Delegate, King, Unemployed Worker) in front of the class.",
+        "concepts_reinforced": [
+          "Constitutionalism",
+          "Frankfurt Parliament",
+          "National Unification"
+        ]
+      },
+      {
+        "activity_id": "a05",
+        "period_number": 5,
+        "title": "Decoding the Allegory",
+        "kind": "source_analysis",
+        "duration_minutes": 20,
+        "grouping": "individual",
+        "materials_needed": [
+          "Textbook images of Marianne and Germania"
+        ],
+        "teacher_instructions": [
+          "Explain the concept of an 'allegory' as an abstract idea given a concrete form.",
+          "Ask students to look at the descriptions/images of Marianne and Germania in the source.",
+          "Students must list three physical symbols used in these allegories and what they represent (e.g., the red cap, the crown of oak leaves)."
+        ],
+        "student_task": "Analyze the female figures of Marianne and Germania. Write down why artists chose a personification rather than a map to represent the nation.",
+        "success_criteria": [
+          "Students identify Marianne as the allegory of France and Germania for Germany.",
+          "Students explain that personification made the 'abstract idea' of a nation 'concrete'.",
+          "Students connect the symbols to values like liberty or heroism."
+        ],
+        "low_resource_variant": "Teacher describes the visual symbols of the allegories if textbooks lack clear images.",
+        "concepts_reinforced": [
+          "National Allegory",
+          "Marianne",
+          "Germania"
+        ]
+      },
+      {
+        "activity_id": "a06",
+        "period_number": 6,
+        "title": "The Nationalism Flowchart",
+        "kind": "map_work",
+        "duration_minutes": 30,
+        "grouping": "individual",
+        "materials_needed": [
+          "A4 Paper",
+          "Pens/Markers"
+        ],
+        "teacher_instructions": [
+          "This is a synthesis activity. Students will create a 'Causality Map' (a flowchart of ideas).",
+          "The map must start with 'The French Revolution' and end with 'National Allegories'.",
+          "Students must include: Middle Class growth, Liberalism, 1848 Revolutions, and Constitutionalism as connecting nodes."
+        ],
+        "student_task": "Draw a flowchart showing how nationalism evolved from an idea in France (1789) to a widespread movement in 1848. Use arrows to show how one event or group (like the middle class) led to the next.",
+        "success_criteria": [
+          "The flowchart follows a logical chronological and causal order.",
+          "All key terms (Collective Identity, Liberalism, Constitutionalism) are used correctly.",
+          "The student explains the link between the 'educated middle class' and the 'demand for constitutions'."
+        ],
+        "low_resource_variant": "Draw the flowchart on the blackboard and have students copy and annotate it with their own explanations.",
+        "concepts_reinforced": [
+          "Collective Identity",
+          "Liberal Nationalism",
+          "Constitutionalism",
+          "National Allegory"
         ]
       }
     ]
   },
   "assessment": {
-    "title": "[mock] title: nation / page",
-    "total_marks": 10,
-    "suggested_duration_minutes": 5,
+    "title": "The Rise of Nationalism in Europe - End of Chapter Assessment",
+    "total_marks": 20,
+    "suggested_duration_minutes": 40,
     "items": [
       {
-        "item_id": "[mock] item id: answer / mock",
-        "item_type": "source_based",
-        "question": "[mock] question: nation / page",
+        "item_id": "Q1",
+        "item_type": "mcq",
+        "question": "In the mid-eighteenth century, how were territories like Germany, Italy, and Switzerland organized?",
         "options": [
-          "[mock] options: mock / class",
-          "[mock] options: mock / class"
+          "As unified nation-states with democratic parliaments",
+          "As kingdoms, duchies, and cantons with autonomous rulers",
+          "As a single empire under a centralized middle-class government",
+          "As colonies of the French Republic"
         ],
-        "answer_key": "[mock] answer key: mock / class",
-        "marks": 5,
-        "bloom_level": "evaluate",
-        "difficulty": "medium",
-        "rubric": [
-          "[mock] rubric: french / none",
-          "[mock] rubric: french / none"
-        ],
+        "answer_key": "As kingdoms, duchies, and cantons with autonomous rulers",
+        "marks": 1,
+        "bloom_level": "remember",
+        "difficulty": "easy",
+        "rubric": [],
         "concepts_tested": [
-          "[mock] concepts tested: period / french",
-          "[mock] concepts tested: period / french"
+          "Liberal Nationalism"
         ],
-        "solution_steps": "[mock] solution steps: idea / middle"
+        "solution_steps": null
       },
       {
-        "item_id": "[mock] item id: answer / mock",
-        "item_type": "source_based",
-        "question": "[mock] question: nation / page",
+        "item_id": "Q2",
+        "item_type": "mcq",
+        "question": "What were the primary economic factors that triggered the 1848 revolutions across Europe?",
         "options": [
-          "[mock] options: mock / class",
-          "[mock] options: mock / class"
+          "High industrial profits and labor shortages",
+          "The abolition of the aristocracy and land redistribution",
+          "Food shortages and widespread unemployment",
+          "The introduction of a common currency"
         ],
-        "answer_key": "[mock] answer key: mock / class",
-        "marks": 5,
+        "answer_key": "Food shortages and widespread unemployment",
+        "marks": 1,
+        "bloom_level": "understand",
+        "difficulty": "medium",
+        "rubric": [],
+        "concepts_tested": [
+          "Liberal Nationalism"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "Q3",
+        "item_type": "mcq",
+        "question": "What was the outcome of the Frankfurt National Assembly's attempt to create a German nation in 1848?",
+        "options": [
+          "The monarchy accepted the constitution and unified Germany",
+          "The proposal was rejected by the monarchy",
+          "The middle class established a permanent republic",
+          "The aristocracy was completely overthrown"
+        ],
+        "answer_key": "The proposal was rejected by the monarchy",
+        "marks": 1,
+        "bloom_level": "analyze",
+        "difficulty": "medium",
+        "rubric": [],
+        "concepts_tested": [
+          "Constitutionalism"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "Q4",
+        "item_type": "mcq",
+        "question": "Which female figure was used as an allegory to represent the French nation?",
+        "options": [
+          "Germania",
+          "Victoria",
+          "Marianne",
+          "Britannia"
+        ],
+        "answer_key": "Marianne",
+        "marks": 1,
+        "bloom_level": "remember",
+        "difficulty": "easy",
+        "rubric": [],
+        "concepts_tested": [
+          "National Allegory"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "Q5",
+        "item_type": "short_answer",
+        "question": "Describe the social groups that made up the new middle class that emerged in the 18th and 19th centuries.",
+        "options": [],
+        "answer_key": "The new middle class was composed of working-class people, industrialists, businessmen, and professionals who emerged due to the growth of industrial production.",
+        "marks": 3,
+        "bloom_level": "understand",
+        "difficulty": "easy",
+        "rubric": [
+          "1 mark for mentioning industrial production as the cause.",
+          "1 mark for identifying industrialists/businessmen/professionals.",
+          "1 mark for identifying the working-class component."
+        ],
+        "concepts_tested": [
+          "The Middle Class as a Catalyst"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "Q6",
+        "item_type": "short_answer",
+        "question": "How did the use of national allegories like Germania help in the development of nationalism?",
+        "options": [],
+        "answer_key": "Artists personified the nation as female figures to give the abstract idea of a nation a concrete form. This allowed people to identify with the nation, creating a sense of collective identity.",
+        "marks": 3,
         "bloom_level": "evaluate",
         "difficulty": "medium",
         "rubric": [
-          "[mock] rubric: french / none",
-          "[mock] rubric: french / none"
+          "1 mark for mentioning personification/female figures.",
+          "1 mark for the concept of giving an abstract idea a concrete form.",
+          "1 mark for linking it to collective identity/identification."
         ],
         "concepts_tested": [
-          "[mock] concepts tested: period / french",
-          "[mock] concepts tested: period / french"
+          "Collective Identity",
+          "National Allegory"
         ],
-        "solution_steps": "[mock] solution steps: idea / middle"
+        "solution_steps": null
+      },
+      {
+        "item_id": "Q7",
+        "item_type": "long_answer",
+        "question": "Explain why the educated middle class became the primary group spreading ideas of national unity in 19th-century Europe.",
+        "options": [],
+        "answer_key": "The growth of industrial production led to the rise of a new middle class consisting of industrialists, businessmen, and professionals. Unlike the dominant aristocracy, this educated class was receptive to new ideas. It was among these educated middle classes that the concepts of national unity and the abolition of aristocratic privileges gained popularity, making them the catalyst for nationalist movements.",
+        "marks": 5,
+        "bloom_level": "analyze",
+        "difficulty": "hard",
+        "rubric": [
+          "2 marks for linking the rise of the middle class to industrial growth.",
+          "1 mark for identifying the composition (professionals, industrialists).",
+          "2 marks for explaining why they were the ones to adopt and spread ideas of national unity."
+        ],
+        "concepts_tested": [
+          "The Middle Class as a Catalyst"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "Q8",
+        "item_type": "long_answer",
+        "question": "Analyze the 1848 revolutions by discussing their causes and the specific goals of the educated middle classes.",
+        "options": [],
+        "answer_key": "The 1848 revolutions were caused by widespread economic distress, including food shortages and unemployment. The educated middle classes used this unrest to demand constitutionalism and national unification. In the German regions, this led to the Frankfurt National Assembly, where they drafted a constitution for a nation headed by a monarchy subject to a parliament, though this specific attempt failed when the monarchy rejected it.",
+        "marks": 5,
+        "bloom_level": "evaluate",
+        "difficulty": "hard",
+        "rubric": [
+          "2 marks for identifying economic causes (food shortages, unemployment).",
+          "1 mark for identifying the demand for constitutionalism.",
+          "1 mark for identifying the demand for national unification.",
+          "1 mark for mentioning the Frankfurt Assembly or the role of parliament."
+        ],
+        "concepts_tested": [
+          "Liberal Nationalism",
+          "Constitutionalism"
+        ],
+        "solution_steps": null
       }
     ],
     "formative_items": [
       {
-        "item_id": "[mock] item id: middle / period",
-        "item_type": "long_answer",
-        "question": "[mock] question: nation / mock",
+        "item_id": "f01",
+        "item_type": "mcq",
+        "question": "Which concept was introduced during the French Revolution to emphasize a collective identity?",
         "options": [
-          "[mock] options: period / none",
-          "[mock] options: period / none"
+          "The idea of 'la patrie' (the fatherland)",
+          "The restoration of the absolute monarchy",
+          "The promotion of regional dialects",
+          "The division of the nation into duchies"
         ],
-        "answer_key": "[mock] answer key: period / none",
-        "marks": 3,
+        "answer_key": "The idea of 'la patrie' (the fatherland)",
+        "marks": 1,
         "bloom_level": "remember",
         "difficulty": "easy",
         "rubric": [
-          "[mock] rubric: french / page",
-          "[mock] rubric: french / page"
+          "Period 1 check"
         ],
         "concepts_tested": [
-          "[mock] concepts tested: items / french",
-          "[mock] concepts tested: items / french"
+          "Collective Identity"
         ],
-        "solution_steps": "[mock] solution steps: class / section"
+        "solution_steps": null
       },
       {
-        "item_id": "[mock] item id: middle / period",
-        "item_type": "long_answer",
-        "question": "[mock] question: nation / mock",
-        "options": [
-          "[mock] options: period / none",
-          "[mock] options: period / none"
+        "item_id": "f02",
+        "item_type": "short_answer",
+        "question": "How did the French Revolution change the source of sovereignty?",
+        "options": [],
+        "answer_key": "It transferred sovereignty from the monarchy to a body of French citizens.",
+        "marks": 1,
+        "bloom_level": "understand",
+        "difficulty": "medium",
+        "rubric": [
+          "Period 1 check: Award 1 mark for mentioning the shift from monarchy to citizens."
         ],
-        "answer_key": "[mock] answer key: period / none",
-        "marks": 3,
+        "concepts_tested": [
+          "Collective Identity"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "f03",
+        "item_type": "mcq",
+        "question": "Which social group emerged in the mid-18th century due to the growth of industrial production?",
+        "options": [
+          "The landed aristocracy",
+          "The new middle class",
+          "The absolute monarchs",
+          "The feudal serfs"
+        ],
+        "answer_key": "The new middle class",
+        "marks": 1,
         "bloom_level": "remember",
         "difficulty": "easy",
         "rubric": [
-          "[mock] rubric: french / page",
-          "[mock] rubric: french / page"
+          "Period 2 check"
         ],
         "concepts_tested": [
-          "[mock] concepts tested: items / french",
-          "[mock] concepts tested: items / french"
+          "The Middle Class as a Catalyst"
         ],
-        "solution_steps": "[mock] solution steps: class / section"
+        "solution_steps": null
+      },
+      {
+        "item_id": "f04",
+        "item_type": "short_answer",
+        "question": "Why was the educated middle class significant for the spread of nationalism?",
+        "options": [],
+        "answer_key": "It was among this class that ideas of national unity and the abolition of aristocratic privileges gained popularity.",
+        "marks": 1,
+        "bloom_level": "understand",
+        "difficulty": "medium",
+        "rubric": [
+          "Period 2 check: Award 1 mark for identifying them as the group where national unity ideas became popular."
+        ],
+        "concepts_tested": [
+          "The Middle Class as a Catalyst"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "f05",
+        "item_type": "mcq",
+        "question": "In the 19th century, did liberal nationalism automatically imply universal suffrage (the right to vote for all)?",
+        "options": [
+          "Yes, it was the core demand of all liberals.",
+          "No, the right to vote was often granted only to property-owning men.",
+          "Yes, but only for people living in cities.",
+          "No, it only applied to the aristocracy."
+        ],
+        "answer_key": "No, the right to vote was often granted only to property-owning men.",
+        "marks": 1,
+        "bloom_level": "analyze",
+        "difficulty": "medium",
+        "rubric": [
+          "Period 3 check"
+        ],
+        "concepts_tested": [
+          "Liberal Nationalism"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "f06",
+        "item_type": "short_answer",
+        "question": "What did 'liberalism' stand for in the political sphere during the 19th century?",
+        "options": [],
+        "answer_key": "It stood for freedom for the individual, equality of all before the law, and government by consent.",
+        "marks": 1,
+        "bloom_level": "understand",
+        "difficulty": "medium",
+        "rubric": [
+          "Period 3 check: Award 1 mark for mentioning individual freedom or equality before the law."
+        ],
+        "concepts_tested": [
+          "Liberal Nationalism"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "f07",
+        "item_type": "mcq",
+        "question": "What were the primary economic factors that triggered the 1848 revolutions across Europe?",
+        "options": [
+          "High taxes on the middle class",
+          "Food shortages and widespread unemployment",
+          "The discovery of new trade routes",
+          "The abolition of industrial production"
+        ],
+        "answer_key": "Food shortages and widespread unemployment",
+        "marks": 1,
+        "bloom_level": "remember",
+        "difficulty": "easy",
+        "rubric": [
+          "Period 4 check"
+        ],
+        "concepts_tested": [
+          "Constitutionalism"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "f08",
+        "item_type": "short_answer",
+        "question": "What was the main political goal of the Frankfurt Assembly in 1848?",
+        "options": [],
+        "answer_key": "To draft a constitution for a German nation to be headed by a monarchy subject to parliament.",
+        "marks": 1,
+        "bloom_level": "understand",
+        "difficulty": "medium",
+        "rubric": [
+          "Period 4 check: Award 1 mark for mentioning a constitution or monarchy subject to parliament."
+        ],
+        "concepts_tested": [
+          "Constitutionalism"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "f09",
+        "item_type": "mcq",
+        "question": "What was the purpose of using female allegories like Marianne and Germania?",
+        "options": [
+          "To represent the wives of famous rulers",
+          "To give the abstract idea of a nation a concrete form",
+          "To protest against the industrial revolution",
+          "To show that women had the right to vote"
+        ],
+        "answer_key": "To give the abstract idea of a nation a concrete form",
+        "marks": 1,
+        "bloom_level": "understand",
+        "difficulty": "easy",
+        "rubric": [
+          "Period 5 check"
+        ],
+        "concepts_tested": [
+          "National Allegory"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "f10",
+        "item_type": "short_answer",
+        "question": "Identify the specific female allegories used for France and Germany.",
+        "options": [],
+        "answer_key": "Marianne for France and Germania for Germany.",
+        "marks": 1,
+        "bloom_level": "remember",
+        "difficulty": "easy",
+        "rubric": [
+          "Period 5 check: Award 1 mark for correctly naming both."
+        ],
+        "concepts_tested": [
+          "National Allegory"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "f11",
+        "item_type": "mcq",
+        "question": "In the mid-18th century, how were territories like Germany and Italy organized?",
+        "options": [
+          "As unified democratic nation-states",
+          "As kingdoms, duchies, and cantons with autonomous rulers",
+          "As a single empire under the French king",
+          "As colonies of the United States"
+        ],
+        "answer_key": "As kingdoms, duchies, and cantons with autonomous rulers",
+        "marks": 1,
+        "bloom_level": "remember",
+        "difficulty": "easy",
+        "rubric": [
+          "Period 6 check"
+        ],
+        "concepts_tested": [
+          "Collective Identity"
+        ],
+        "solution_steps": null
+      },
+      {
+        "item_id": "f12",
+        "item_type": "short_answer",
+        "question": "How did the 1848 revolutions link the middle class to the concept of the nation?",
+        "options": [],
+        "answer_key": "The educated middle classes combined their demands for constitutionalism with the goal of national unification.",
+        "marks": 1,
+        "bloom_level": "analyze",
+        "difficulty": "hard",
+        "rubric": [
+          "Period 6 check: Award 1 mark for linking constitutional demands with national unification."
+        ],
+        "concepts_tested": [
+          "The Middle Class as a Catalyst",
+          "Constitutionalism"
+        ],
+        "solution_steps": null
       }
     ],
-    "marking_guidance": "[mock] marking guidance: answer / mock"
+    "marking_guidance": "For MCQ items, award 1 mark for the correct choice. For short answer items, ensure the student links the social changes to the ideological outcomes. For long answer items, reward students who demonstrate an understanding of causation (e.g., how industrialization led to the middle class, or how economic crisis led to political revolution). Partial marks should be awarded based on the specific points mentioned in the rubrics."
   },
   "gap_analysis": {
     "gaps": [
       {
         "gap_id": "g01",
-        "misconception": "[mock] misconception: section / class",
-        "severity": "medium",
-        "why_it_happens": "[mock] why it happens: middle / classes",
-        "diagnostic_question": "[mock] diagnostic question: first / none",
-        "diagnostic_answer": "[mock] diagnostic answer: classes / nation",
+        "misconception": "Germany and Italy have always existed as unified countries on the map of Europe.",
+        "severity": "high",
+        "why_it_happens": "Students often view modern political maps as static and struggle to conceptualize a time before the existence of current nation-states.",
+        "diagnostic_question": "If you looked at a map of Central Europe in 1750, would you see a single country called 'Germany'? Why or why not?",
+        "diagnostic_answer": "No. The region was divided into many small, autonomous territories including kingdoms, duchies, and cantons, each with its own ruler.",
         "tell_tale_signs": [
-          "[mock] tell tale signs: europe / french",
-          "[mock] tell tale signs: europe / french"
+          "Confusion when seeing maps with fragmented borders",
+          "Assuming 'German' or 'Italian' referred to a government rather than just a language or culture",
+          "Treating the unification process as a 'restoration' rather than a new creation"
         ],
-        "remedial_action": "[mock] remedial action: chapter / europe",
-        "remediation_time_minutes": 3,
+        "remedial_action": "Conduct a 'Map Overlay' activity where students compare a 1750 map of Central Europe with an 1871 map, highlighting the consolidation of autonomous duchies and kingdoms into a single nation-state.",
+        "remediation_time_minutes": 15,
         "related_concepts": [
-          "[mock] related concepts: first / none",
-          "[mock] related concepts: first / none"
+          "Autonomous territories",
+          "Duchies and Cantons",
+          "National Unification"
         ]
       },
       {
         "gap_id": "g02",
-        "misconception": "[mock] misconception: section / class",
-        "severity": "medium",
-        "why_it_happens": "[mock] why it happens: middle / classes",
-        "diagnostic_question": "[mock] diagnostic question: first / none",
-        "diagnostic_answer": "[mock] diagnostic answer: classes / nation",
+        "misconception": "19th-century liberalism was the same as modern democracy and supported voting rights for everyone.",
+        "severity": "high",
+        "why_it_happens": "In modern political discourse, 'liberalism' is closely tied to universal human rights and democratic voting, leading students to project these modern values onto the past.",
+        "diagnostic_question": "In the early 19th century, did a 'liberal' politician believe that every adult should have the right to vote?",
+        "diagnostic_answer": "No. While they supported equality before the law, the right to vote was usually restricted to property-owning men.",
         "tell_tale_signs": [
-          "[mock] tell tale signs: europe / french",
-          "[mock] tell tale signs: europe / french"
+          "Using 'liberal' and 'democrat' as synonyms",
+          "Surprise that women and non-property owners were excluded from the liberal vision",
+          "Misinterpreting 'equality before the law' as 'universal suffrage'"
         ],
-        "remedial_action": "[mock] remedial action: chapter / europe",
-        "remediation_time_minutes": 3,
+        "remedial_action": "Create a T-chart comparing '19th Century Liberalism' (property-based voting, end of autocracy, individual freedom) with 'Modern Democracy' (universal suffrage, social equality).",
+        "remediation_time_minutes": 10,
         "related_concepts": [
-          "[mock] related concepts: first / none",
-          "[mock] related concepts: first / none"
+          "Liberal Nationalism",
+          "Universal Suffrage",
+          "Government by Consent"
+        ]
+      },
+      {
+        "gap_id": "g03",
+        "misconception": "The 1848 revolutions were caused only by people wanting new constitutions and parliaments.",
+        "severity": "medium",
+        "why_it_happens": "Textbooks often emphasize the political outcomes (like the Frankfurt Assembly) over the underlying social and economic misery that fuels unrest.",
+        "diagnostic_question": "Besides political demands, what physical and economic conditions forced people into the streets during the 1848 revolutions?",
+        "diagnostic_answer": "Severe food shortages and widespread unemployment caused mass distress among the population.",
+        "tell_tale_signs": [
+          "Focusing exclusively on the Frankfurt National Assembly",
+          "Ignoring the role of the working class in the uprisings",
+          "Describing the revolutions as purely intellectual movements"
+        ],
+        "remedial_action": "Use a 'Cause-and-Effect' flow chart to link crop failures and industrial unemployment to the specific political demands made by the educated middle classes in 1848.",
+        "remediation_time_minutes": 10,
+        "related_concepts": [
+          "Constitutionalism",
+          "Economic Distress",
+          "Frankfurt National Assembly"
+        ]
+      },
+      {
+        "gap_id": "g04",
+        "misconception": "National identity is a natural feeling that people have always had for their country.",
+        "severity": "medium",
+        "why_it_happens": "Nationalism is so pervasive today that students assume it is an innate human instinct rather than a deliberately constructed political identity.",
+        "diagnostic_question": "How did the French revolutionaries try to create a 'collective identity' among people who previously only felt loyalty to a local lord or king?",
+        "diagnostic_answer": "They introduced symbols like a new flag, ideas like 'la patrie' (fatherland) and 'le citoyen' (citizen), and uniform laws for all.",
+        "tell_tale_signs": [
+          "Treating the nation as an 'ancient' family",
+          "Underestimating the importance of symbols like Marianne or Germania",
+          "Failing to see how centralized administration creates a sense of unity"
+        ],
+        "remedial_action": "Analyze the 'Nation as a Symbol' by comparing the royal standard (monarchy) with the new French flag and the allegory of Marianne to show how abstract ideas were made concrete.",
+        "remediation_time_minutes": 15,
+        "related_concepts": [
+          "Collective Identity",
+          "La Patrie and Le Citoyen",
+          "Allegory"
+        ]
+      },
+      {
+        "gap_id": "g05",
+        "misconception": "The aristocracy led the movement for national unity because they were the most powerful class.",
+        "severity": "medium",
+        "why_it_happens": "Students often assume that the 'dominant' class in society is responsible for all major political changes.",
+        "diagnostic_question": "Which social group was actually the main driver of ideas for national unity in the 19th century, and why?",
+        "diagnostic_answer": "The educated middle class (industrialists and professionals) who emerged due to the growth of industrial production.",
+        "tell_tale_signs": [
+          "Confusing the interests of the old landed aristocracy with the new industrial middle class",
+          "Assuming kings were the ones who wanted to limit their own power through national unity",
+          "Missing the link between industrial growth and political change"
+        ],
+        "remedial_action": "Conduct a brief role-play debate: an Aristocrat (defending their autonomous territory) vs. a Middle-Class Industrialist (arguing for national unity and uniform laws to help trade).",
+        "remediation_time_minutes": 15,
+        "related_concepts": [
+          "The Middle Class",
+          "Industrial Production",
+          "Aristocracy"
         ]
       }
     ],
     "prerequisite_risks": [
-      "[mock] prerequisite risks: section / class",
-      "[mock] prerequisite risks: section / class"
+      "Basic timeline of the French Revolution (1789) as the starting point for nationalism.",
+      "Clear distinction between 'monarchy' (rule by one) and 'aristocracy' (rule by a privileged class).",
+      "Understanding how the Industrial Revolution shifted power from land-owners to factory-owners."
     ]
   },
   "citations": {
@@ -558,12 +1365,12 @@
     "period_1_content": [
       {
         "citation_id": "cite01",
-        "chunk_id": "c0002",
-        "section_id": "s002",
-        "section_title": "1.2 The Making of Nationalism in Europe",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "1.1 The French Revolution and the Idea of the Nation",
         "page": null,
-        "quote": "1.2 The Making of Nationalism in Europe In the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons whose rulers had their own autonomous territories. The aristocracy was the dominant class,…",
-        "relevance": 0.7282
+        "quote": "1.1 The French Revolution and the Idea of the Nation The first clear expression of nationalism came with the French Revolution in 1789. The revolutionaries introduced measures that created a sense of collective identity among the French pe…",
+        "relevance": 0.798
       },
       {
         "citation_id": "cite02",
@@ -572,25 +1379,25 @@
         "section_title": "1.5 The Nation as a Symbol",
         "page": null,
         "quote": "1.5 The Nation as a Symbol Artists of the eighteenth and nineteenth centuries personified nations as female figures. Marianne became the allegory of the French nation, and Germania became the allegory of the German nation. Such personifica…",
-        "relevance": 0.515
+        "relevance": 0.4697
       },
       {
         "citation_id": "cite03",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "1.2 The Making of Nationalism in Europe",
+        "page": null,
+        "quote": "1.2 The Making of Nationalism in Europe In the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons whose rulers had their own autonomous territories. The aristocracy was the dominant class,…",
+        "relevance": 0.3824
+      },
+      {
+        "citation_id": "cite04",
         "chunk_id": "c0004",
         "section_id": "s004",
         "section_title": "1.4 The Revolutions of 1848",
         "page": null,
         "quote": "1.4 The Revolutions of 1848 In 1848 a wave of revolutions swept across Europe as food shortages and widespread unemployment brought populations in many European cities out on the streets. Educated middle classes demanded constitutionalism…",
-        "relevance": 0.4333
-      },
-      {
-        "citation_id": "cite04",
-        "chunk_id": "c0001",
-        "section_id": "s001",
-        "section_title": "1.1 The French Revolution and the Idea of the Nation",
-        "page": null,
-        "quote": "1.1 The French Revolution and the Idea of the Nation The first clear expression of nationalism came with the French Revolution in 1789. The revolutionaries introduced measures that created a sense of collective identity among the French pe…",
-        "relevance": 0.427
+        "relevance": 0.3741
       },
       {
         "citation_id": "cite05",
@@ -599,7 +1406,7 @@
         "section_title": "1.3 Liberal Nationalism",
         "page": null,
         "quote": "1.3 Liberal Nationalism The term liberalism derives from the Latin root liber, meaning free. For the new middle classes liberalism stood for freedom for the individual and equality of all before the law. Politically it emphasised governmen…",
-        "relevance": 0.3529
+        "relevance": 0.3624
       }
     ],
     "period_2_content": [
@@ -610,34 +1417,128 @@
         "section_title": "1.2 The Making of Nationalism in Europe",
         "page": null,
         "quote": "1.2 The Making of Nationalism in Europe In the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons whose rulers had their own autonomous territories. The aristocracy was the dominant class,…",
-        "relevance": 0.7282
+        "relevance": 0.785
       },
       {
         "citation_id": "cite02",
-        "chunk_id": "c0005",
-        "section_id": "s005",
-        "section_title": "1.5 The Nation as a Symbol",
-        "page": null,
-        "quote": "1.5 The Nation as a Symbol Artists of the eighteenth and nineteenth centuries personified nations as female figures. Marianne became the allegory of the French nation, and Germania became the allegory of the German nation. Such personifica…",
-        "relevance": 0.515
-      },
-      {
-        "citation_id": "cite03",
         "chunk_id": "c0004",
         "section_id": "s004",
         "section_title": "1.4 The Revolutions of 1848",
         "page": null,
         "quote": "1.4 The Revolutions of 1848 In 1848 a wave of revolutions swept across Europe as food shortages and widespread unemployment brought populations in many European cities out on the streets. Educated middle classes demanded constitutionalism…",
-        "relevance": 0.4333
+        "relevance": 0.5177
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "1.3 Liberal Nationalism",
+        "page": null,
+        "quote": "1.3 Liberal Nationalism The term liberalism derives from the Latin root liber, meaning free. For the new middle classes liberalism stood for freedom for the individual and equality of all before the law. Politically it emphasised governmen…",
+        "relevance": 0.4427
       },
       {
         "citation_id": "cite04",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "1.5 The Nation as a Symbol",
+        "page": null,
+        "quote": "1.5 The Nation as a Symbol Artists of the eighteenth and nineteenth centuries personified nations as female figures. Marianne became the allegory of the French nation, and Germania became the allegory of the German nation. Such personifica…",
+        "relevance": 0.4328
+      },
+      {
+        "citation_id": "cite05",
         "chunk_id": "c0001",
         "section_id": "s001",
         "section_title": "1.1 The French Revolution and the Idea of the Nation",
         "page": null,
         "quote": "1.1 The French Revolution and the Idea of the Nation The first clear expression of nationalism came with the French Revolution in 1789. The revolutionaries introduced measures that created a sense of collective identity among the French pe…",
-        "relevance": 0.427
+        "relevance": 0.4263
+      }
+    ],
+    "period_3_content": [
+      {
+        "citation_id": "cite01",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "1.3 Liberal Nationalism",
+        "page": null,
+        "quote": "1.3 Liberal Nationalism The term liberalism derives from the Latin root liber, meaning free. For the new middle classes liberalism stood for freedom for the individual and equality of all before the law. Politically it emphasised governmen…",
+        "relevance": 0.7343
+      },
+      {
+        "citation_id": "cite02",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "1.2 The Making of Nationalism in Europe",
+        "page": null,
+        "quote": "1.2 The Making of Nationalism in Europe In the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons whose rulers had their own autonomous territories. The aristocracy was the dominant class,…",
+        "relevance": 0.6048
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "1.1 The French Revolution and the Idea of the Nation",
+        "page": null,
+        "quote": "1.1 The French Revolution and the Idea of the Nation The first clear expression of nationalism came with the French Revolution in 1789. The revolutionaries introduced measures that created a sense of collective identity among the French pe…",
+        "relevance": 0.4723
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "1.4 The Revolutions of 1848",
+        "page": null,
+        "quote": "1.4 The Revolutions of 1848 In 1848 a wave of revolutions swept across Europe as food shortages and widespread unemployment brought populations in many European cities out on the streets. Educated middle classes demanded constitutionalism…",
+        "relevance": 0.4468
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "1.5 The Nation as a Symbol",
+        "page": null,
+        "quote": "1.5 The Nation as a Symbol Artists of the eighteenth and nineteenth centuries personified nations as female figures. Marianne became the allegory of the French nation, and Germania became the allegory of the German nation. Such personifica…",
+        "relevance": 0.389
+      }
+    ],
+    "period_4_content": [
+      {
+        "citation_id": "cite01",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "1.4 The Revolutions of 1848",
+        "page": null,
+        "quote": "1.4 The Revolutions of 1848 In 1848 a wave of revolutions swept across Europe as food shortages and widespread unemployment brought populations in many European cities out on the streets. Educated middle classes demanded constitutionalism…",
+        "relevance": 0.7669
+      },
+      {
+        "citation_id": "cite02",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "1.2 The Making of Nationalism in Europe",
+        "page": null,
+        "quote": "1.2 The Making of Nationalism in Europe In the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons whose rulers had their own autonomous territories. The aristocracy was the dominant class,…",
+        "relevance": 0.4115
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "1.1 The French Revolution and the Idea of the Nation",
+        "page": null,
+        "quote": "1.1 The French Revolution and the Idea of the Nation The first clear expression of nationalism came with the French Revolution in 1789. The revolutionaries introduced measures that created a sense of collective identity among the French pe…",
+        "relevance": 0.3741
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "1.5 The Nation as a Symbol",
+        "page": null,
+        "quote": "1.5 The Nation as a Symbol Artists of the eighteenth and nineteenth centuries personified nations as female figures. Marianne became the allegory of the French nation, and Germania became the allegory of the German nation. Such personifica…",
+        "relevance": 0.3705
       },
       {
         "citation_id": "cite05",
@@ -646,27 +1547,121 @@
         "section_title": "1.3 Liberal Nationalism",
         "page": null,
         "quote": "1.3 Liberal Nationalism The term liberalism derives from the Latin root liber, meaning free. For the new middle classes liberalism stood for freedom for the individual and equality of all before the law. Politically it emphasised governmen…",
-        "relevance": 0.3529
+        "relevance": 0.3691
+      }
+    ],
+    "period_5_content": [
+      {
+        "citation_id": "cite01",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "1.5 The Nation as a Symbol",
+        "page": null,
+        "quote": "1.5 The Nation as a Symbol Artists of the eighteenth and nineteenth centuries personified nations as female figures. Marianne became the allegory of the French nation, and Germania became the allegory of the German nation. Such personifica…",
+        "relevance": 0.8007
+      },
+      {
+        "citation_id": "cite02",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "1.4 The Revolutions of 1848",
+        "page": null,
+        "quote": "1.4 The Revolutions of 1848 In 1848 a wave of revolutions swept across Europe as food shortages and widespread unemployment brought populations in many European cities out on the streets. Educated middle classes demanded constitutionalism…",
+        "relevance": 0.4897
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "1.1 The French Revolution and the Idea of the Nation",
+        "page": null,
+        "quote": "1.1 The French Revolution and the Idea of the Nation The first clear expression of nationalism came with the French Revolution in 1789. The revolutionaries introduced measures that created a sense of collective identity among the French pe…",
+        "relevance": 0.4423
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "1.2 The Making of Nationalism in Europe",
+        "page": null,
+        "quote": "1.2 The Making of Nationalism in Europe In the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons whose rulers had their own autonomous territories. The aristocracy was the dominant class,…",
+        "relevance": 0.4285
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "1.3 Liberal Nationalism",
+        "page": null,
+        "quote": "1.3 Liberal Nationalism The term liberalism derives from the Latin root liber, meaning free. For the new middle classes liberalism stood for freedom for the individual and equality of all before the law. Politically it emphasised governmen…",
+        "relevance": 0.3973
+      }
+    ],
+    "period_6_content": [
+      {
+        "citation_id": "cite01",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "1.1 The French Revolution and the Idea of the Nation",
+        "page": null,
+        "quote": "1.1 The French Revolution and the Idea of the Nation The first clear expression of nationalism came with the French Revolution in 1789. The revolutionaries introduced measures that created a sense of collective identity among the French pe…",
+        "relevance": 0.7029
+      },
+      {
+        "citation_id": "cite02",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "1.3 Liberal Nationalism",
+        "page": null,
+        "quote": "1.3 Liberal Nationalism The term liberalism derives from the Latin root liber, meaning free. For the new middle classes liberalism stood for freedom for the individual and equality of all before the law. Politically it emphasised governmen…",
+        "relevance": 0.6119
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "1.2 The Making of Nationalism in Europe",
+        "page": null,
+        "quote": "1.2 The Making of Nationalism in Europe In the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons whose rulers had their own autonomous territories. The aristocracy was the dominant class,…",
+        "relevance": 0.5752
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "1.4 The Revolutions of 1848",
+        "page": null,
+        "quote": "1.4 The Revolutions of 1848 In 1848 a wave of revolutions swept across Europe as food shortages and widespread unemployment brought populations in many European cities out on the streets. Educated middle classes demanded constitutionalism…",
+        "relevance": 0.5168
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "1.5 The Nation as a Symbol",
+        "page": null,
+        "quote": "1.5 The Nation as a Symbol Artists of the eighteenth and nineteenth centuries personified nations as female figures. Marianne became the allegory of the French nation, and Germania became the allegory of the German nation. Such personifica…",
+        "relevance": 0.3942
       }
     ],
     "activities": [
       {
         "citation_id": "cite01",
-        "chunk_id": "c0005",
-        "section_id": "s005",
-        "section_title": "1.5 The Nation as a Symbol",
+        "chunk_id": "c0002",
+        "section_id": "s002",
+        "section_title": "1.2 The Making of Nationalism in Europe",
         "page": null,
-        "quote": "1.5 The Nation as a Symbol Artists of the eighteenth and nineteenth centuries personified nations as female figures. Marianne became the allegory of the French nation, and Germania became the allegory of the German nation. Such personifica…",
-        "relevance": 0.726
+        "quote": "1.2 The Making of Nationalism in Europe In the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons whose rulers had their own autonomous territories. The aristocracy was the dominant class,…",
+        "relevance": 0.708
       },
       {
         "citation_id": "cite02",
-        "chunk_id": "c0001",
-        "section_id": "s001",
-        "section_title": "1.1 The French Revolution and the Idea of the Nation",
+        "chunk_id": "c0003",
+        "section_id": "s003",
+        "section_title": "1.3 Liberal Nationalism",
         "page": null,
-        "quote": "1.1 The French Revolution and the Idea of the Nation The first clear expression of nationalism came with the French Revolution in 1789. The revolutionaries introduced measures that created a sense of collective identity among the French pe…",
-        "relevance": 0.7218
+        "quote": "1.3 Liberal Nationalism The term liberalism derives from the Latin root liber, meaning free. For the new middle classes liberalism stood for freedom for the individual and equality of all before the law. Politically it emphasised governmen…",
+        "relevance": 0.6937
       },
       {
         "citation_id": "cite03",
@@ -675,206 +1670,386 @@
         "section_title": "1.4 The Revolutions of 1848",
         "page": null,
         "quote": "1.4 The Revolutions of 1848 In 1848 a wave of revolutions swept across Europe as food shortages and widespread unemployment brought populations in many European cities out on the streets. Educated middle classes demanded constitutionalism…",
-        "relevance": 0.4493
+        "relevance": 0.6819
       },
       {
         "citation_id": "cite04",
-        "chunk_id": "c0002",
-        "section_id": "s002",
-        "section_title": "1.2 The Making of Nationalism in Europe",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "1.5 The Nation as a Symbol",
         "page": null,
-        "quote": "1.2 The Making of Nationalism in Europe In the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons whose rulers had their own autonomous territories. The aristocracy was the dominant class,…",
-        "relevance": 0.3514
+        "quote": "1.5 The Nation as a Symbol Artists of the eighteenth and nineteenth centuries personified nations as female figures. Marianne became the allegory of the French nation, and Germania became the allegory of the German nation. Such personifica…",
+        "relevance": 0.655
       },
       {
         "citation_id": "cite05",
-        "chunk_id": "c0003",
-        "section_id": "s003",
-        "section_title": "1.3 Liberal Nationalism",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "1.1 The French Revolution and the Idea of the Nation",
         "page": null,
-        "quote": "1.3 Liberal Nationalism The term liberalism derives from the Latin root liber, meaning free. For the new middle classes liberalism stood for freedom for the individual and equality of all before the law. Politically it emphasised governmen…",
-        "relevance": 0.3512
+        "quote": "1.1 The French Revolution and the Idea of the Nation The first clear expression of nationalism came with the French Revolution in 1789. The revolutionaries introduced measures that created a sense of collective identity among the French pe…",
+        "relevance": 0.626
       }
     ],
     "assessment": [
       {
         "citation_id": "cite01",
-        "chunk_id": "c0001",
-        "section_id": "s001",
-        "section_title": "1.1 The French Revolution and the Idea of the Nation",
-        "page": null,
-        "quote": "1.1 The French Revolution and the Idea of the Nation The first clear expression of nationalism came with the French Revolution in 1789. The revolutionaries introduced measures that created a sense of collective identity among the French pe…",
-        "relevance": 0.7224
-      },
-      {
-        "citation_id": "cite02",
-        "chunk_id": "c0005",
-        "section_id": "s005",
-        "section_title": "1.5 The Nation as a Symbol",
-        "page": null,
-        "quote": "1.5 The Nation as a Symbol Artists of the eighteenth and nineteenth centuries personified nations as female figures. Marianne became the allegory of the French nation, and Germania became the allegory of the German nation. Such personifica…",
-        "relevance": 0.5788
-      },
-      {
-        "citation_id": "cite03",
-        "chunk_id": "c0004",
-        "section_id": "s004",
-        "section_title": "1.4 The Revolutions of 1848",
-        "page": null,
-        "quote": "1.4 The Revolutions of 1848 In 1848 a wave of revolutions swept across Europe as food shortages and widespread unemployment brought populations in many European cities out on the streets. Educated middle classes demanded constitutionalism…",
-        "relevance": 0.3507
-      },
-      {
-        "citation_id": "cite04",
-        "chunk_id": "c0003",
-        "section_id": "s003",
-        "section_title": "1.3 Liberal Nationalism",
-        "page": null,
-        "quote": "1.3 Liberal Nationalism The term liberalism derives from the Latin root liber, meaning free. For the new middle classes liberalism stood for freedom for the individual and equality of all before the law. Politically it emphasised governmen…",
-        "relevance": 0.3506
-      },
-      {
-        "citation_id": "cite05",
         "chunk_id": "c0002",
         "section_id": "s002",
         "section_title": "1.2 The Making of Nationalism in Europe",
         "page": null,
         "quote": "1.2 The Making of Nationalism in Europe In the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons whose rulers had their own autonomous territories. The aristocracy was the dominant class,…",
-        "relevance": 0.3501
+        "relevance": 0.7107
+      },
+      {
+        "citation_id": "cite02",
+        "chunk_id": "c0004",
+        "section_id": "s004",
+        "section_title": "1.4 The Revolutions of 1848",
+        "page": null,
+        "quote": "1.4 The Revolutions of 1848 In 1848 a wave of revolutions swept across Europe as food shortages and widespread unemployment brought populations in many European cities out on the streets. Educated middle classes demanded constitutionalism…",
+        "relevance": 0.6886
+      },
+      {
+        "citation_id": "cite03",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "1.5 The Nation as a Symbol",
+        "page": null,
+        "quote": "1.5 The Nation as a Symbol Artists of the eighteenth and nineteenth centuries personified nations as female figures. Marianne became the allegory of the French nation, and Germania became the allegory of the German nation. Such personifica…",
+        "relevance": 0.6362
       }
     ],
     "gap_analysis": [
       {
         "citation_id": "cite01",
-        "chunk_id": "c0005",
-        "section_id": "s005",
-        "section_title": "1.5 The Nation as a Symbol",
-        "page": null,
-        "quote": "1.5 The Nation as a Symbol Artists of the eighteenth and nineteenth centuries personified nations as female figures. Marianne became the allegory of the French nation, and Germania became the allegory of the German nation. Such personifica…",
-        "relevance": 0.728
-      },
-      {
-        "citation_id": "cite02",
         "chunk_id": "c0004",
         "section_id": "s004",
         "section_title": "1.4 The Revolutions of 1848",
         "page": null,
         "quote": "1.4 The Revolutions of 1848 In 1848 a wave of revolutions swept across Europe as food shortages and widespread unemployment brought populations in many European cities out on the streets. Educated middle classes demanded constitutionalism…",
-        "relevance": 0.5356
+        "relevance": 0.7127
       },
       {
-        "citation_id": "cite03",
-        "chunk_id": "c0001",
-        "section_id": "s001",
-        "section_title": "1.1 The French Revolution and the Idea of the Nation",
-        "page": null,
-        "quote": "1.1 The French Revolution and the Idea of the Nation The first clear expression of nationalism came with the French Revolution in 1789. The revolutionaries introduced measures that created a sense of collective identity among the French pe…",
-        "relevance": 0.5213
-      },
-      {
-        "citation_id": "cite04",
+        "citation_id": "cite02",
         "chunk_id": "c0002",
         "section_id": "s002",
         "section_title": "1.2 The Making of Nationalism in Europe",
         "page": null,
         "quote": "1.2 The Making of Nationalism in Europe In the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons whose rulers had their own autonomous territories. The aristocracy was the dominant class,…",
-        "relevance": 0.3518
+        "relevance": 0.6199
       },
       {
-        "citation_id": "cite05",
+        "citation_id": "cite03",
         "chunk_id": "c0003",
         "section_id": "s003",
         "section_title": "1.3 Liberal Nationalism",
         "page": null,
         "quote": "1.3 Liberal Nationalism The term liberalism derives from the Latin root liber, meaning free. For the new middle classes liberalism stood for freedom for the individual and equality of all before the law. Politically it emphasised governmen…",
-        "relevance": 0.3517
+        "relevance": 0.5436
+      },
+      {
+        "citation_id": "cite04",
+        "chunk_id": "c0005",
+        "section_id": "s005",
+        "section_title": "1.5 The Nation as a Symbol",
+        "page": null,
+        "quote": "1.5 The Nation as a Symbol Artists of the eighteenth and nineteenth centuries personified nations as female figures. Marianne became the allegory of the French nation, and Germania became the allegory of the German nation. Such personifica…",
+        "relevance": 0.4906
+      },
+      {
+        "citation_id": "cite05",
+        "chunk_id": "c0001",
+        "section_id": "s001",
+        "section_title": "1.1 The French Revolution and the Idea of the Nation",
+        "page": null,
+        "quote": "1.1 The French Revolution and the Idea of the Nation The first clear expression of nationalism came with the French Revolution in 1789. The revolutionaries introduced measures that created a sense of collective identity among the French pe…",
+        "relevance": 0.4464
       }
     ]
   },
   "validation": {
     "passed": false,
     "schema_valid": true,
-    "faithfulness_score": 0.5044,
+    "topical_grounding_score": 0.4323,
     "flagged_claims": [
       {
-        "location": "period_1.checkpoint_answer",
-        "claim": "[mock] expected answer: mock / page",
-        "similarity": 0.0523,
-        "nearest_source": "[mock] name: french / page: [mock] explanation: classes / national"
-      },
-      {
-        "location": "period_1.checkpoint_answer",
-        "claim": "[mock] expected answer: mock / page",
-        "similarity": 0.0523,
-        "nearest_source": "[mock] name: french / page: [mock] explanation: classes / national"
+        "location": "period_6.teacher_script",
+        "claim": "We are moving from learning facts to synthesizing them into a coherent argument.",
+        "similarity": 0.0501,
+        "nearest_source": "The term liberalism derives from the Latin root liber, meaning free."
       },
       {
         "location": "period_2.mentor_moment",
-        "claim": "[mock] mentor moment: page / none -- Short motivational anecdote tied to the topic",
-        "similarity": 0.061,
-        "nearest_source": "[mock] source quote: nation / none -- Verbatim span from the source document supporting this item."
+        "claim": "When you study, you are following that same path of using education to create your own place in the world.",
+        "similarity": 0.0601,
+        "nearest_source": "Collective Identity: The deliberate creation of a shared sense of belonging among a population through common symbols, laws, and terminology (like 'citizen') to replace local or monarchical loyalties."
+      },
+      {
+        "location": "period_4.teacher_script",
+        "claim": "We must also remember that these 'liberals' weren't modern democrats.",
+        "similarity": 0.0673,
+        "nearest_source": "The term liberalism derives from the Latin root liber, meaning free."
+      },
+      {
+        "location": "period_4.mentor_moment",
+        "claim": "Change rarely happens through a single person; it often requires a 'wave' of people who share a common vision.",
+        "similarity": 0.106,
+        "nearest_source": "Such personifications gave the abstract idea of a nation a concrete form that people could identify with."
+      },
+      {
+        "location": "period_4.teacher_script",
+        "claim": "They wanted governments governed by written principles, not just the whims of a monarch.",
+        "similarity": 0.1236,
+        "nearest_source": "Constitutionalism: The demand for a government governed by a set of written principles or a constitution, often coupled with the desire for a unified nation-state."
+      },
+      {
+        "location": "period_4.entry_ticket",
+        "claim": "Think about both physical needs (like food) and political ideas.",
+        "similarity": 0.1432,
+        "nearest_source": "It was among the educated middle classes that ideas of national unity gained popularity."
+      },
+      {
+        "location": "period_6.teacher_script",
+        "claim": "Today, you will use these pieces of evidence to write an analysis of how nationalism transformed Europe.",
+        "similarity": 0.1444,
+        "nearest_source": "Liberal Nationalism: A political ideology that combined the desire for national self-determination with the principles of individual freedom, equality before the law, and representative government."
+      },
+      {
+        "location": "period_6.teacher_script",
+        "claim": "Today is our final session on the Rise of Nationalism.",
+        "similarity": 0.1446,
+        "nearest_source": "1.2 The Making of Nationalism in Europe\nIn the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons\nwhose rulers had their own autonomous territories. The aristocracy was the dominant class, but the growth of\nindustrial production gave rise to a new m"
+      },
+      {
+        "location": "period_4.entry_ticket",
+        "claim": "List two reasons why a population might suddenly rise up against its rulers.",
+        "similarity": 0.17,
+        "nearest_source": "1.2 The Making of Nationalism in Europe\nIn the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons\nwhose rulers had their own autonomous territories. The aristocracy was the dominant class, but the growth of\nindustrial production gave rise to a new m"
+      },
+      {
+        "location": "period_2.mentor_moment",
+        "claim": "Change in history rarely happens by accident; it happens when people's daily lives—how they work and earn—shift.",
+        "similarity": 0.1714,
+        "nearest_source": "Such personifications gave the abstract idea of a nation a concrete form that people could identify with."
+      },
+      {
+        "location": "period_3.mentor_moment",
+        "claim": "Great changes often start when people realize their personal success is tied to the progress of their neighbors.",
+        "similarity": 0.1763,
+        "nearest_source": "Such personifications gave the abstract idea of a nation a concrete form that people could identify with."
+      },
+      {
+        "location": "period_2.teacher_script",
+        "claim": "Today, we look at how Europe changed from a collection of small territories into a place where people demanded unity.",
+        "similarity": 0.1849,
+        "nearest_source": "1.2 The Making of Nationalism in Europe\nIn the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons\nwhose rulers had their own autonomous territories. The aristocracy was the dominant class, but the growth of\nindustrial production gave rise to a new m"
+      },
+      {
+        "location": "period_5.entry_ticket",
+        "claim": "List three visual symbols used today to represent a country (e.g., a specific bird, a flag, or a landmark).",
+        "similarity": 0.1956,
+        "nearest_source": "Creating French National Identity: What specific administrative and symbolic changes were made to unify France after 1789? The revolutionaries replaced the royal standard with a new tricolor flag, introduced the concepts of 'la patrie' and 'le citoyen', and established a centralized administrative s"
+      },
+      {
+        "location": "period_6.teacher_script",
+        "claim": "They were a patchwork of kingdoms and duchies [c0002].",
+        "similarity": 0.2091,
+        "nearest_source": "1.2 The Making of Nationalism in Europe\nIn the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons\nwhose rulers had their own autonomous territories. The aristocracy was the dominant class, but the growth of\nindustrial production gave rise to a new m"
+      },
+      {
+        "location": "gap.g01.remedy",
+        "claim": "Conduct a 'Map Overlay' activity where students compare a 1750 map of Central Europe with an 1871 map, highlighting the consolidation of autonomous duchies and kingdoms into a single nation-state.",
+        "similarity": 0.2218,
+        "nearest_source": "1.2 The Making of Nationalism in Europe\nIn the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons\nwhose rulers had their own autonomous territories. The aristocracy was the dominant class, but the growth of\nindustrial production gave rise to a new m"
+      },
+      {
+        "location": "period_1.entry_ticket",
+        "claim": "List three things that make you feel like you belong to your country (e.g., a flag, a song, a law).",
+        "similarity": 0.2283,
+        "nearest_source": "Liberal Nationalism: A political ideology that combined the desire for national self-determination with the principles of individual freedom, equality before the law, and representative government."
+      },
+      {
+        "location": "period_4.mentor_moment",
+        "claim": "Your ideas today are the seeds for the world you will live in tomorrow.",
+        "similarity": 0.2292,
+        "nearest_source": "It was among the educated middle classes that ideas of national unity gained popularity."
+      },
+      {
+        "location": "period_4.mentor_moment",
+        "claim": "In 1848, even though many revolutions were suppressed, the ideas of unity and rights they planted couldn't be erased.",
+        "similarity": 0.2293,
+        "nearest_source": "The Frankfurt Parliament of 1848: How did the middle class attempt to unify Germany during the 1848 revolutions? The educated middle class convened an all-German National Assembly in Frankfurt to draft a constitution. They proposed a constitutional monarchy where the king would be subject to a parli"
+      },
+      {
+        "location": "period_6.mentor_moment",
+        "claim": "When you learn to express your ideas clearly, you gain the same power they had to shape the future.",
+        "similarity": 0.2306,
+        "nearest_source": "It was among the educated middle classes that ideas of national unity gained popularity."
+      },
+      {
+        "location": "activity.a04.task",
+        "claim": "Draft a basic proposal for a unified German nation and decide how much power the King should keep.",
+        "similarity": 0.2325,
+        "nearest_source": "1.4 The Revolutions of 1848\nIn 1848 a wave of revolutions swept across Europe as food shortages and widespread unemployment brought\npopulations in many European cities out on the streets. Educated middle classes demanded constitutionalism\nwith national unification. In Frankfurt an all-German Nationa"
+      },
+      {
+        "location": "period_6.mentor_moment",
+        "claim": "History shows us that big changes often start as small ideas in a classroom or a book.",
+        "similarity": 0.2328,
+        "nearest_source": "It was among the educated middle classes that ideas of national unity gained popularity."
+      },
+      {
+        "location": "period_4.teacher_script",
+        "claim": "It wasn't just triggered by ideas; it was fueled by hunger.",
+        "similarity": 0.2333,
+        "nearest_source": "It was among the educated middle classes that ideas of national unity gained popularity."
+      },
+      {
+        "location": "period_6.teacher_script",
+        "claim": "First, let's clear up a common mistake: before the mid-18th century, countries like Germany and Italy didn't exist as unified states.",
+        "similarity": 0.238,
+        "nearest_source": "1.2 The Making of Nationalism in Europe\nIn the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons\nwhose rulers had their own autonomous territories. The aristocracy was the dominant class, but the growth of\nindustrial production gave rise to a new m"
+      },
+      {
+        "location": "period_4.blackboard_notes",
+        "claim": "Economic: Food shortages & mass unemployment.",
+        "similarity": 0.2413,
+        "nearest_source": "1.4 The Revolutions of 1848\nIn 1848 a wave of revolutions swept across Europe as food shortages and widespread unemployment brought\npopulations in many European cities out on the streets. Educated middle classes demanded constitutionalism\nwith national unification. In Frankfurt an all-German Nationa"
+      },
+      {
+        "location": "period_4.teacher_script",
+        "claim": "They used symbols like the allegory 'Germania' to give people a visual identity to rally around, moving away from the old royal standards.",
+        "similarity": 0.2453,
+        "nearest_source": "Analyzing how modern national flags and anthems serve as tools for collective identity."
+      },
+      {
+        "location": "period_3.teacher_script",
+        "claim": "These weren't just about constitutions; they were fueled by the 'bread and butter' issues of food shortages and unemployment.",
+        "similarity": 0.2474,
+        "nearest_source": "1.4 The Revolutions of 1848\nIn 1848 a wave of revolutions swept across Europe as food shortages and widespread unemployment brought\npopulations in many European cities out on the streets. Educated middle classes demanded constitutionalism\nwith national unification. In Frankfurt an all-German Nationa"
+      },
+      {
+        "location": "activity.a03.task",
+        "claim": "Debate whether the early 19th-century version of liberalism was truly 'liberal' if it excluded non-propertied men and women from political rights.",
+        "similarity": 0.2558,
+        "nearest_source": "Comparing 19th-century restricted suffrage (property-based) with modern universal adult franchise."
+      },
+      {
+        "location": "period_3.mentor_moment",
+        "claim": "They realized that for an individual to be truly 'free' to grow, the whole community needed a shared identity and a fair set of rules.",
+        "similarity": 0.259,
+        "nearest_source": "Analyzing how modern national flags and anthems serve as tools for collective identity."
+      },
+      {
+        "location": "period_2.teacher_script",
+        "claim": "The aristocracy held all the power.",
+        "similarity": 0.2697,
+        "nearest_source": "The Middle Class as a Catalyst: The growth of industrial production created a new social group of industrialists and professionals who, unlike the aristocracy, sought national unity and the end of aristocratic privileges."
+      },
+      {
+        "location": "period_2.teacher_script",
+        "claim": "These were industrialists, doctors, and teachers.",
+        "similarity": 0.2717,
+        "nearest_source": "The Middle Class as a Catalyst: The growth of industrial production created a new social group of industrialists and professionals who, unlike the aristocracy, sought national unity and the end of aristocratic privileges."
       },
       {
         "location": "period_2.blackboard_notes",
-        "claim": "[mock] blackboard notes: section / mock [mock] blackboard notes: section / mock",
-        "similarity": 0.0806,
-        "nearest_source": "[mock] title: nationalism / section: [mock] problem: page / class [mock] solution outline: french / page"
+        "claim": "National Symbols: Allegories (Marianne/Germania) used to represent the nation.",
+        "similarity": 0.278,
+        "nearest_source": "Identifying national personifications in modern political cartoons or monuments."
       },
       {
-        "location": "assessment.[mock] item id: answer / mock.solution",
-        "claim": "[mock] solution steps: idea / middle",
-        "similarity": 0.3348,
-        "nearest_source": "[mock] term: page / class: [mock] definition: idea / french"
+        "location": "assessment.Q3.answer",
+        "claim": "The proposal was rejected by the monarchy",
+        "similarity": 0.2848,
+        "nearest_source": "The Frankfurt Parliament of 1848: How did the middle class attempt to unify Germany during the 1848 revolutions? The educated middle class convened an all-German National Assembly in Frankfurt to draft a constitution. They proposed a constitutional monarchy where the king would be subject to a parli"
       },
       {
-        "location": "assessment.[mock] item id: answer / mock.solution",
-        "claim": "[mock] solution steps: idea / middle",
-        "similarity": 0.3348,
-        "nearest_source": "[mock] term: page / class: [mock] definition: idea / french"
+        "location": "period_5.teacher_script",
+        "claim": "In France, the nation was personified as Marianne.",
+        "similarity": 0.2872,
+        "nearest_source": "1.5 The Nation as a Symbol\nArtists of the eighteenth and nineteenth centuries personified nations as female figures. Marianne became the\nallegory of the French nation, and Germania became the allegory of the German nation. Such personifications\ngave the abstract idea of a nation a concrete form that"
+      },
+      {
+        "location": "period_5.mentor_moment",
+        "claim": "History shows us that humans have always needed visual stories to help them believe in big, invisible ideas like 'unity' or 'freedom.'",
+        "similarity": 0.2875,
+        "nearest_source": "It was among the educated middle classes that ideas of national unity gained popularity."
+      },
+      {
+        "location": "period_2.teacher_script",
+        "claim": "Look at the board: in the mid-18th century, Germany and Italy didn't exist as countries.",
+        "similarity": 0.2878,
+        "nearest_source": "1.2 The Making of Nationalism in Europe\nIn the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons\nwhose rulers had their own autonomous territories. The aristocracy was the dominant class, but the growth of\nindustrial production gave rise to a new m"
+      },
+      {
+        "location": "period_3.teacher_script",
+        "claim": "By 1848, these ideas exploded into revolutions.",
+        "similarity": 0.298,
+        "nearest_source": "The Frankfurt Parliament of 1848: How did the middle class attempt to unify Germany during the 1848 revolutions? The educated middle class convened an all-German National Assembly in Frankfurt to draft a constitution. They proposed a constitutional monarchy where the king would be subject to a parli"
+      },
+      {
+        "location": "period_5.blackboard_notes",
+        "claim": "Germania: Personification of the German nation.",
+        "similarity": 0.2997,
+        "nearest_source": "1.5 The Nation as a Symbol\nArtists of the eighteenth and nineteenth centuries personified nations as female figures. Marianne became the\nallegory of the French nation, and Germania became the allegory of the German nation. Such personifications\ngave the abstract idea of a nation a concrete form that"
+      },
+      {
+        "location": "period_5.blackboard_notes",
+        "claim": "Context: Mid-18th century Europe was divided into kingdoms/cantons.",
+        "similarity": 0.3073,
+        "nearest_source": "1.2 The Making of Nationalism in Europe\nIn the mid-eighteenth century Germany, Italy and Switzerland were divided into kingdoms, duchies and cantons\nwhose rulers had their own autonomous territories. The aristocracy was the dominant class, but the growth of\nindustrial production gave rise to a new m"
+      },
+      {
+        "location": "period_4.teacher_script",
+        "claim": "Severe food shortages and mass unemployment brought people into the streets.",
+        "similarity": 0.3085,
+        "nearest_source": "1.4 The Revolutions of 1848\nIn 1848 a wave of revolutions swept across Europe as food shortages and widespread unemployment brought\npopulations in many European cities out on the streets. Educated middle classes demanded constitutionalism\nwith national unification. In Frankfurt an all-German Nationa"
+      },
+      {
+        "location": "period_5.teacher_script",
+        "claim": "However, we must remember a contradiction: while these female figures represented 'Liberty' and 'the Nation,' the actual political rights of the time—championed by the middle-class liberals—were often restricted to property-owning men.",
+        "similarity": 0.3102,
+        "nearest_source": "Comparing 19th-century restricted suffrage (property-based) with modern universal adult franchise."
       }
     ],
     "coverage": {
       "core_concepts": 1.0,
-      "objectives": 0.0,
+      "objectives": 1.0,
       "periods_with_content": 1.0,
       "concepts_assessed": 1.0,
-      "claims_checked": 20.0,
-      "claims_exempted_as_pedagogy": 2.0
+      "claims_checked": 159.0,
+      "claims_exempted_as_pedagogy": 13.0,
+      "claims_below_threshold": 57.0
     },
     "issues": [
       {
-        "check": "objective_coverage",
-        "severity": "warning",
-        "message": "Only 0/1 learning objectives are reflected in the period plan.",
-        "location": null,
-        "evidence": null
-      },
-      {
-        "check": "faithfulness",
+        "check": "topical_grounding",
         "severity": "error",
-        "message": "6/20 subject-matter statements (30%) fall below the grounding threshold (0.35). Review flagged_claims before classroom use.",
+        "message": "57/159 subject-matter statements (36%) fall below the topical grounding threshold (0.35). Review flagged_claims before classroom use.",
         "location": null,
         "evidence": null
       },
       {
-        "check": "faithfulness_location",
+        "check": "topical_grounding_location",
         "severity": "warning",
-        "message": "Lowest-grounded artifact: period_1.checkpoint_answer (mean 0.05).",
-        "location": "period_1.checkpoint_answer",
+        "message": "Lowest topical similarity: period_4.entry_ticket (mean 0.16).",
+        "location": "period_4.entry_ticket",
         "evidence": null
       },
       {
-        "check": "faithfulness_location",
+        "check": "topical_grounding_location",
         "severity": "warning",
-        "message": "Lowest-grounded artifact: period_2.mentor_moment (mean 0.06).",
-        "location": "period_2.mentor_moment",
+        "message": "Lowest topical similarity: period_4.mentor_moment (mean 0.19).",
+        "location": "period_4.mentor_moment",
         "evidence": null
       },
       {
-        "check": "faithfulness_location",
+        "check": "topical_grounding_location",
         "severity": "warning",
-        "message": "Lowest-grounded artifact: period_2.blackboard_notes (mean 0.08).",
-        "location": "period_2.blackboard_notes",
+        "message": "Lowest topical similarity: period_5.entry_ticket (mean 0.20).",
+        "location": "period_5.entry_ticket",
         "evidence": null
       }
     ]

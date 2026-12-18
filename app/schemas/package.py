@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Literal, Optional
 
-from pydantic import Field
+from pydantic import AliasChoices, Field
 
 from app.schemas.base import TKPModel
 from app.schemas.document import DocumentMetadata
@@ -41,9 +41,12 @@ class ValidationIssue(TKPModel):
 class ValidationReport(TKPModel):
     passed: bool = True
     schema_valid: bool = True
-    faithfulness_score: float = Field(
+    topical_grounding_score: float = Field(
         default=0.0,
-        description="Mean max-similarity of generated factual claims vs. source-grounded corpus",
+        # Packages written before the rename still load.
+        validation_alias=AliasChoices("topical_grounding_score", "faithfulness_score"),
+        description="Mean max cosine similarity of generated factual claims to the source "
+                    "corpus. Topical overlap only - it does not measure truth.",
     )
     flagged_claims: list[dict[str, Any]] = Field(default_factory=list)
     coverage: dict[str, float] = Field(default_factory=dict)
@@ -72,19 +75,26 @@ class StageTiming(TKPModel):
     seconds: float
     llm_calls: int = 0
     prompt_tokens: int = 0
-    completion_tokens: int = 0
+    completion_tokens: int = 0      # includes hidden thinking tokens, as billed
     cached: int = 0
 
 
 class RunManifest(TKPModel):
     run_id: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    model: str = ""
+    model: str = Field(default="", description="Model(s) that answered, most used first")
+    models_used: dict[str, int] = Field(
+        default_factory=dict,
+        description="Requests answered per model, including fallbacks and cache hits",
+    )
     embedding_backend: str = ""
     orchestrator: str = ""
     stage_timings: list[StageTiming] = Field(default_factory=list)
     total_seconds: float = 0.0
-    estimated_cost_usd: float = 0.0
+    estimated_cost_usd: Optional[float] = Field(
+        default=None,
+        description="None when LLM_PRICE_IN / LLM_PRICE_OUT are not configured",
+    )
     stubbed_features: list[str] = Field(default_factory=list)
 
 
