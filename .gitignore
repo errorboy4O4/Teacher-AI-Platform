@@ -10,3 +10,7 @@ uploads/
 .pytest_cache/
 .DS_Store
 *.egg-info/
+
+node_modules/
+frontend/dist/
+.vercel/

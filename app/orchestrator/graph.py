@@ -34,6 +34,7 @@ from typing import Awaitable, Callable
 
 from app.config import settings
 from app.llm import get_llm
+from app.llm.client import LLMUsage
 from app.orchestrator.events import ProgressBus
 from app.orchestrator.state import PipelineState, TeachingPreferences
 from app.schemas.package import StageTiming
@@ -179,6 +180,29 @@ def get_runner():
 
 
 # ---------------------------------------------------------------------------
+def start_manifest(state: PipelineState, orchestrator: str) -> None:
+    state.manifest.run_id = state.run_id
+    state.manifest.orchestrator = orchestrator
+    state.manifest.model = ("mock:deterministic" if settings.use_mock
+                            else settings.resolve_model("strong"))
+    state.manifest.stubbed_features = [
+        "OCR for scanned PDFs (routing exists, extraction not implemented)",
+        "curriculum board alignment (config flag only)",
+        "multilingual generation (prompt-level only, unevaluated)",
+        "figure/equation semantic extraction (inventory + density only)",
+    ]
+
+
+def finish_manifest(state: PipelineState, usage: LLMUsage, seconds: float) -> None:
+    state.manifest.total_seconds = round(seconds, 2)
+    # Report what answered, not what was configured: a fallback may have.
+    if usage.by_model:
+        state.manifest.models_used = dict(usage.by_model.most_common())
+        state.manifest.model = ", ".join(state.manifest.models_used)
+    cost = usage.cost(settings)
+    state.manifest.estimated_cost_usd = None if cost is None else round(cost, 6)
+
+
 async def run_pipeline(
     source_path: str,
     *,
@@ -199,16 +223,7 @@ async def run_pipeline(
 
     llm = get_llm()
     runner = get_runner()
-    state.manifest.run_id = state.run_id
-    state.manifest.orchestrator = runner.name
-    state.manifest.model = ("mock:deterministic" if settings.use_mock
-                            else settings.resolve_model("strong"))
-    state.manifest.stubbed_features = [
-        "OCR for scanned PDFs (routing exists, extraction not implemented)",
-        "curriculum board alignment (config flag only)",
-        "multilingual generation (prompt-level only, unevaluated)",
-        "figure/equation semantic extraction (inventory + density only)",
-    ]
+    start_manifest(state, runner.name)
 
     usage_before = llm.usage.snapshot()      # the client outlives a single run
     t0 = time.perf_counter()
@@ -220,14 +235,7 @@ async def run_pipeline(
         bus.done(f"Pipeline aborted: {exc}")
         raise
     finally:
-        state.manifest.total_seconds = round(time.perf_counter() - t0, 2)
-        usage = llm.usage.delta(usage_before)
-        # Report what answered, not what was configured: a fallback may have.
-        if usage.by_model:
-            state.manifest.models_used = dict(usage.by_model.most_common())
-            state.manifest.model = ", ".join(state.manifest.models_used)
-        cost = usage.cost(settings)
-        state.manifest.estimated_cost_usd = None if cost is None else round(cost, 6)
+        finish_manifest(state, llm.usage.delta(usage_before), time.perf_counter() - t0)
 
     # Stage 10 writes the JSON before the run is over, so the copy on disk lacks
     # the totals and its own timing. Rewrite it now that the manifest is final.

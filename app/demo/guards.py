@@ -1,0 +1,102 @@
+"""Best-effort limits for a public page running on the owner's key.
+
+Counters live in this process. Vercel can run several instances and recycles idle
+ones, so a determined visitor can get past them: they stop accidents and casual
+abuse. The provider's own quota is the real ceiling.
+"""
+
+from __future__ import annotations
+
+import os
+import time
+from collections import defaultdict, deque
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+# Google resets its daily quota at midnight Pacific time.
+_PACIFIC = ZoneInfo("America/Los_Angeles")
+
+DAILY_RUNS = int(os.getenv("DEMO_DAILY_RUNS", "1"))
+MAX_REQUESTS_PER_RUN = int(os.getenv("DEMO_MAX_REQUESTS_PER_RUN", "18"))
+UPLOADS_PER_HOUR = int(os.getenv("DEMO_UPLOADS_PER_HOUR", "10"))
+STEPS_PER_HOUR = int(os.getenv("DEMO_STEPS_PER_HOUR", "40"))
+ATTEMPTS_PER_STEP = 3
+_MAX_KEYS = 5000
+
+
+class LimitHit(RuntimeError):
+    def __init__(self, code: str, message: str, retry_after: int) -> None:
+        super().__init__(message)
+        self.code = code
+        self.retry_after = retry_after
+
+
+def _now() -> datetime:
+    return datetime.now(_PACIFIC)
+
+
+def seconds_to_reset() -> int:
+    now = _now()
+    midnight = datetime.combine(now.date() + timedelta(days=1), datetime.min.time(), _PACIFIC)
+    return max(60, int(midnight.timestamp() - now.timestamp()))
+
+
+class Guards:
+    def __init__(self) -> None:
+        self._hits: dict[tuple[str, str], deque[float]] = defaultdict(deque)
+        self._attempts: dict[tuple[str, str], int] = defaultdict(int)
+        self._day = ""
+        self._runs: set[str] = set()
+        self._exhausted = False
+
+    def _roll_day(self) -> None:
+        today = _now().date().isoformat()
+        if today != self._day:
+            self._day, self._exhausted = today, False
+            self._runs.clear()
+            self._attempts.clear()
+
+    def check_rate(self, bucket: str, ip: str, limit: int) -> None:
+        now = time.monotonic()
+        if len(self._hits) > _MAX_KEYS:
+            self._hits.clear()
+        hits = self._hits[(bucket, ip)]
+        while hits and now - hits[0] > 3600:
+            hits.popleft()
+        if len(hits) >= limit:
+            wait = int(3600 - (now - hits[0])) + 1
+            raise LimitHit("rate_limited",
+                           "Too many requests from your network. Try again in "
+                           f"{max(1, wait // 60)} minutes.", wait)
+        hits.append(now)
+
+    def check_available(self) -> None:
+        """Raise if a new live run should not start today."""
+        self._roll_day()
+        if self._exhausted:
+            raise LimitHit("quota_exhausted",
+                           "Today's free model quota is used up. It resets at midnight "
+                           "Pacific time. The sample results need no quota.",
+                           seconds_to_reset())
+        if len(self._runs) >= DAILY_RUNS:
+            allowed = "one live run" if DAILY_RUNS == 1 else f"{DAILY_RUNS} live runs"
+            raise LimitHit("daily_cap",
+                           f"The demo allows {allowed} a day, and that limit has been "
+                           "reached. It resets at midnight Pacific time. The sample "
+                           "results need no quota.", seconds_to_reset())
+
+    def start_step(self, run_id: str, step: str) -> None:
+        """Count a run once, at its first paid step, and bound replays of a step."""
+        self._roll_day()
+        if step == "understand" and run_id not in self._runs:
+            self.check_available()
+            self._runs.add(run_id)
+        self._attempts[(run_id, step)] += 1
+        if self._attempts[(run_id, step)] > ATTEMPTS_PER_STEP:
+            raise LimitHit("too_many_attempts",
+                           "This step has been tried too many times today. Start again "
+                           "tomorrow.", seconds_to_reset())
+
+    def mark_exhausted(self) -> None:
+        self._roll_day()
+        self._exhausted = True

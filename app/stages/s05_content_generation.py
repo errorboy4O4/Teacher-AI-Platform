@@ -93,16 +93,20 @@ Set period_number to {period.period_number}.
     return period.period_number, content, cites
 
 
-async def run(state: PipelineState, bus: ProgressBus) -> None:
+async def run(state: PipelineState, bus: ProgressBus,
+              only: set[int] | None = None) -> None:
+    """``only`` limits the stage to some period numbers, so a host with a request
+    time limit can spread it over several calls; results add up on the state."""
     plan = state.plan
     assert plan is not None
     bus.start(STAGE, f"Generating materials for {plan.period_count} periods")
 
     llm = get_llm()
-    results = await llm.gather([_one_period(state, p) for p in plan.periods])
+    periods = [p for p in plan.periods if only is None or p.period_number in only]
+    results = await llm.gather([_one_period(state, p) for p in periods])
 
-    contents: list[PeriodContent] = []
-    for period, res in zip(plan.periods, results):
+    contents: list[PeriodContent] = list(state.classroom_content)
+    for period, res in zip(periods, results):
         if isinstance(res, Exception):
             msg = f"period {period.period_number} content generation failed: {res}"
             log.error(msg)
