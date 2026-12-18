@@ -69,7 +69,7 @@ is what makes the test suite hermetic and lets a reviewer verify the
 architecture in under a minute:
 
 ```bash
-pytest -q          # 27 tests, no network, no key
+pytest -q          # 45 tests, no network, no key
 ```
 
 ---
@@ -439,7 +439,7 @@ are unset — the code never guesses a price.
 | Method | Path | Purpose |
 |---|---|---|
 | `GET` | `/api/health` | Status, active model, orchestrator, supported formats |
-| `POST` | `/api/upload` | multipart upload → `{run_id}` |
+| `POST` | `/api/upload` | multipart upload → `{run_id}`; 413 over `MAX_UPLOAD_MB` |
 | `POST` | `/api/runs/{id}/start` | Begin the pipeline with teaching preferences |
 | `GET` | `/api/runs/{id}/events` | **SSE** progress stream |
 | `GET` | `/api/runs/{id}` | Status, progress, validation summary, manifest |
@@ -522,6 +522,8 @@ model's daily quota is exhausted mid-run, the client walks
 | `LLM_MAX_CONCURRENCY` | `4` | Fan-out ceiling |
 | `EMBEDDING_BACKEND` | `auto` | `auto` · `api` · `local`. Without an embeddings key every setting ends up on local TF-IDF (lexical) |
 | `TOPICAL_GROUNDING_THRESHOLD` | `0.35` | Tuned for the local embedder. `FAITHFULNESS_THRESHOLD` still works as a deprecated alias |
+| `MAX_UPLOAD_MB` | `10` | Larger uploads are refused with a clear message (API: HTTP 413). Keep `maxUploadSize` in `.streamlit/config.toml` equal |
+| `MAX_DOCUMENT_WORDS` | `20000` | Checked after parsing, before any LLM call. This is the cap that bounds LLM spend; `0` disables it |
 | `TKP_ORCHESTRATOR` | `auto` | `auto` · `langgraph` · `sequential` |
 | `TKP_OFFLINE` | `0` | Force the mock provider |
 
@@ -530,7 +532,7 @@ model's daily quota is exhausted mid-run, the client walks
 ## Testing
 
 ```bash
-pytest -q        # 27 tests, hermetic — no network, no API key
+pytest -q        # 45 tests, hermetic — no network, no API key
 ```
 
 | File | Covers |
@@ -540,6 +542,7 @@ pytest -q        # 27 tests, hermetic — no network, no API key
 | `test_topical_grounding.py` | Grounded > fabricated by a margin; fabrications flagged; **pedagogy exempted**; mixed text split correctly; **known limitation: inverted facts pass**; old env var and field names still load |
 | `test_manifest.py` | Totals on disk match the run; cost covers one run only; no USD figure without a configured price |
 | `test_pipeline.py` | All ten stages produce output; package round-trips its schema; teacher constraints honoured; activities fit their periods; marks add up; manifest timings; PDFs render; **progress monotonic to 100** |
+| `test_limits.py` | Size cap (UI helper and API 413, nothing left on disk); word cap trips before any LLM call |
 | `test_cross_domain.py` | Humanities chapter runs end to end; domain lenses differ |
 
 ---
@@ -558,22 +561,21 @@ render blueprint launch        # set LLM_API_KEY in the dashboard
 docker build -t teacher-ai . && docker run -p 8000:8000 --env-file .env teacher-ai
 ```
 
-**Streamlit Cloud** (recommended for the demo — one free service, no separate
-API server): New app → pick the repo → main file `ui/streamlit_app.py`. The UI
-bridges `st.secrets` into the environment at startup, so paste your config as
-TOML under *Advanced settings → Secrets*:
+**Streamlit Cloud** (recommended for the demo — one free service, no separate API
+server): New app → pick the repo → main file `ui/streamlit_app.py`. Under
+*Advanced settings* choose **Python 3.12** (the pinned numpy and scipy need it) and
+paste these secrets. Streamlit exposes root-level secrets as environment variables,
+which is how the app reads them:
 
 ```toml
-LLM_API_KEY = "AIza..."
+LLM_API_KEY = "your-key"
 LLM_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
-LLM_MODEL = "gemini-3.5-flash"
-LLM_STRONG_MODEL = "gemini-3.5-pro"
-LLM_FALLBACK_MODELS = "gemini-3.5-flash,gemini-3.5-flash-lite"
-EMBEDDING_BACKEND = "api"
-EMBEDDING_MODEL = "gemini-embedding-001"
-EMBEDDING_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
-EMBEDDING_API_KEY = "AIza..."
+LLM_MODEL = "gemini-3-flash-preview"
+LLM_MAX_CONCURRENCY = "1"
+EMBEDDING_BACKEND = "local"
 ```
+
+Without `LLM_BASE_URL` the app defaults to OpenRouter and a Google key will not work.
 
 The Streamlit UI calls `run_pipeline` in-process rather than looping back
 through HTTP. Streamlit Cloud gives one process; running a uvicorn server
@@ -661,6 +663,7 @@ app/
   api.py                    FastAPI gateway (upload · start · SSE · download)
   cli.py                    command-line entry point
   config.py                 env-driven settings, no hardcoded constants
+  limits.py                 upload size cap shared by the UI and the API
   prompts.py                role prompts · grounding contract · domain lenses
   schemas/                  Pydantic v2 contracts for every stage
     base · document · knowledge · teaching · package

@@ -21,6 +21,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.config import settings                       # noqa: E402
+from app.limits import UploadTooLarge, check_upload_size  # noqa: E402
 from app.orchestrator.events import ProgressBus       # noqa: E402
 from app.orchestrator.graph import run_pipeline       # noqa: E402
 from app.orchestrator.state import TeachingPreferences  # noqa: E402
@@ -88,14 +89,23 @@ with st.sidebar:
     st.caption(f"Model: `{'mock:deterministic' if settings.use_mock else settings.resolve_model('strong')}`")
 
 uploaded = st.file_uploader("Chapter or lecture notes",
-                            type=["pdf", "docx", "pptx", "txt", "md"])
+                            type=["pdf", "docx", "pptx", "txt", "md"],
+                            help=f"Up to {settings.max_upload_mb} MB and "
+                                 f"{settings.max_document_words:,} words - about one chapter.")
 profile_label = st.selectbox("What does this document mostly contain?", list(PROFILES))
 st.caption("This routes parsing effort — cheap parsers for plain text, "
            "heavier ones only when the layout needs it.")
 
+if uploaded:
+    try:
+        check_upload_size(uploaded.size)
+    except UploadTooLarge as exc:
+        st.error(str(exc))
+        uploaded = None
+
 if uploaded and st.button("Generate Teacher Knowledge Package", type="primary"):
     tmp = Path("uploads"); tmp.mkdir(exist_ok=True)
-    src = tmp / uploaded.name
+    src = tmp / Path(uploaded.name).name   # the name is client-supplied
     src.write_bytes(uploaded.getbuffer())
 
     prefs = TeachingPreferences(

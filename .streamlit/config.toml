@@ -1,5 +1,5 @@
 [server]
-maxUploadSize = 30
+maxUploadSize = 10   # MB; keep equal to MAX_UPLOAD_MB
 enableXsrfProtection = true
 
 [theme]

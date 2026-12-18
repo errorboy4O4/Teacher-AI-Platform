@@ -18,7 +18,6 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-import shutil
 import uuid
 from dataclasses import asdict
 from pathlib import Path
@@ -30,6 +29,7 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
 from app.config import settings
+from app.limits import MB, UploadTooLarge, check_upload_size
 from app.orchestrator.events import ProgressBus
 from app.orchestrator.graph import get_runner, run_pipeline
 from app.orchestrator.state import TeachingPreferences
@@ -93,8 +93,17 @@ async def upload(file: UploadFile = File(...)) -> dict[str, str]:
                                  f"Supported: {sorted(SUPPORTED)}")
     run_id = uuid.uuid4().hex[:12]
     dest = UPLOAD_DIR / f"{run_id}{suffix}"
-    with dest.open("wb") as fh:
-        shutil.copyfileobj(file.file, fh)
+    written = 0
+    try:
+        with dest.open("wb") as fh:
+            while block := await file.read(MB):
+                written += len(block)
+                check_upload_size(written)
+                fh.write(block)
+    except UploadTooLarge:
+        dest.unlink(missing_ok=True)
+        raise HTTPException(413, f"File too large: the limit is {settings.max_upload_mb} MB. "
+                                 "Please upload a single chapter.") from None
     RUNS[run_id] = {
         "status": "uploaded", "path": str(dest),
         "filename": file.filename, "bus": ProgressBus(run_id),

@@ -79,6 +79,11 @@ class Settings:
     topical_grounding_threshold: float = field(default_factory=lambda: float(
         _env("TOPICAL_GROUNDING_THRESHOLD") or _env("FAITHFULNESS_THRESHOLD") or "0.35"))
 
+    # ---- Upload limits (a public demo runs on the owner's key) ----------
+    # Keep maxUploadSize in .streamlit/config.toml equal to max_upload_mb.
+    max_upload_mb: int = field(default_factory=lambda: int(_env("MAX_UPLOAD_MB", "10")))
+    max_document_words: int = field(default_factory=lambda: int(_env("MAX_DOCUMENT_WORDS", "20000")))  # 0 = no cap
+
     # ---- Runtime -------------------------------------------------------
     offline: bool = field(default_factory=lambda: _env_bool("TKP_OFFLINE", False))
     cache_dir: Path = field(default_factory=lambda: Path(_env("TKP_CACHE_DIR", ".cache/llm")))
