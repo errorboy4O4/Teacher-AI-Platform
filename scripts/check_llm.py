@@ -37,7 +37,7 @@ def main() -> int:
     env = ROOT / ".env"
     if not env.exists():
         print(f"{BAD} no .env file at {env}")
-        print("       Copy .env.example to .env and add your RoutLLM key.")
+        print("       Copy .env.example to .env and add your API key.")
         return 1
 
     print(f"{OK} .env found at {env}")

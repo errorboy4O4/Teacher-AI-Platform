@@ -69,7 +69,7 @@ is what makes the test suite hermetic and lets a reviewer verify the
 architecture in under a minute:
 
 ```bash
-pytest -q          # 45 tests, no network, no key
+pytest -q          # 59 tests, no network, no key
 ```
 
 ---
@@ -422,10 +422,12 @@ Two details that matter:
 | Model fallback chain | `LLM_FALLBACK_MODELS` | A dead or exhausted model fails over to the next instead of killing the run |
 | Per-stage accounting | `RunManifest.stage_timings` | Every run reports seconds, calls and tokens per stage, plus one USD estimate per run when prices are configured |
 
-Every package carries its own receipt under `run`: orchestrator, model, embedding
-backend, total seconds, and calls and tokens per stage. `estimated_cost_usd` is
-tokens × the `LLM_PRICE_IN` / `LLM_PRICE_OUT` you configured, and `null` when they
-are unset — the code never guesses a price.
+Every package carries its own receipt under `run`: orchestrator, the models that
+**actually answered** (`models_used`, so a fallback cannot hide behind the
+configured name), embedding backend, total seconds, and calls and tokens per
+stage. `estimated_cost_usd` is tokens × the `LLM_PRICE_IN` / `LLM_PRICE_OUT` you
+configured for `LLM_MODEL`. It is `null` when they are unset or when any other
+model answered — the code never guesses a price.
 
 > **No live-run receipt is shown here yet.** The committed samples came from the
 > offline mock provider, so their manifests say `mock:deterministic` with zero
@@ -532,15 +534,16 @@ model's daily quota is exhausted mid-run, the client walks
 ## Testing
 
 ```bash
-pytest -q        # 45 tests, hermetic — no network, no API key
+pytest -q        # 59 tests, hermetic — no network, no API key
 ```
 
 | File | Covers |
 |---|---|
 | `test_parsing.py` | Heading detection, equation density, stable section ids, unsupported files, **NCERT-style PDF structure preserved through both parse tiers** |
 | `test_rag.py` | Every chunk anchors to a real section; retrieval hits the right section; citations are the chunks the model saw |
-| `test_topical_grounding.py` | Grounded > fabricated by a margin; fabrications flagged; **pedagogy exempted**; mixed text split correctly; **known limitation: inverted facts pass**; old env var and field names still load |
-| `test_manifest.py` | Totals on disk match the run; cost covers one run only; no USD figure without a configured price |
+| `test_topical_grounding.py` | Grounded > fabricated by a margin; fabrications flagged; **pedagogy exempted**; mixed text split correctly; everyday words do not exempt a fact; **known limitation: inverted facts pass**; old env var and field names still load |
+| `test_manifest.py` | Totals on disk match the run; cost covers one run only; no USD figure without a configured price; the manifest names the models that answered |
+| `test_llm_client.py` | Mock and real caches never mix; bad keys fail fast; strong tier calls the strong model; fallbacks are attributed |
 | `test_pipeline.py` | All ten stages produce output; package round-trips its schema; teacher constraints honoured; activities fit their periods; marks add up; manifest timings; PDFs render; **progress monotonic to 100** |
 | `test_limits.py` | Size cap (UI helper and API 413, nothing left on disk); word cap trips before any LLM call |
 | `test_cross_domain.py` | Humanities chapter runs end to end; domain lenses differ |
@@ -602,7 +605,7 @@ progress · concurrent per-period generation · disk response cache · retry wit
 jittered backoff · **model fallback chain across providers/quota pools** ·
 embedding retry with graceful degradation to local scoring · per-stage
 token/cost accounting · JSON + 3 rendered PDFs ·
-FastAPI + Streamlit + CLI · 27 hermetic tests.
+FastAPI + Streamlit + CLI · 59 hermetic tests.
 
 ### Deliberately not built
 
@@ -692,5 +695,5 @@ app/
 ui/streamlit_app.py
 scripts/generate_samples.py
 samples/                    committed sample packages
-tests/                      27 hermetic tests + STEM, humanities & PDF fixtures
+tests/                      59 hermetic tests + STEM, humanities & PDF fixtures
 ```
