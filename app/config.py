@@ -80,7 +80,6 @@ class Settings:
         _env("TOPICAL_GROUNDING_THRESHOLD") or _env("FAITHFULNESS_THRESHOLD") or "0.35"))
 
     # ---- Upload limits (a public demo runs on the owner's key) ----------
-    # Keep maxUploadSize in .streamlit/config.toml equal to max_upload_mb.
     max_upload_mb: int = field(default_factory=lambda: int(_env("MAX_UPLOAD_MB", "10")))
     max_document_words: int = field(default_factory=lambda: int(_env("MAX_DOCUMENT_WORDS", "20000")))  # 0 = no cap
 
@@ -117,7 +116,7 @@ settings = Settings()
 
 
 def startup_warnings() -> list[str]:
-    """Human-readable configuration problems, surfaced by the API and the UI."""
+    """Human-readable configuration problems, surfaced by scripts/check_llm.py."""
     warnings: list[str] = []
     if _env("FAITHFULNESS_THRESHOLD"):
         warnings.append(

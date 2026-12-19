@@ -1,4 +1,4 @@
-"""Upload limits, shared by the UI and the API.
+"""Upload limits for the API.
 
 File size protects the server. It does not bound LLM spend: Stage 3 makes one
 call per ~12,000 characters, so a small text file can still be very expensive.

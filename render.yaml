@@ -1,4 +1,4 @@
-# Render blueprint: the API and the Streamlit UI as two services.
+# Render blueprint: the FastAPI service.
 services:
   - type: web
     name: teacher-ai-api
@@ -7,24 +7,6 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.api:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
-    envVars:
-      - key: PYTHON_VERSION
-        value: "3.12"
-      - key: LLM_API_KEY
-        sync: false
-      - key: LLM_BASE_URL
-        value: https://generativelanguage.googleapis.com/v1beta/openai/
-      - key: LLM_MODEL
-        value: gemini-3-flash-preview
-      - key: EMBEDDING_BACKEND
-        value: local
-
-  - type: web
-    name: teacher-ai-ui
-    runtime: python
-    plan: free
-    buildCommand: pip install -r requirements.txt
-    startCommand: streamlit run ui/streamlit_app.py --server.port $PORT --server.address 0.0.0.0
     envVars:
       - key: PYTHON_VERSION
         value: "3.12"

@@ -160,7 +160,6 @@ def main() -> int:
 
     header("Result")
     print("Chat generation is working. Run the pipeline:\n")
-    print("    python -m streamlit run ui/streamlit_app.py")
     print("    python -m app.cli tests/fixtures/stem_life_processes.txt --period-length 40")
     return 0
 

@@ -211,7 +211,7 @@ async def run_pipeline(
     bus: ProgressBus | None = None,
     run_id: str | None = None,
 ) -> PipelineState:
-    """Entry point used by the API, the CLI and the Streamlit UI alike."""
+    """Entry point used by the API and the CLI alike."""
     state = PipelineState(
         source_path=source_path,
         declared_profile=declared_profile,

@@ -10,4 +10,3 @@ node_modules
 frontend/dist
 outputs
 uploads
-.streamlit/secrets.toml

@@ -7,7 +7,7 @@ with tokens lifted from the actual prompt so the output is traceable to its
 input rather than being pure lorem ipsum.
 
 It is emphatically NOT a quality substitute for a real model - the run manifest
-records ``model="mock:deterministic"`` and the Streamlit UI shows a banner.
+records ``model="mock:deterministic"`` and the demo page shows a notice.
 """
 
 from __future__ import annotations

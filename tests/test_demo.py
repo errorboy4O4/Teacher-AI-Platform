@@ -359,4 +359,4 @@ def test_function_packages_use_the_same_pins_as_the_project():
     shared = project.keys() & function.keys()
     assert {"fastapi", "numpy", "pymupdf", "reportlab"} <= shared
     assert {n: function[n] for n in shared} == {n: project[n] for n in shared}
-    assert not {"scikit-learn", "scipy", "streamlit"} & function.keys()
+    assert not {"scikit-learn", "scipy"} & function.keys()
