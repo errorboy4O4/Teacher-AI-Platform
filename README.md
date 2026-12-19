@@ -4,6 +4,12 @@ Converts a raw educational document (NCERT chapter, lecture notes, slides, a
 paper) into a **Teacher Knowledge Package (TKP)** — a structured JSON artifact
 plus three printable PDFs that a teacher can walk into a classroom with.
 
+**Live demo:** <https://teacher-ai-platform-ten.vercel.app/>
+
+The page leads with the two committed samples (Science **PASS**, History **FAIL**).
+Live runs use a free-tier key that allows roughly one chapter per day across all
+visitors, so a live run may be unavailable until the quota resets.
+
 ```
 chapter.pdf  ──►  10-stage AI pipeline  ──►  TeacherKnowledgePackage.json
                                              LessonPlan.pdf
