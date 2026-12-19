@@ -23,9 +23,11 @@ import logging
 import random
 import time
 from collections import Counter
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Iterator, Optional
 
 import httpx
 
@@ -42,11 +44,24 @@ class LLMError(RuntimeError):
     fallbackable=True means the failure was retryable exhaustion (429/5xx/
     timeout), so trying another model may succeed. False means the request
     itself is broken (bad key, bad payload) - switching models will not help.
+
+    ``reason`` is set when the caller can act on it: "daily_quota",
+    "rate_limit" or "time_budget".
     """
 
-    def __init__(self, message: str, *, fallbackable: bool = True) -> None:
+    def __init__(self, message: str, *, fallbackable: bool = True,
+                 reason: str = "") -> None:
         super().__init__(message)
         self.fallbackable = fallbackable
+        self.reason = reason
+
+
+def _limit_reason(response: httpx.Response | None) -> str:
+    """Tell a spent daily quota (waiting seconds is useless) from a busy minute."""
+    if response is None or response.status_code != 429:
+        return ""
+    body = response.text.lower()
+    return "daily_quota" if "perday" in body or "per day" in body else "rate_limit"
 
 
 @dataclass
@@ -100,6 +115,11 @@ class LLMClient:
     def __init__(self, settings: Settings | None = None) -> None:
         self.s = settings or default_settings
         self.usage = LLMUsage()
+        # Optional time.monotonic() after which no request may still be running.
+        self.deadline: float | None = None
+        # Why the last call gave up (an LLMError reason). Stages swallow LLMErrors
+        # to stay degradable, so callers that must stop on quota read it here.
+        self.stop_reason = ""
         self._sem: asyncio.Semaphore | None = None
         self._sem_loop = None
         self._cache_dir = Path(self.s.cache_dir)
@@ -183,7 +203,11 @@ class LLMClient:
             self.usage.calls += 1
             return content
 
-        content, answered_by = await self._post_with_fallback(payload, tag=tag, tier=tier)
+        try:
+            content, answered_by = await self._post_with_fallback(payload, tag=tag, tier=tier)
+        except LLMError as exc:
+            self.stop_reason = exc.reason or self.stop_reason
+            raise
         self.usage.by_model[answered_by] += 1
         # The key names the primary model; the entry names the one that answered.
         cache_path.write_text(json.dumps({"content": content, "model": answered_by}))
@@ -221,13 +245,20 @@ class LLMClient:
             "X-Title": "Teacher AI Platform",
         }
         last_err: Exception | None = None
+        reason = ""
 
         async with self._get_semaphore():
             for attempt in range(self.s.max_retries + 1):
+                left = None if self.deadline is None else self.deadline - time.monotonic()
+                if left is not None and left <= 1:
+                    raise LLMError(f"time budget used up before tag={tag!r} finished",
+                                   fallbackable=False, reason="time_budget")
                 try:
                     async with httpx.AsyncClient(timeout=self.s.request_timeout) as client:
                         t0 = time.perf_counter()
-                        r = await client.post(url, headers=headers, json=payload)
+                        # httpx times out per read; the deadline bounds the whole call.
+                        async with asyncio.timeout(left):
+                            r = await client.post(url, headers=headers, json=payload)
 
                     if r.status_code in RETRYABLE_STATUS:
                         raise httpx.HTTPStatusError(
@@ -266,6 +297,9 @@ class LLMClient:
                     return choice["message"].get("content") or ""
                 except LLMError:
                     raise
+                except TimeoutError as exc:      # our deadline, not httpx's timeout
+                    raise LLMError(f"time budget used up during tag={tag!r}",
+                                   fallbackable=False, reason="time_budget") from exc
                 except httpx.HTTPStatusError as exc:
                     status = exc.response.status_code if exc.response is not None else None
                     if status not in RETRYABLE_STATUS:
@@ -275,7 +309,9 @@ class LLMClient:
                             fallbackable=False,
                         ) from exc
                     last_err = exc
-                    if attempt >= self.s.max_retries:
+                    reason = _limit_reason(exc.response)
+                    # A spent daily quota will not come back in a few seconds.
+                    if attempt >= self.s.max_retries or reason == "daily_quota":
                         break
                     self.usage.retries += 1
                     backoff = min(2 ** attempt, 8) + random.uniform(0, 0.75)
@@ -305,6 +341,8 @@ class LLMClient:
                     await asyncio.sleep(backoff)
                 except Exception as exc:  # noqa: BLE001
                     last_err = exc
+                    reason = ""
+                    reason = ""
                     if attempt >= self.s.max_retries:
                         break
                     self.usage.retries += 1
@@ -319,7 +357,7 @@ class LLMClient:
                     )
                     await asyncio.sleep(backoff)
 
-        raise LLMError(f"LLM call failed for tag={tag!r}: {last_err}")
+        raise LLMError(f"LLM call failed for tag={tag!r}: {last_err}", reason=reason)
 
     async def gather(self, coros: list[Any]) -> list[Any]:
         """Run generation coroutines concurrently, isolating per-item failures."""
@@ -327,10 +365,28 @@ class LLMClient:
 
 
 _client: Optional[LLMClient] = None
+_scoped: ContextVar[Optional[LLMClient]] = ContextVar("tkp_llm", default=None)
+
+
+@contextmanager
+def use_llm(client: LLMClient) -> Iterator[LLMClient]:
+    """Make ``get_llm()`` return this client inside the block (tasks included).
+
+    One process can serve several people at once; sharing the module-level
+    client would mix their token counts in each other's manifests.
+    """
+    token = _scoped.set(client)
+    try:
+        yield client
+    finally:
+        _scoped.reset(token)
 
 
 def get_llm(settings: Settings | None = None) -> LLMClient:
     global _client
+    scoped = _scoped.get()
+    if scoped is not None and settings is None:
+        return scoped
     if _client is None or settings is not None:
         _client = LLMClient(settings)
     return _client

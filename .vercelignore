@@ -1,0 +1,13 @@
+# Only matters for deploys from the command line: Git deploys never see these.
+.env
+.env.*
+.venv
+.cache
+.git
+.pytest_cache
+__pycache__
+node_modules
+frontend/dist
+outputs
+uploads
+.streamlit/secrets.toml

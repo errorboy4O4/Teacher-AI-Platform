@@ -14,6 +14,7 @@ limitation (weak on pure paraphrase) is stated in the README.
 from __future__ import annotations
 
 import logging
+import sys
 from typing import Sequence
 
 import numpy as np
@@ -63,11 +64,19 @@ class LocalTfidfEmbedder(Embedder):
     name = "local:tfidf"
 
     def __init__(self, dim: int = 256, svd_min_docs: int = 200) -> None:
-        from sklearn.feature_extraction.text import TfidfVectorizer
-        from sklearn.pipeline import FeatureUnion
-
         self.dim = dim
         self.svd_min_docs = svd_min_docs
+        self._svd = None
+        self._fitted = False
+        try:
+            from sklearn.feature_extraction.text import TfidfVectorizer
+            from sklearn.pipeline import FeatureUnion
+        except ImportError:      # the Vercel function leaves it out to fit the size limit
+            from app.rag.tfidf import WordCharTfidf
+
+            self._vec = WordCharTfidf(char_weight=0.25)
+            self.svd_min_docs = sys.maxsize      # no SVD either; `name` then says plain tfidf
+            return
         self._vec = FeatureUnion(
             [
                 ("word", TfidfVectorizer(
@@ -79,8 +88,6 @@ class LocalTfidfEmbedder(Embedder):
             ],
             transformer_weights={"word": 1.0, "char": 0.25},
         )
-        self._svd = None
-        self._fitted = False
 
     def fit(self, corpus: Sequence[str]) -> None:
         corpus = [c for c in corpus if c and c.strip()] or ["empty document"]
@@ -108,7 +115,8 @@ class LocalTfidfEmbedder(Embedder):
         X = self._vec.transform(texts)
         if self._svd is not None:
             return _l2(self._svd.transform(X))
-        return _l2(np.asarray(X.todense(), dtype=np.float32))
+        dense = X if isinstance(X, np.ndarray) else X.todense()
+        return _l2(np.asarray(dense, dtype=np.float32))
 
 
 class APIEmbedder(Embedder):
