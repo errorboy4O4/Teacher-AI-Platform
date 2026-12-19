@@ -94,8 +94,8 @@ flowchart TB
         HTTP[HTTP client]
     end
 
-    UI & CLI & HTTP --> GW[FastAPI gateway<br/>upload · start · SSE · download]
-    GW --> ORCH{{LangGraph StateGraph<br/>10 nodes · shared PipelineState}}
+    HTTP --> GW[FastAPI gateway<br/>upload · start · SSE · download]
+    UI & CLI & GW --> ORCH{{LangGraph StateGraph<br/>10 nodes · shared PipelineState}}
 
     subgraph P1["Phase 1 — Document Intelligence"]
         S1[1 · Parse<br/>route → PyMuPDF / pdfplumber] --> IDX[Index<br/>structure-aware chunking]
