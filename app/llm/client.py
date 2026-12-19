@@ -11,7 +11,7 @@ Features:
   * token + cost accounting
   * bounded-concurrency async fan-out
   * deterministic offline mock provider when no API key is set
-  * Streamlit-safe semaphore recreation per event loop
+  * semaphore recreated per event loop
 """
 
 from __future__ import annotations
@@ -138,9 +138,9 @@ class LLMClient:
     def _get_semaphore(self) -> asyncio.Semaphore:
         """Create one semaphore for the current asyncio event loop.
 
-        Streamlit can rerun the script with a new event loop while retaining
-        the module-level LLM client. asyncio synchronization primitives must
-        not be reused across those loops.
+        The module-level client can outlive a loop, for example across
+        asyncio.run calls. asyncio synchronization primitives must not be
+        reused across loops.
         """
         loop = asyncio.get_running_loop()
         if self._sem is None or self._sem_loop is not loop:

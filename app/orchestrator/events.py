@@ -2,8 +2,8 @@
 
 Kept transport-agnostic on purpose: the pipeline pushes ``ProgressEvent``s into
 an asyncio.Queue, and the FastAPI layer drains that queue into SSE frames. The
-same bus is consumed synchronously by the CLI and Streamlit UI without any
-knowledge of HTTP.
+same bus is consumed synchronously by the CLI without any knowledge of
+HTTP.
 """
 
 from __future__ import annotations

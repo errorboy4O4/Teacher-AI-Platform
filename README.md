@@ -10,9 +10,8 @@ The page leads with the two committed samples (Science **PASS**, History **FAIL*
 Live runs use a free-tier key that allows roughly one chapter per day across all
 visitors, so a live run may be unavailable until the quota resets.
 
-The live demo is the Vercel app in `frontend/` and `api/`; the Streamlit app,
-`ui/streamlit_app.py`, is a separate UI for running the project locally. Both use the
-same pipeline code in `app/`.
+There are three ways in: the Vercel demo (`frontend/` and `api/`), the FastAPI gateway
+(`app/api.py`) and the CLI (`app/cli.py`). All of them use the same pipeline code in `app/`.
 
 ```
 chapter.pdf  ──►  10-stage AI pipeline  ──►  TeacherKnowledgePackage.json
@@ -56,9 +55,6 @@ cp .env.example .env          # NOTE: the app never reads .env.example
                               # edit .env and add your LLM_API_KEY
 python scripts/check_llm.py   # verifies key, lists YOUR available models
 
-# UI
-streamlit run ui/streamlit_app.py
-
 # API
 uvicorn app.api:app --reload --port 8000
 
@@ -89,13 +85,14 @@ pytest -q          # 94 tests, no network, no key
 ```mermaid
 flowchart TB
     subgraph CLIENT[" "]
-        UI[Streamlit UI]
+        DEMO[Vercel demo<br/>frontend/ + api/]
         CLI[CLI]
         HTTP[HTTP client]
     end
 
     HTTP --> GW[FastAPI gateway<br/>upload · start · SSE · download]
-    UI & CLI & GW --> ORCH{{LangGraph StateGraph<br/>10 nodes · shared PipelineState}}
+    CLI & GW --> ORCH{{LangGraph StateGraph<br/>10 nodes · shared PipelineState}}
+    DEMO -->|same stages,<br/>one step per request| P1
 
     subgraph P1["Phase 1 — Document Intelligence"]
         S1[1 · Parse<br/>route → PyMuPDF / pdfplumber] --> IDX[Index<br/>structure-aware chunking]
@@ -398,7 +395,7 @@ a paid vision/OCR parser would slot in — the seam exists, the OCR path does no
 ## Progress streaming
 
 `ProgressBus` is transport-agnostic: stages push events into an `asyncio.Queue`,
-and FastAPI drains it into SSE frames. The CLI and Streamlit consume the same
+and FastAPI drains it into SSE frames. The CLI consumes the same
 bus without any knowledge of HTTP.
 
 ```
@@ -553,7 +550,7 @@ model's daily quota is exhausted mid-run, the client walks
 | `LLM_MAX_CONCURRENCY` | `4` | Fan-out ceiling |
 | `EMBEDDING_BACKEND` | `auto` | `auto` · `api` · `local`. Without an embeddings key every setting ends up on local TF-IDF (lexical) |
 | `TOPICAL_GROUNDING_THRESHOLD` | `0.35` | Tuned for the local embedder. `FAITHFULNESS_THRESHOLD` still works as a deprecated alias |
-| `MAX_UPLOAD_MB` | `10` | Larger uploads are refused with a clear message (API: HTTP 413). Keep `maxUploadSize` in `.streamlit/config.toml` equal |
+| `MAX_UPLOAD_MB` | `10` | Larger uploads are refused with a clear message (API: HTTP 413). |
 | `MAX_DOCUMENT_WORDS` | `20000` | Checked after parsing, before any LLM call. This is the cap that bounds LLM spend; `0` disables it |
 | `TKP_ORCHESTRATOR` | `auto` | `auto` · `langgraph` · `sequential` |
 | `TKP_OFFLINE` | `0` | Force the mock provider |
@@ -574,7 +571,7 @@ pytest -q        # 94 tests, hermetic — no network, no API key
 | `test_manifest.py` | Totals on disk match the run; cost covers one run only; no USD figure without a configured price; the manifest names the models that answered |
 | `test_llm_client.py` | Mock and real caches never mix; bad keys fail fast; strong tier calls the strong model; fallbacks are attributed |
 | `test_pipeline.py` | All ten stages produce output; package round-trips its schema; teacher constraints honoured; activities fit their periods; marks add up; manifest timings; PDFs render; **progress monotonic to 100** |
-| `test_limits.py` | Size cap (UI helper and API 413, nothing left on disk); word cap trips before any LLM call |
+| `test_limits.py` | Size cap (helper and API 413, nothing left on disk); word cap trips before any LLM call |
 | `test_cross_domain.py` | Humanities chapter runs end to end; domain lenses differ |
 | `test_demo.py` | The step-by-step demo gives the same package as a local run; time budget, quota and retry; uploads, signed state, rate limits; the key is never in a response; function pins match |
 | `test_tfidf.py` | The NumPy TF-IDF used on Vercel equals scikit-learn's numbers and gives both real samples the same verdict |
@@ -588,7 +585,7 @@ settings, variables and limits are in [DEPLOY.md](DEPLOY.md). The page in `front
 shows the two committed samples first. A live run is optional and split into seven
 requests, because Hobby stops a function after 300 seconds.
 
-**Render** (`render.yaml` provided — API + UI as two services):
+**Render** (`render.yaml` provided — the API as one service):
 
 ```bash
 render blueprint launch        # set LLM_API_KEY in the dashboard
@@ -599,27 +596,6 @@ render blueprint launch        # set LLM_API_KEY in the dashboard
 ```bash
 docker build -t teacher-ai . && docker run -p 8000:8000 --env-file .env teacher-ai
 ```
-
-**Streamlit Cloud** (the full app in one free service, no separate API
-server): New app → pick the repo → main file `ui/streamlit_app.py`. Under
-*Advanced settings* choose **Python 3.12** (the pinned numpy and scipy need it) and
-paste these secrets. Streamlit exposes root-level secrets as environment variables,
-which is how the app reads them:
-
-```toml
-LLM_API_KEY = "your-key"
-LLM_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
-LLM_MODEL = "gemini-3-flash-preview"
-LLM_MAX_CONCURRENCY = "1"
-EMBEDDING_BACKEND = "local"
-```
-
-Without `LLM_BASE_URL` the app defaults to OpenRouter and a Google key will not work.
-
-The Streamlit UI calls `run_pipeline` in-process rather than looping back
-through HTTP. Streamlit Cloud gives one process; running a uvicorn server
-inside it to make loopback calls to itself would be theatre. The FastAPI
-gateway is the real integration surface and deploys separately.
 
 ---
 
@@ -641,7 +617,7 @@ progress · concurrent per-period generation · disk response cache · retry wit
 jittered backoff · **model fallback chain across providers/quota pools** ·
 embedding retry with graceful degradation to local scoring · per-stage
 token/cost accounting · JSON + 3 rendered PDFs ·
-FastAPI + Streamlit + CLI · a Vercel demo page that runs the same stages · 94 hermetic tests.
+Vercel demo page + FastAPI + CLI on the same stages · 94 hermetic tests.
 
 ### Deliberately not built
 
@@ -720,7 +696,7 @@ app/
   api.py                    FastAPI gateway (upload · start · SSE · download)
   cli.py                    command-line entry point
   config.py                 env-driven settings, no hardcoded constants
-  limits.py                 upload size cap shared by the UI and the API
+  limits.py                 upload size cap for the API
   prompts.py                role prompts · grounding contract · domain lenses
   schemas/                  Pydantic v2 contracts for every stage
     base · document · knowledge · teaching · package
@@ -752,7 +728,6 @@ app/
 api/                        Vercel function (index.py) and its own requirements
 frontend/                   demo page (Vite · React · TypeScript)
 vercel.json                 Vercel build and function settings, see DEPLOY.md
-ui/streamlit_app.py
 scripts/generate_samples.py
 scripts/build_demo_pdfs.py  renders the sample PDFs the demo page links to
 samples/                    committed sample packages

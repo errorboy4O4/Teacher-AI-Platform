@@ -74,7 +74,7 @@ rate limit by IP address, for example 30 requests in 10 minutes.
 
 ## What does not work on Hobby
 
-- **Files over 4 MB.** Vercel refuses request bodies over 4.5 MB. The local app takes 10 MB.
+- **Files over 4 MB.** Vercel refuses request bodies over 4.5 MB. The local API takes 10 MB.
 - **Chapters over about 7,000 words.** They need more than 18 model requests, and the free
   quota is 20 a day. The demo refuses them before spending any. The local limit is 20,000 words.
 - **A whole run in one request.** The slowest real run took 298 s and the limit is 300 s, so

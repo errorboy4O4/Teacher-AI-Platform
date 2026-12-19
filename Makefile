@@ -1,4 +1,4 @@
-.PHONY: install test api ui samples clean lint
+.PHONY: install test api samples clean lint
 
 install:
 	pip install -r requirements.txt
@@ -8,9 +8,6 @@ test:
 
 api:
 	uvicorn app.api:app --reload --port 8000
-
-ui:
-	streamlit run ui/streamlit_app.py
 
 samples:
 	python scripts/generate_samples.py

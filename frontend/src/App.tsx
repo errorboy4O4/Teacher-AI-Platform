@@ -62,7 +62,7 @@ export function App() {
       </main>
       <footer className="site">
         <p>
-          The full project also has a Streamlit app, a command line and a test suite.{' '}
+          The full project also has an HTTP API, a command line and a test suite.{' '}
           <a href={REPO}>Read the code on GitHub</a>
         </p>
       </footer>

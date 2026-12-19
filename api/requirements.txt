@@ -1,4 +1,4 @@
-# Runtime packages for the Vercel function only: no Streamlit, LangGraph or test tools,
+# Runtime packages for the Vercel function only: no LangGraph or test tools,
 # and no scikit-learn, which does not fit the size limit (see app/rag/tfidf.py).
 # Same pins as the root requirements.txt; tests/test_demo.py checks that.
 annotated-doc==0.0.5
