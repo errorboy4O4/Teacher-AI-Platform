@@ -10,6 +10,10 @@ The page leads with the two committed samples (Science **PASS**, History **FAIL*
 Live runs use a free-tier key that allows roughly one chapter per day across all
 visitors, so a live run may be unavailable until the quota resets.
 
+The live demo is the Vercel app in `frontend/` and `api/`; the Streamlit app,
+`ui/streamlit_app.py`, is a separate UI for running the project locally. Both use the
+same pipeline code in `app/`.
+
 ```
 chapter.pdf  ──►  10-stage AI pipeline  ──►  TeacherKnowledgePackage.json
                                              LessonPlan.pdf
