@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import os
 import time
-from collections import defaultdict, deque
+from collections import OrderedDict, defaultdict, deque
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -29,7 +29,8 @@ MAX_REQUESTS_PER_RUN = int(os.getenv("DEMO_MAX_REQUESTS_PER_RUN", "18"))
 UPLOADS_PER_HOUR = int(os.getenv("DEMO_UPLOADS_PER_HOUR", "10"))
 STEPS_PER_HOUR = int(os.getenv("DEMO_STEPS_PER_HOUR", "40"))
 ATTEMPTS_PER_STEP = 3
-_MAX_KEYS = 5000
+_MAX_KEYS = 5000                 # addresses remembered per bucket set
+_clock = time.monotonic
 
 
 class LimitHit(RuntimeError):
@@ -51,7 +52,7 @@ def seconds_to_reset() -> int:
 
 class Guards:
     def __init__(self) -> None:
-        self._hits: dict[tuple[str, str], deque[float]] = defaultdict(deque)
+        self._hits: OrderedDict[tuple[str, str], deque[float]] = OrderedDict()
         self._attempts: dict[tuple[str, str], int] = defaultdict(int)
         self._day = ""
         self._runs: set[str] = set()
@@ -64,11 +65,28 @@ class Guards:
             self._runs.clear()
             self._attempts.clear()
 
+    def _make_room(self, now: float) -> None:
+        """Forget addresses idle for an hour first, then the least recently seen.
+
+        Clearing everything here, as before, let anyone who could appear as
+        enough new addresses reset every other visitor's counters.
+        """
+        if len(self._hits) < _MAX_KEYS:
+            return
+        for key in [k for k, h in self._hits.items() if not h or now - h[-1] > 3600]:
+            del self._hits[key]
+        while len(self._hits) >= _MAX_KEYS:
+            self._hits.popitem(last=False)
+
     def check_rate(self, bucket: str, ip: str, limit: int) -> None:
-        now = time.monotonic()
-        if len(self._hits) > _MAX_KEYS:
-            self._hits.clear()
-        hits = self._hits[(bucket, ip)]
+        now = _clock()
+        key = (bucket, ip)
+        if key in self._hits:
+            self._hits.move_to_end(key)
+        else:
+            self._make_room(now)
+            self._hits[key] = deque()
+        hits = self._hits[key]
         while hits and now - hits[0] > 3600:
             hits.popleft()
         if len(hits) >= limit:

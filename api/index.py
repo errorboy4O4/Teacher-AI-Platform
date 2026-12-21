@@ -113,9 +113,15 @@ def _need_provider() -> None:
 
 
 def _ip(request: Request) -> str:
-    # Vercel overwrites this header, so a visitor cannot set it.
-    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
-    return forwarded or (request.client.host if request.client else "unknown")
+    """The visitor's address, for the rate limits.
+
+    Vercel sets x-vercel-forwarded-for to the client's public IP, and unlike
+    X-Forwarded-For a proxy placed in front of Vercel cannot overwrite it.
+    X-Forwarded-For is not read at all: wherever Vercel is not the one writing
+    it, any client can. Off Vercel (a local run) the socket's peer is used.
+    """
+    vercel = request.headers.get("x-vercel-forwarded-for", "").split(",")[0].strip()
+    return vercel or (request.client.host if request.client else "unknown")
 
 
 @app.get("/api/health")

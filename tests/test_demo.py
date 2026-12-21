@@ -333,10 +333,35 @@ def test_daily_cap_counts_runs_not_uploads_or_retries(live, stem_doc, humanities
 
 def test_uploads_are_rate_limited_per_address(client, monkeypatch):
     monkeypatch.setattr(g, "UPLOADS_PER_HOUR", 2)
-    send = lambda ip: client.post("/api/demo/read", headers={"X-Forwarded-For": ip},
+    send = lambda ip: client.post("/api/demo/read", headers={"X-Vercel-Forwarded-For": ip},
                                   files={"file": ("a.exe", b"x")}).status_code
     assert [send("1.1.1.1") for _ in range(3)] == [415, 415, 429]
     assert send("2.2.2.2") == 415
+
+
+def test_x_forwarded_for_does_not_buy_a_new_budget(client, monkeypatch):
+    monkeypatch.setattr(g, "UPLOADS_PER_HOUR", 2)
+    codes = [client.post("/api/demo/read", headers={"X-Forwarded-For": f"10.0.0.{i}"},
+                         files={"file": ("a.exe", b"x")}).status_code for i in range(3)]
+    assert codes == [415, 415, 429]
+
+
+def test_many_new_addresses_do_not_reset_a_limited_one(monkeypatch):
+    clock = [0.0]
+    monkeypatch.setattr(g, "_clock", lambda: clock[0])
+    monkeypatch.setattr(g, "_MAX_KEYS", 3)
+    guards = g.Guards()
+    guards.check_rate("read", "idle", 5)                  # seen once, then quiet for an hour
+    clock[0] = 3_700
+    guards.check_rate("read", "abuser", 1)
+    with pytest.raises(g.LimitHit):
+        guards.check_rate("read", "abuser", 1)
+    guards.check_rate("read", "a", 5)
+    guards.check_rate("read", "b", 5)                     # full: the idle address goes
+    assert ("read", "idle") not in guards._hits
+    with pytest.raises(g.LimitHit):                       # and the limit still holds
+        guards.check_rate("read", "abuser", 1)
+    assert len(guards._hits) == 3                         # one forgotten, not all
 
 
 def test_without_a_key_live_runs_are_off_not_faked(client, monkeypatch, stem_doc):
