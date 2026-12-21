@@ -8,6 +8,7 @@ import asyncio
 import json
 import re
 import time
+from datetime import timedelta
 from pathlib import Path
 from typing import Callable
 
@@ -198,7 +199,7 @@ def test_a_slow_model_is_stopped_inside_the_budget(live, monkeypatch, stem_doc):
     assert stopped.value.run.step == "understand"         # nothing was skipped
 
 
-def test_quota_mid_step_keeps_the_run_and_its_spent_tokens(live, stem_doc):
+def test_quota_mid_step_keeps_the_run_and_its_spent_tokens(live, stem_doc, monkeypatch):
     c = TestClient(index.app, headers=ORIGIN)
     body = _read(c, stem_doc).json()
     for _ in range(2):                                    # understand, plan: 3 calls
@@ -213,7 +214,14 @@ def test_quota_mid_step_keeps_the_run_and_its_spent_tokens(live, stem_doc):
     assert FakeProvider.calls == 6
     assert "used up" in c.get("/api/health").json()["unavailable"]
 
-    FakeProvider.fail_on = None                           # quota is back
+    # Until the reset, the run waits instead of calling the model to be refused.
+    r = c.post("/api/demo/step", json={"token": error["token"]})
+    assert (r.status_code, r.json()["error"]["code"]) == (429, "quota_exhausted")
+    assert FakeProvider.calls == 6
+
+    tomorrow = g._now() + timedelta(days=1)               # quota is back after the reset
+    monkeypatch.setattr(g, "_now", lambda: tomorrow)
+    FakeProvider.fail_on = None
     _, done = _finish(c, {"token": error["token"], "steps": body["steps"]})
     package = done["package"]
     assert len(package["classroom_content"]) == package["teaching_plan"]["period_count"]
@@ -277,8 +285,9 @@ def test_other_sites_are_refused(client, stem_doc):
 def test_bad_uploads_get_a_clear_answer(client, name, data, status, code):
     r = client.post("/api/demo/read", files={"file": (name, data)})
     assert (r.status_code, r.json()["error"]["code"]) == (status, code)
-    if len(data) == 5 * 20001:
-        assert "20,000 words" in r.json()["error"]["message"]
+    if len(data) == 5 * 20001:     # one figure for the length limit, the advertised one
+        message = r.json()["error"]["message"]
+        assert "about 7,000 words" in message and "20,000" not in message
 
 
 def test_a_chapter_that_cannot_fit_the_quota_is_refused_before_spending(live):
@@ -324,10 +333,35 @@ def test_daily_cap_counts_runs_not_uploads_or_retries(live, stem_doc, humanities
 
 def test_uploads_are_rate_limited_per_address(client, monkeypatch):
     monkeypatch.setattr(g, "UPLOADS_PER_HOUR", 2)
-    send = lambda ip: client.post("/api/demo/read", headers={"X-Forwarded-For": ip},
+    send = lambda ip: client.post("/api/demo/read", headers={"X-Vercel-Forwarded-For": ip},
                                   files={"file": ("a.exe", b"x")}).status_code
     assert [send("1.1.1.1") for _ in range(3)] == [415, 415, 429]
     assert send("2.2.2.2") == 415
+
+
+def test_x_forwarded_for_does_not_buy_a_new_budget(client, monkeypatch):
+    monkeypatch.setattr(g, "UPLOADS_PER_HOUR", 2)
+    codes = [client.post("/api/demo/read", headers={"X-Forwarded-For": f"10.0.0.{i}"},
+                         files={"file": ("a.exe", b"x")}).status_code for i in range(3)]
+    assert codes == [415, 415, 429]
+
+
+def test_many_new_addresses_do_not_reset_a_limited_one(monkeypatch):
+    clock = [0.0]
+    monkeypatch.setattr(g, "_clock", lambda: clock[0])
+    monkeypatch.setattr(g, "_MAX_KEYS", 3)
+    guards = g.Guards()
+    guards.check_rate("read", "idle", 5)                  # seen once, then quiet for an hour
+    clock[0] = 3_700
+    guards.check_rate("read", "abuser", 1)
+    with pytest.raises(g.LimitHit):
+        guards.check_rate("read", "abuser", 1)
+    guards.check_rate("read", "a", 5)
+    guards.check_rate("read", "b", 5)                     # full: the idle address goes
+    assert ("read", "idle") not in guards._hits
+    with pytest.raises(g.LimitHit):                       # and the limit still holds
+        guards.check_rate("read", "abuser", 1)
+    assert len(guards._hits) == 3                         # one forgotten, not all
 
 
 def test_without_a_key_live_runs_are_off_not_faked(client, monkeypatch, stem_doc):
@@ -360,3 +394,59 @@ def test_function_packages_use_the_same_pins_as_the_project():
     assert {"fastapi", "numpy", "pymupdf", "reportlab"} <= shared
     assert {n: function[n] for n in shared} == {n: project[n] for n in shared}
     assert not {"scikit-learn", "scipy"} & function.keys()
+
+
+def _token_at(c, path, step):
+    """Drive a run until ``step`` is next. Returns that step's token."""
+    body = _read(c, path).json()
+    while body["steps"][0]["id"] != step:
+        body = c.post("/api/demo/step", json={"token": body["token"]}).json()
+    return body["token"]
+
+
+def test_a_run_in_progress_pauses_when_the_quota_is_used_up(live, stem_doc, monkeypatch):
+    c = TestClient(index.app, headers=ORIGIN)
+    t = _token_at(c, stem_doc, "plan")
+    index.guards.mark_exhausted()
+    spent = FakeProvider.calls
+    r = c.post("/api/demo/step", json={"token": t})
+    assert (r.status_code, r.json()["error"]["code"]) == (429, "quota_exhausted")
+    assert r.json()["error"]["retry"] is True and int(r.headers["Retry-After"]) >= 60
+    assert FakeProvider.calls == spent                     # refused before the model
+    monkeypatch.setattr(index, "guards", g.Guards())       # the next day
+    assert c.post("/api/demo/step", json={"token": t}).status_code == 200
+
+
+def test_a_run_arriving_mid_way_counts_against_that_instance(live, stem_doc, humanities_doc,
+                                                             monkeypatch):
+    c = TestClient(index.app, headers=ORIGIN)
+    t = _token_at(c, stem_doc, "plan")
+    fresh = g.Guards()                                     # another instance, whose
+    monkeypatch.setattr(index, "guards", fresh)            # one run today is someone else's
+    assert c.post("/api/demo/step", json={"token": _read(c, humanities_doc).json()["token"]}
+                  ).status_code == 200
+    spent = FakeProvider.calls
+    r = c.post("/api/demo/step", json={"token": t})
+    assert (r.status_code, r.json()["error"]["code"]) == (429, "daily_cap")
+    assert r.json()["error"]["retry"] is True and FakeProvider.calls == spent
+
+
+def test_what_a_replayed_token_can_spend_on_one_instance(live, stem_doc, monkeypatch, tmp_path):
+    """The residual, written down: one step's calls per instance, then the cache, then 429."""
+    c = TestClient(index.app, headers=ORIGIN)
+    t = _token_at(c, stem_doc, "assess")
+    monkeypatch.setattr(index, "guards", g.Guards())       # a fresh instance:
+    monkeypatch.setattr(settings, "cache_dir", tmp_path / "fresh-cache")  # empty cache too
+    spent = []
+    for _ in range(g.ATTEMPTS_PER_STEP):
+        before = FakeProvider.calls
+        assert c.post("/api/demo/step", json={"token": t}).status_code == 200
+        spent.append(FakeProvider.calls - before)
+    assert spent[0] > 0 and spent[1:] == [0] * (g.ATTEMPTS_PER_STEP - 1)
+    r = c.post("/api/demo/step", json={"token": t})
+    assert (r.status_code, r.json()["error"]["code"]) == (429, "too_many_attempts")
+
+
+def test_health_answers_head_for_uptime_monitors(client):
+    r = client.head("/api/health")
+    assert r.status_code == 200 and r.headers["cache-control"] == "no-store"

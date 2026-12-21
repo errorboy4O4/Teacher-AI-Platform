@@ -27,7 +27,7 @@ def test_api_rejects_oversized_upload_and_keeps_nothing(monkeypatch, tmp_path):
     monkeypatch.setattr(settings, "max_upload_mb", 1)
     monkeypatch.setattr(api, "UPLOAD_DIR", tmp_path)
     big = io.BytesIO(b"x" * (2 * 1024 * 1024))
-    r = TestClient(api.app).post("/api/upload", files={"file": ("big.txt", big)})
+    r = TestClient(api.app, client=("127.0.0.1", 50000)).post("/api/upload", files={"file": ("big.txt", big)})
     assert r.status_code == 413
     assert "the limit is 1 MB" in r.json()["detail"]
     assert list(tmp_path.iterdir()) == []

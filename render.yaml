@@ -12,6 +12,9 @@ services:
         value: "3.12"
       - key: LLM_API_KEY
         sync: false
+      # Without it the gateway refuses every caller but health (only loopback is let in).
+      - key: TKP_GATEWAY_TOKEN
+        sync: false
       - key: LLM_BASE_URL
         value: https://generativelanguage.googleapis.com/v1beta/openai/
       - key: LLM_MODEL

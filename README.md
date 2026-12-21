@@ -81,7 +81,7 @@ is what makes the test suite hermetic and lets a reviewer verify the
 architecture in under a minute:
 
 ```bash
-pytest -q          # 94 tests, no network, no key
+pytest -q          # 143 tests, no network, no key
 ```
 
 ---
@@ -483,6 +483,15 @@ $3.00 out per 1M tokens, checked 2026-12-18). The run itself used the free tier.
 Upload and start are separate endpoints so the browser can open the SSE stream
 *before* work begins — otherwise the first stage's events are lost.
 
+**The gateway is local-only unless you give it a token.** Every run spends the
+model key, and the gateway has no other access control. With no
+`TKP_GATEWAY_TOKEN` set it answers only this machine (loopback), except
+`/api/health`; any other caller gets 403. To serve other machines (Docker,
+Render), set `TKP_GATEWAY_TOKEN` and send `Authorization: Bearer <token>`.
+Browsers from other sites are refused unless listed in `TKP_CORS_ORIGINS`.
+A run starts once; uploads are deleted once read, and only the last
+`TKP_MAX_RUNS` (50) finished runs and their files are kept.
+
 ```bash
 RUN=$(curl -sF "file=@chapter.pdf" localhost:8000/api/upload | jq -r .run_id)
 curl -sX POST localhost:8000/api/runs/$RUN/start \
@@ -566,7 +575,7 @@ model's daily quota is exhausted mid-run, the client walks
 ## Testing
 
 ```bash
-pytest -q        # 94 tests, hermetic — no network, no API key
+pytest -q        # 143 tests, hermetic — no network, no API key
 ```
 
 | File | Covers |
@@ -594,7 +603,7 @@ requests, because Hobby stops a function after 300 seconds.
 **Render** (`render.yaml` provided — the API as one service):
 
 ```bash
-render blueprint launch        # set LLM_API_KEY in the dashboard
+render blueprint launch        # set LLM_API_KEY and TKP_GATEWAY_TOKEN in the dashboard
 ```
 
 **Docker:**
@@ -602,6 +611,9 @@ render blueprint launch        # set LLM_API_KEY in the dashboard
 ```bash
 docker build -t teacher-ai . && docker run -p 8000:8000 --env-file .env teacher-ai
 ```
+
+Set `TKP_GATEWAY_TOKEN` in `.env` first: requests through `-p` do not arrive on
+loopback, so without a token the container answers only `/api/health`.
 
 ---
 
@@ -617,13 +629,13 @@ parse routing for PDF/DOCX/PPTX/TXT/MD · structure-aware chunking with section
 anchors · blended TF-IDF + BM25 retrieval (dense vectors optional via API) · citation traceability on every generated
 artifact · Pydantic-schema-constrained generation with a bounded self-repair
 loop · a calibrated topical grounding check (similarity, not entailment) with pedagogy
-carve-out · ~20 deterministic
+carve-out · 25 deterministic
 cross-artifact rule checks · SSE progress streaming with weighted monotonic
 progress · concurrent per-period generation · disk response cache · retry with
 jittered backoff · **model fallback chain across providers/quota pools** ·
 embedding retry with graceful degradation to local scoring · per-stage
 token/cost accounting · JSON + 3 rendered PDFs ·
-Vercel demo page + FastAPI + CLI on the same stages · 94 hermetic tests.
+Vercel demo page + FastAPI + CLI on the same stages · 143 hermetic tests.
 
 ### Deliberately not built
 
@@ -737,5 +749,5 @@ vercel.json                 Vercel build and function settings, see DEPLOY.md
 scripts/generate_samples.py
 scripts/build_demo_pdfs.py  renders the sample PDFs the demo page links to
 samples/                    committed sample packages
-tests/                      94 hermetic tests + STEM, humanities & PDF fixtures
+tests/                      143 hermetic tests + STEM, humanities & PDF fixtures
 ```

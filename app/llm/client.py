@@ -261,8 +261,11 @@ class LLMClient:
                             r = await client.post(url, headers=headers, json=payload)
 
                     if r.status_code in RETRYABLE_STATUS:
+                        # The body stays in the log: errors reach users and manifests.
+                        log.warning("provider answered %s for tag=%s: %s",
+                                    r.status_code, tag, r.text[:300])
                         raise httpx.HTTPStatusError(
-                            f"retryable status {r.status_code}: {r.text[:300]}",
+                            f"retryable status {r.status_code}",
                             request=r.request,
                             response=r,
                         )
@@ -303,9 +306,11 @@ class LLMClient:
                 except httpx.HTTPStatusError as exc:
                     status = exc.response.status_code if exc.response is not None else None
                     if status not in RETRYABLE_STATUS:
+                        if exc.response is not None:
+                            log.warning("provider answered %s for tag=%s: %s",
+                                        status, tag, exc.response.text[:500])
                         raise LLMError(
-                            f"non-retryable HTTP {status} for tag={tag!r}: "
-                            f"{exc.response.text[:500] if exc.response is not None else exc}",
+                            f"non-retryable HTTP {status} for tag={tag!r}",
                             fallbackable=False,
                         ) from exc
                     last_err = exc

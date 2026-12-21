@@ -36,7 +36,7 @@ from app.demo import steps  # noqa: E402
 from app.demo.token import InvalidToken, seal, unseal  # noqa: E402
 from app.limits import MB  # noqa: E402
 from app.orchestrator.graph import PipelineAborted  # noqa: E402
-from app.parsing.router import UnsupportedDocument  # noqa: E402
+from app.parsing.errors import TooManyWords, UnsupportedDocument  # noqa: E402
 
 log = logging.getLogger("tkp.demo.api")
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
@@ -99,18 +99,32 @@ def _mode() -> str:
     return "live" if settings.has_api_key else "off"
 
 
+def _too_long(words: str) -> str:
+    """One wording, with one figure, for every chapter the demo refuses for length."""
+    limit = steps.words_within(g.MAX_REQUESTS_PER_RUN)
+    return (f"This chapter has {words} words. The hosted demo takes chapters of up to "
+            f"about {limit:,} words, so that a run fits in its {g.MAX_REQUESTS_PER_RUN} "
+            "model requests. Try a shorter chapter.")
+
+
 def _need_provider() -> None:
     if _mode() == "off":
         raise ApiError(503, "not_configured", NOT_CONFIGURED)
 
 
 def _ip(request: Request) -> str:
-    # Vercel overwrites this header, so a visitor cannot set it.
-    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
-    return forwarded or (request.client.host if request.client else "unknown")
+    """The visitor's address, for the rate limits.
+
+    Vercel sets x-vercel-forwarded-for to the client's public IP, and unlike
+    X-Forwarded-For a proxy placed in front of Vercel cannot overwrite it.
+    X-Forwarded-For is not read at all: wherever Vercel is not the one writing
+    it, any client can. Off Vercel (a local run) the socket's peer is used.
+    """
+    vercel = request.headers.get("x-vercel-forwarded-for", "").split(",")[0].strip()
+    return vercel or (request.client.host if request.client else "unknown")
 
 
-@app.get("/api/health")
+@app.api_route("/api/health", methods=["GET", "HEAD"])
 async def health() -> dict[str, Any]:
     mode, unavailable = _mode(), None
     if mode == "off":
@@ -159,20 +173,20 @@ async def read(request: Request, file: UploadFile = File(...)) -> dict[str, Any]
         except PipelineAborted as exc:
             cause = exc.__cause__
             log.warning("could not read a %s upload: %s", suffix, type(cause).__name__)
-            raise ApiError(
-                422, "unreadable",
-                str(cause) if isinstance(cause, UnsupportedDocument) else
-                "This file could not be read. It may be damaged or password-protected.",
-            ) from exc
+            if isinstance(cause, TooManyWords):
+                message = _too_long(f"more than {cause.cap:,}" if cause.stopped_early
+                                    else f"{cause.words:,}")
+            elif isinstance(cause, UnsupportedDocument):
+                message = str(cause)
+            else:
+                message = "This file could not be read. It may be damaged or password-protected."
+            raise ApiError(422, "unreadable", message) from exc
 
-    needed = steps.estimate_requests(run.state)
-    if _mode() == "live" and needed > g.MAX_REQUESTS_PER_RUN:
-        raise ApiError(422, "over_budget",
-                       f"This chapter would need about {needed} model requests, and the demo "
-                       f"allows {g.MAX_REQUESTS_PER_RUN} per run to stay inside the model's "
-                       "daily quota. Try a shorter chapter.")
     doc = run.state.document
     assert doc is not None
+    needed = steps.estimate_requests(run.state)
+    if _mode() == "live" and needed > g.MAX_REQUESTS_PER_RUN:
+        raise ApiError(422, "over_budget", _too_long(f"{doc.metadata.word_count:,}"))
     try:
         token = seal(run.dump())
     except InvalidToken as exc:
@@ -205,6 +219,16 @@ _STOPPED = {
 }
 
 
+_PAUSED = {
+    "quota_exhausted": "Today's free model quota is used up, so this run is paused before "
+                       "its next step. The quota resets at midnight Pacific time. Keep this "
+                       "tab open and retry then: the steps before this one are kept.",
+    "daily_cap": "The demo has already used today's live run, so this run is paused before "
+                 "its next step. It resets at midnight Pacific time. Keep this tab open "
+                 "and retry then: the steps before this one are kept.",
+}
+
+
 @app.post("/api/demo/step")
 async def step(request: Request, body: StepRequest) -> dict[str, Any]:
     _need_provider()
@@ -215,7 +239,14 @@ async def step(request: Request, body: StepRequest) -> dict[str, Any]:
         raise ApiError(400, "invalid_run", str(exc)) from exc
     current = run.step
     if _mode() == "live":
-        guards.start_step(run.state.run_id, current)
+        try:
+            guards.start_step(run.state.run_id, current)
+        except g.LimitHit as exc:
+            if current == "understand" or exc.code not in _PAUSED:
+                raise
+            # Mid-run: nothing ran, so the browser keeps its token and can go on later.
+            raise ApiError(429, exc.code, _PAUSED[exc.code], retry=True,
+                           retry_after=exc.retry_after) from exc
 
     try:
         result = await steps.run_step(run)
