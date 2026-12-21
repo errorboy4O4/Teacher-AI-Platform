@@ -213,6 +213,16 @@ _STOPPED = {
 }
 
 
+_PAUSED = {
+    "quota_exhausted": "Today's free model quota is used up, so this run is paused before "
+                       "its next step. The quota resets at midnight Pacific time. Keep this "
+                       "tab open and retry then: the steps before this one are kept.",
+    "daily_cap": "The demo has already used today's live run, so this run is paused before "
+                 "its next step. It resets at midnight Pacific time. Keep this tab open "
+                 "and retry then: the steps before this one are kept.",
+}
+
+
 @app.post("/api/demo/step")
 async def step(request: Request, body: StepRequest) -> dict[str, Any]:
     _need_provider()
@@ -223,7 +233,14 @@ async def step(request: Request, body: StepRequest) -> dict[str, Any]:
         raise ApiError(400, "invalid_run", str(exc)) from exc
     current = run.step
     if _mode() == "live":
-        guards.start_step(run.state.run_id, current)
+        try:
+            guards.start_step(run.state.run_id, current)
+        except g.LimitHit as exc:
+            if current == "understand" or exc.code not in _PAUSED:
+                raise
+            # Mid-run: nothing ran, so the browser keeps its token and can go on later.
+            raise ApiError(429, exc.code, _PAUSED[exc.code], retry=True,
+                           retry_after=exc.retry_after) from exc
 
     try:
         result = await steps.run_step(run)
