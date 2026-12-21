@@ -81,7 +81,7 @@ is what makes the test suite hermetic and lets a reviewer verify the
 architecture in under a minute:
 
 ```bash
-pytest -q          # 94 tests, no network, no key
+pytest -q          # 143 tests, no network, no key
 ```
 
 ---
@@ -575,7 +575,7 @@ model's daily quota is exhausted mid-run, the client walks
 ## Testing
 
 ```bash
-pytest -q        # 94 tests, hermetic — no network, no API key
+pytest -q        # 143 tests, hermetic — no network, no API key
 ```
 
 | File | Covers |
@@ -635,7 +635,7 @@ progress · concurrent per-period generation · disk response cache · retry wit
 jittered backoff · **model fallback chain across providers/quota pools** ·
 embedding retry with graceful degradation to local scoring · per-stage
 token/cost accounting · JSON + 3 rendered PDFs ·
-Vercel demo page + FastAPI + CLI on the same stages · 94 hermetic tests.
+Vercel demo page + FastAPI + CLI on the same stages · 143 hermetic tests.
 
 ### Deliberately not built
 
@@ -749,5 +749,5 @@ vercel.json                 Vercel build and function settings, see DEPLOY.md
 scripts/generate_samples.py
 scripts/build_demo_pdfs.py  renders the sample PDFs the demo page links to
 samples/                    committed sample packages
-tests/                      94 hermetic tests + STEM, humanities & PDF fixtures
+tests/                      143 hermetic tests + STEM, humanities & PDF fixtures
 ```
