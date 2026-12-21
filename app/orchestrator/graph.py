@@ -36,6 +36,7 @@ from app.config import settings
 from app.llm import get_llm
 from app.llm.client import LLMUsage
 from app.orchestrator.events import ProgressBus
+from app.orchestrator.failures import describe_failure
 from app.orchestrator.state import PipelineState, TeachingPreferences
 from app.schemas.package import StageTiming
 from app.stages import (
@@ -87,10 +88,11 @@ async def _run_stage(
     except Exception as exc:  # noqa: BLE001
         elapsed = time.perf_counter() - t0
         log.exception("stage %s failed after %.1fs", name, elapsed)
-        bus.error(name, f"{name} failed: {exc}")
-        state.errors.append(f"{name}: {exc}")
+        reason = describe_failure(exc)
+        bus.error(name, f"{name} failed: {reason}")
+        state.errors.append(f"{name}: {reason}")
         if critical:
-            raise PipelineAborted(f"critical stage {name!r} failed: {exc}") from exc
+            raise PipelineAborted(f"critical stage {name!r} failed: {reason}") from exc
     finally:
         delta = llm.usage.delta(before)
         state.manifest.stage_timings.append(
@@ -244,7 +246,6 @@ async def run_pipeline(
     bus.done(
         "Teacher Knowledge Package ready",
         run_id=state.run_id,
-        output_dir=state.artifacts.get("package_json", ""),
         topical_grounding=state.validation.topical_grounding_score,
         passed=state.validation.passed,
         seconds=state.manifest.total_seconds,

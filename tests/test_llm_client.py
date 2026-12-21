@@ -37,9 +37,11 @@ def test_non_retryable_http_error_fails_fast(monkeypatch, tmp_path):
         post = fake_post
 
     monkeypatch.setattr("httpx.AsyncClient", FakeAsyncClient)
-    with pytest.raises(LLMError, match="non-retryable HTTP 401"):
+    with pytest.raises(LLMError, match="non-retryable HTTP 401") as caught:
         asyncio.run(client.complete(system="x", user="y", tag="test"))
     assert calls == 1
+    # The provider's reply stays in the log: errors reach manifests and HTTP clients.
+    assert "bad key" not in str(caught.value)
 
 
 class FlakyProvider:

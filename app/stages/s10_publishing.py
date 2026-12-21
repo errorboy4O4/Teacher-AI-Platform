@@ -13,6 +13,7 @@ from pathlib import Path
 
 from app.config import settings
 from app.orchestrator.events import ProgressBus
+from app.orchestrator.failures import describe_failure
 from app.orchestrator.state import PipelineState
 from app.publishing.pdf_render import render_all
 from app.schemas.package import TeacherKnowledgePackage
@@ -57,7 +58,7 @@ async def run(state: PipelineState, bus: ProgressBus) -> None:
     write_package_json(package, json_path)
     state.artifacts["package_json"] = str(json_path)
     state.artifacts["package"] = package
-    bus.tick(0.5, "TeacherKnowledgePackage.json written", path=str(json_path))
+    bus.tick(0.5, "TeacherKnowledgePackage.json written")
 
     try:
         pdfs = render_all(package, out_dir)
@@ -66,6 +67,8 @@ async def run(state: PipelineState, bus: ProgressBus) -> None:
     except Exception as exc:  # noqa: BLE001 - PDFs are a convenience, not the contract
         log.exception("PDF rendering failed")
         state.artifacts["pdfs"] = {}
-        bus.log(f"PDF rendering failed ({exc}); JSON package is still valid")
+        bus.log(f"PDF rendering failed ({describe_failure(exc)}); "
+                "JSON package is still valid")
 
-    bus.end(STAGE, f"Package written to {out_dir}", output_dir=str(out_dir))
+    # No paths in events: they reach HTTP clients. The CLI prints its own.
+    bus.end(STAGE, f"Package written, {len(state.artifacts['pdfs'])} PDFs")

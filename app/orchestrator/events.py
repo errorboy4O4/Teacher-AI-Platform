@@ -48,17 +48,26 @@ class ProgressEvent:
 
 
 class ProgressBus:
+    """Progress of one run. Each subscriber gets the whole history, then live events.
+
+    One shared queue, as before, gave each event to a single reader: a second
+    reader split the events with the first, and one arriving after the run had
+    ended waited forever for a closing event the first had already taken.
+    """
+
     def __init__(self, run_id: str) -> None:
         self.run_id = run_id
-        self.queue: asyncio.Queue[Optional[ProgressEvent]] = asyncio.Queue()
         self.history: list[ProgressEvent] = []
+        self.closed = False
+        self._subscribers: list[asyncio.Queue[Optional[ProgressEvent]]] = []
         self._completed_weight = 0
         self._current: str | None = None
 
     # -- producer side --------------------------------------------------
     def _emit(self, ev: ProgressEvent) -> None:
         self.history.append(ev)
-        self.queue.put_nowait(ev)
+        for queue in self._subscribers:
+            queue.put_nowait(ev)
 
     def _base(self, stage: str) -> int:
         return sum(STAGE_WEIGHTS[s] for s in STAGE_ORDER[: STAGE_ORDER.index(stage)]) \
@@ -94,12 +103,21 @@ class ProgressBus:
     def done(self, message: str = "Teacher Knowledge Package ready", **detail: Any) -> None:
         self._emit(ProgressEvent(stage="done", progress=100, kind="done",
                                  message=message, detail=detail))
-        self.queue.put_nowait(None)      # sentinel closes the SSE stream
+        self.closed = True
+        for queue in self._subscribers:
+            queue.put_nowait(None)       # sentinel closes each stream
 
     # -- consumer side --------------------------------------------------
     async def stream(self):
-        while True:
-            ev = await self.queue.get()
-            if ev is None:
-                break
-            yield ev
+        """Every event so far, then each new one, ending when the run is done."""
+        queue: asyncio.Queue[Optional[ProgressEvent]] = asyncio.Queue()
+        for ev in self.history:
+            queue.put_nowait(ev)
+        if self.closed:
+            queue.put_nowait(None)
+        self._subscribers.append(queue)
+        try:
+            while (ev := await queue.get()) is not None:
+                yield ev
+        finally:
+            self._subscribers.remove(queue)
