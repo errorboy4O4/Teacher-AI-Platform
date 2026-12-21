@@ -578,19 +578,23 @@ model's daily quota is exhausted mid-run, the client walks
 pytest -q        # 162 tests, hermetic — no network, no API key
 ```
 
-| File | Covers |
-|---|---|
-| `test_parsing.py` | Heading detection, equation density, stable section ids, unsupported files, **NCERT-style PDF structure preserved through both parse tiers** |
-| `test_rag.py` | Every chunk anchors to a real section; retrieval hits the right section; citations are the chunks the model saw |
-| `test_topical_grounding.py` | Grounded > fabricated by a margin; fabrications flagged; **pedagogy exempted**; mixed text split correctly; everyday words do not exempt a fact; **known limitation: inverted facts pass**; old env var and field names still load |
-| `test_manifest.py` | Totals on disk match the run; cost covers one run only; no USD figure without a configured price; the manifest names the models that answered |
-| `test_llm_client.py` | Mock and real caches never mix; bad keys fail fast; strong tier calls the strong model; fallbacks are attributed |
-| `test_pipeline.py` | All ten stages produce output; package round-trips its schema; teacher constraints honoured; activities fit their periods; marks add up; manifest timings; PDFs render; **progress monotonic to 100** |
-| `test_limits.py` | Size cap (helper and API 413, nothing left on disk); word cap trips before any LLM call |
-| `test_cross_domain.py` | Humanities chapter runs end to end; domain lenses differ |
-| `test_demo.py` | The step-by-step demo gives the same package as a local run; time budget, quota and retry; uploads, signed state, rate limits; the key is never in a response; function pins match |
-| `test_tfidf.py` | The NumPy TF-IDF used on Vercel equals scikit-learn's numbers and gives both real samples the same verdict |
-| `test_replay_store.py` | With a shared store a replayed step spends nothing on any instance; a running step is not started twice; failed steps can be retried; without a store the per-instance bound holds; an unreachable store refuses old tokens and lets fresh ones run |
+| File | Tests | Covers |
+|---|---:|---|
+| `test_parsing.py` | 5 | Heading detection, equation density, stable section ids, unsupported files, **NCERT-style PDF structure preserved through both parse tiers** |
+| `test_rag.py` | 3 | Every chunk anchors to a real section; retrieval hits the right section; citations are the chunks the model saw |
+| `test_topical_grounding.py` | 25 | Grounded > fabricated by a margin; fabrications flagged; **pedagogy exempted**; mixed text split correctly; everyday words do not exempt a fact; **known limitation: inverted facts pass**; old env var and field names still load |
+| `test_manifest.py` | 5 | Totals on disk match the run; cost covers one run only; no USD figure without a configured price; the manifest names the models that answered |
+| `test_llm_client.py` | 8 | Mock and real caches never mix; bad keys fail fast; strong tier calls the strong model; fallbacks are attributed |
+| `test_pipeline.py` | 11 | All ten stages produce output; package round-trips its schema; teacher constraints honoured; activities fit their periods; marks add up; manifest timings; PDFs render; **progress monotonic to 100** |
+| `test_limits.py` | 4 | Size cap (helper and API 413, nothing left on disk); word cap trips before any LLM call |
+| `test_office_guard.py` | 8 | DOCX and PPTX zip bombs (too many words, too much XML, too many paragraphs) refused in seconds, before parsing; ordinary Office files still parse; the demo quotes one length limit |
+| `test_text_encoding.py` | 16 | UTF-8, UTF-16, UTF-32 and Windows-1252 text read correctly, with or without a byte-order mark; binary or mixed-encoding files refused, so no replacement characters reach the model |
+| `test_cross_domain.py` | 2 | Humanities chapter runs end to end; domain lenses differ |
+| `test_demo.py` | 32 | The step-by-step demo gives the same package as a local run; time budget, quota and retry; uploads, signed state, rate limits; the key is never in a response; function pins match |
+| `test_gateway.py` | 18 | Gateway answers only this machine without a token and only bearers with one; CORS limited to localhost; a run starts once; start options bounded; every SSE subscriber gets the whole run; runs and files bounded; no server paths in errors or events |
+| `test_tfidf.py` | 6 | The NumPy TF-IDF used on Vercel equals scikit-learn's numbers and gives both real samples the same verdict |
+| `test_replay_store.py` | 19 | With a shared store a replayed step spends nothing on any instance; a running step is not started twice; failed steps can be retried; without a store the per-instance bound holds; an unreachable store refuses old tokens and lets fresh ones run |
+| **Total** | **162** | |
 
 ---
 
