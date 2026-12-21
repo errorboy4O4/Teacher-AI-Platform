@@ -277,8 +277,9 @@ def test_other_sites_are_refused(client, stem_doc):
 def test_bad_uploads_get_a_clear_answer(client, name, data, status, code):
     r = client.post("/api/demo/read", files={"file": (name, data)})
     assert (r.status_code, r.json()["error"]["code"]) == (status, code)
-    if len(data) == 5 * 20001:
-        assert "20,000 words" in r.json()["error"]["message"]
+    if len(data) == 5 * 20001:     # one figure for the length limit, the advertised one
+        message = r.json()["error"]["message"]
+        assert "about 7,000 words" in message and "20,000" not in message
 
 
 def test_a_chapter_that_cannot_fit_the_quota_is_refused_before_spending(live):

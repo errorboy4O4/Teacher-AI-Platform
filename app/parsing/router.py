@@ -22,6 +22,8 @@ import uuid
 from pathlib import Path
 
 from app.config import settings
+from app.parsing.errors import TooManyWords, UnsupportedDocument
+from app.parsing.office_guard import check_office_file
 from app.parsing.office_parser import parse_docx, parse_pptx
 from app.parsing.pdf_parser import parse_pdf
 from app.parsing.text_parser import parse_text
@@ -32,8 +34,8 @@ log = logging.getLogger("tkp.parse.router")
 SUPPORTED = {".pdf", ".docx", ".pptx", ".txt", ".md"}
 
 
-class UnsupportedDocument(ValueError):
-    pass
+__all__ = ["SUPPORTED", "TooManyWords", "UnsupportedDocument", "parse_document",
+           "profile_document"]
 
 
 def profile_document(path: Path) -> ContentProfile:
@@ -97,6 +99,9 @@ def parse_document(
             f"{suffix or 'file'} is not supported. Supported: {sorted(SUPPORTED)}"
         )
 
+    if suffix in {".docx", ".pptx"}:
+        check_office_file(path)        # before python-docx/pptx: bounds a zip bomb
+
     doc_id = doc_id or uuid.uuid4().hex[:12]
     profile: ContentProfile = (
         profile_document(path)
@@ -118,16 +123,13 @@ def parse_document(
 
     if profile == "scanned" and doc.metadata.word_count < 200:
         raise UnsupportedDocument(
-            "This looks like a scanned/image-only PDF. OCR is not implemented "
-            "in this build (documented as future work). Please upload a "
-            "text-based PDF, DOCX, PPTX or TXT."
+            "This looks like a scanned or image-only PDF. OCR is not implemented "
+            "in this build (documented as future work). Please upload a file "
+            "whose text can be selected."
         )
     if not doc.sections:
         raise UnsupportedDocument("No extractable text found in the document.")
     cap = settings.max_document_words
     if cap and doc.metadata.word_count > cap:
-        raise UnsupportedDocument(
-            f"This document has {doc.metadata.word_count:,} words; the limit is "
-            f"{cap:,} words. Please upload a single chapter rather than a whole book."
-        )
+        raise TooManyWords(doc.metadata.word_count, cap)
     return doc

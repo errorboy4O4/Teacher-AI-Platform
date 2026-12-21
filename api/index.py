@@ -36,7 +36,7 @@ from app.demo import steps  # noqa: E402
 from app.demo.token import InvalidToken, seal, unseal  # noqa: E402
 from app.limits import MB  # noqa: E402
 from app.orchestrator.graph import PipelineAborted  # noqa: E402
-from app.parsing.router import UnsupportedDocument  # noqa: E402
+from app.parsing.errors import TooManyWords, UnsupportedDocument  # noqa: E402
 
 log = logging.getLogger("tkp.demo.api")
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
@@ -99,6 +99,14 @@ def _mode() -> str:
     return "live" if settings.has_api_key else "off"
 
 
+def _too_long(words: str) -> str:
+    """One wording, with one figure, for every chapter the demo refuses for length."""
+    limit = steps.words_within(g.MAX_REQUESTS_PER_RUN)
+    return (f"This chapter has {words} words. The hosted demo takes chapters of up to "
+            f"about {limit:,} words, so that a run fits in its {g.MAX_REQUESTS_PER_RUN} "
+            "model requests. Try a shorter chapter.")
+
+
 def _need_provider() -> None:
     if _mode() == "off":
         raise ApiError(503, "not_configured", NOT_CONFIGURED)
@@ -159,20 +167,20 @@ async def read(request: Request, file: UploadFile = File(...)) -> dict[str, Any]
         except PipelineAborted as exc:
             cause = exc.__cause__
             log.warning("could not read a %s upload: %s", suffix, type(cause).__name__)
-            raise ApiError(
-                422, "unreadable",
-                str(cause) if isinstance(cause, UnsupportedDocument) else
-                "This file could not be read. It may be damaged or password-protected.",
-            ) from exc
+            if isinstance(cause, TooManyWords):
+                message = _too_long(f"more than {cause.cap:,}" if cause.stopped_early
+                                    else f"{cause.words:,}")
+            elif isinstance(cause, UnsupportedDocument):
+                message = str(cause)
+            else:
+                message = "This file could not be read. It may be damaged or password-protected."
+            raise ApiError(422, "unreadable", message) from exc
 
-    needed = steps.estimate_requests(run.state)
-    if _mode() == "live" and needed > g.MAX_REQUESTS_PER_RUN:
-        raise ApiError(422, "over_budget",
-                       f"This chapter would need about {needed} model requests, and the demo "
-                       f"allows {g.MAX_REQUESTS_PER_RUN} per run to stay inside the model's "
-                       "daily quota. Try a shorter chapter.")
     doc = run.state.document
     assert doc is not None
+    needed = steps.estimate_requests(run.state)
+    if _mode() == "live" and needed > g.MAX_REQUESTS_PER_RUN:
+        raise ApiError(422, "over_budget", _too_long(f"{doc.metadata.word_count:,}"))
     try:
         token = seal(run.dump())
     except InvalidToken as exc:
