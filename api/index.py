@@ -124,7 +124,7 @@ def _ip(request: Request) -> str:
     return vercel or (request.client.host if request.client else "unknown")
 
 
-@app.get("/api/health")
+@app.api_route("/api/health", methods=["GET", "HEAD"])
 async def health() -> dict[str, Any]:
     mode, unavailable = _mode(), None
     if mode == "off":

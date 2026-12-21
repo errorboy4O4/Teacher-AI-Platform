@@ -445,3 +445,8 @@ def test_what_a_replayed_token_can_spend_on_one_instance(live, stem_doc, monkeyp
     assert spent[0] > 0 and spent[1:] == [0] * (g.ATTEMPTS_PER_STEP - 1)
     r = c.post("/api/demo/step", json={"token": t})
     assert (r.status_code, r.json()["error"]["code"]) == (429, "too_many_attempts")
+
+
+def test_health_answers_head_for_uptime_monitors(client):
+    r = client.head("/api/health")
+    assert r.status_code == 200 and r.headers["cache-control"] == "no-store"

@@ -629,7 +629,7 @@ parse routing for PDF/DOCX/PPTX/TXT/MD · structure-aware chunking with section
 anchors · blended TF-IDF + BM25 retrieval (dense vectors optional via API) · citation traceability on every generated
 artifact · Pydantic-schema-constrained generation with a bounded self-repair
 loop · a calibrated topical grounding check (similarity, not entailment) with pedagogy
-carve-out · ~20 deterministic
+carve-out · 25 deterministic
 cross-artifact rule checks · SSE progress streaming with weighted monotonic
 progress · concurrent per-period generation · disk response cache · retry with
 jittered backoff · **model fallback chain across providers/quota pools** ·

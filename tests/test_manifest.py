@@ -56,3 +56,11 @@ def test_manifest_names_the_models_that_answered(monkeypatch):
     state = asyncio.run(run_pipeline(str(DOC)))
     run = json.loads(Path(state.artifacts["package_json"]).read_text(encoding="utf-8"))["run"]
     assert run["models_used"] == {"backup": 1} and run["model"] == "backup"
+
+
+def test_readme_states_the_real_number_of_rule_checks():
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    rules = set(re.findall(r'report\.add\(\s*"(\w+)"', (root / "app/validation/rules.py").read_text()))
+    assert f"{len(rules)} deterministic" in (root / "README.md").read_text(encoding="utf-8")
