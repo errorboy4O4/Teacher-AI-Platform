@@ -81,7 +81,7 @@ is what makes the test suite hermetic and lets a reviewer verify the
 architecture in under a minute:
 
 ```bash
-pytest -q          # 143 tests, no network, no key
+pytest -q          # 162 tests, no network, no key
 ```
 
 ---
@@ -575,21 +575,26 @@ model's daily quota is exhausted mid-run, the client walks
 ## Testing
 
 ```bash
-pytest -q        # 143 tests, hermetic — no network, no API key
+pytest -q        # 162 tests, hermetic — no network, no API key
 ```
 
-| File | Covers |
-|---|---|
-| `test_parsing.py` | Heading detection, equation density, stable section ids, unsupported files, **NCERT-style PDF structure preserved through both parse tiers** |
-| `test_rag.py` | Every chunk anchors to a real section; retrieval hits the right section; citations are the chunks the model saw |
-| `test_topical_grounding.py` | Grounded > fabricated by a margin; fabrications flagged; **pedagogy exempted**; mixed text split correctly; everyday words do not exempt a fact; **known limitation: inverted facts pass**; old env var and field names still load |
-| `test_manifest.py` | Totals on disk match the run; cost covers one run only; no USD figure without a configured price; the manifest names the models that answered |
-| `test_llm_client.py` | Mock and real caches never mix; bad keys fail fast; strong tier calls the strong model; fallbacks are attributed |
-| `test_pipeline.py` | All ten stages produce output; package round-trips its schema; teacher constraints honoured; activities fit their periods; marks add up; manifest timings; PDFs render; **progress monotonic to 100** |
-| `test_limits.py` | Size cap (helper and API 413, nothing left on disk); word cap trips before any LLM call |
-| `test_cross_domain.py` | Humanities chapter runs end to end; domain lenses differ |
-| `test_demo.py` | The step-by-step demo gives the same package as a local run; time budget, quota and retry; uploads, signed state, rate limits; the key is never in a response; function pins match |
-| `test_tfidf.py` | The NumPy TF-IDF used on Vercel equals scikit-learn's numbers and gives both real samples the same verdict |
+| File | Tests | Covers |
+|---|---:|---|
+| `test_parsing.py` | 5 | Heading detection, equation density, stable section ids, unsupported files, **NCERT-style PDF structure preserved through both parse tiers** |
+| `test_rag.py` | 3 | Every chunk anchors to a real section; retrieval hits the right section; citations are the chunks the model saw |
+| `test_topical_grounding.py` | 25 | Grounded > fabricated by a margin; fabrications flagged; **pedagogy exempted**; mixed text split correctly; everyday words do not exempt a fact; **known limitation: inverted facts pass**; old env var and field names still load |
+| `test_manifest.py` | 5 | Totals on disk match the run; cost covers one run only; no USD figure without a configured price; the manifest names the models that answered |
+| `test_llm_client.py` | 8 | Mock and real caches never mix; bad keys fail fast; strong tier calls the strong model; fallbacks are attributed |
+| `test_pipeline.py` | 11 | All ten stages produce output; package round-trips its schema; teacher constraints honoured; activities fit their periods; marks add up; manifest timings; PDFs render; **progress monotonic to 100** |
+| `test_limits.py` | 4 | Size cap (helper and API 413, nothing left on disk); word cap trips before any LLM call |
+| `test_office_guard.py` | 8 | DOCX and PPTX zip bombs (too many words, too much XML, too many paragraphs) refused in seconds, before parsing; ordinary Office files still parse; the demo quotes one length limit |
+| `test_text_encoding.py` | 16 | UTF-8, UTF-16, UTF-32 and Windows-1252 text read correctly, with or without a byte-order mark; binary or mixed-encoding files refused, so no replacement characters reach the model |
+| `test_cross_domain.py` | 2 | Humanities chapter runs end to end; domain lenses differ |
+| `test_demo.py` | 32 | The step-by-step demo gives the same package as a local run; time budget, quota and retry; uploads, signed state, rate limits; the key is never in a response; function pins match |
+| `test_gateway.py` | 18 | Gateway answers only this machine without a token and only bearers with one; CORS limited to localhost; a run starts once; start options bounded; every SSE subscriber gets the whole run; runs and files bounded; no server paths in errors or events |
+| `test_tfidf.py` | 6 | The NumPy TF-IDF used on Vercel equals scikit-learn's numbers and gives both real samples the same verdict |
+| `test_replay_store.py` | 19 | With a shared store a replayed step spends nothing on any instance; a running step is not started twice; failed steps can be retried; without a store the per-instance bound holds; an unreachable store refuses old tokens and lets fresh ones run |
+| **Total** | **162** | |
 
 ---
 
@@ -599,6 +604,41 @@ pytest -q        # 143 tests, hermetic — no network, no API key
 settings, variables and limits are in [DEPLOY.md](DEPLOY.md). The page in `frontend/`
 shows the two committed samples first. A live run is optional and split into seven
 requests, because Hobby stops a function after 300 seconds.
+
+**Replayed steps.** A live run travels between those requests as a signed token, and
+the function keeps nothing of its own. With the optional shared step store below,
+each step of a run is claimed once across every instance: a replayed or duplicated
+token gets the stored answer back and spends no model request, and a step that
+failed can still be retried. Without the store, protection is per instance: an
+earlier token can spend one step's model requests again on each instance that has
+not seen the run, and Vercel starts more instances under load. If the store is set
+but does not answer, tokens issued in the last 15 minutes run with per-instance
+protection (a visitor's own run always sends fresh ones), and older tokens are asked
+to retry later. `/api/health` reports `"replay_protection": "shared"` or
+`"per-instance"`.
+
+**Shared step store (optional, free).** Upstash Redis, reached over its REST API:
+
+1. Sign in or sign up at <https://console.upstash.com>.
+2. On the **Redis** tab, click **+ Create Database**. Name it (for example
+   `teacher-ai-demo`) and choose the primary region **US East (N. Virginia)**, the
+   closest to Vercel's default function region `iad1` (Washington, D.C.). Add no read
+   regions. Click **Next**, choose the **Free** plan, and create it.
+3. On the database page, open **Connect** and the **REST** tab. Copy
+   `UPSTASH_REDIS_REST_URL` (the HTTPS endpoint) and `UPSTASH_REDIS_REST_TOKEN` (the
+   token, not the read-only one: the demo writes).
+4. In Vercel, open the project, then **Settings → Environment Variables**. Add both
+   names with those values for **Production** only, as with the model key, and mark
+   the token **Sensitive**. Save.
+5. Redeploy (**Deployments**, the latest one, **Redeploy**): variables reach new
+   deployments only.
+6. Check `https://YOUR-PROJECT.vercel.app/api/health`: it should show
+   `"replay_protection":"shared"`. `"per-instance"` means a variable is missing in
+   Production or the deployment predates it.
+
+Connecting Upstash through the Vercel Marketplace instead sets `KV_REST_API_URL` and
+`KV_REST_API_TOKEN`; the demo reads those too. The free plan's 500,000 commands a
+month are far more than the demo needs: about two per step, so 16 a run.
 
 **Render** (`render.yaml` provided — the API as one service):
 
@@ -635,7 +675,7 @@ progress · concurrent per-period generation · disk response cache · retry wit
 jittered backoff · **model fallback chain across providers/quota pools** ·
 embedding retry with graceful degradation to local scoring · per-stage
 token/cost accounting · JSON + 3 rendered PDFs ·
-Vercel demo page + FastAPI + CLI on the same stages · 143 hermetic tests.
+Vercel demo page + FastAPI + CLI on the same stages · 162 hermetic tests.
 
 ### Deliberately not built
 
@@ -749,5 +789,5 @@ vercel.json                 Vercel build and function settings, see DEPLOY.md
 scripts/generate_samples.py
 scripts/build_demo_pdfs.py  renders the sample PDFs the demo page links to
 samples/                    committed sample packages
-tests/                      143 hermetic tests + STEM, humanities & PDF fixtures
+tests/                      162 hermetic tests + STEM, humanities & PDF fixtures
 ```
