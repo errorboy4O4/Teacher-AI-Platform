@@ -7,7 +7,7 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 300,
-      "excludeFiles": "{frontend,tests,samples,scripts,outputs,uploads,.devcontainer}/**"
+      "excludeFiles": "{frontend,tests,samples,scripts,docs,outputs,uploads,.devcontainer}/**"
     }
   },
   "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index" }],
