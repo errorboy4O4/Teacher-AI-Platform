@@ -483,6 +483,15 @@ $3.00 out per 1M tokens, checked 2026-12-18). The run itself used the free tier.
 Upload and start are separate endpoints so the browser can open the SSE stream
 *before* work begins — otherwise the first stage's events are lost.
 
+**The gateway is local-only unless you give it a token.** Every run spends the
+model key, and the gateway has no other access control. With no
+`TKP_GATEWAY_TOKEN` set it answers only this machine (loopback), except
+`/api/health`; any other caller gets 403. To serve other machines (Docker,
+Render), set `TKP_GATEWAY_TOKEN` and send `Authorization: Bearer <token>`.
+Browsers from other sites are refused unless listed in `TKP_CORS_ORIGINS`.
+A run starts once; uploads are deleted once read, and only the last
+`TKP_MAX_RUNS` (50) finished runs and their files are kept.
+
 ```bash
 RUN=$(curl -sF "file=@chapter.pdf" localhost:8000/api/upload | jq -r .run_id)
 curl -sX POST localhost:8000/api/runs/$RUN/start \
@@ -594,7 +603,7 @@ requests, because Hobby stops a function after 300 seconds.
 **Render** (`render.yaml` provided — the API as one service):
 
 ```bash
-render blueprint launch        # set LLM_API_KEY in the dashboard
+render blueprint launch        # set LLM_API_KEY and TKP_GATEWAY_TOKEN in the dashboard
 ```
 
 **Docker:**
@@ -602,6 +611,9 @@ render blueprint launch        # set LLM_API_KEY in the dashboard
 ```bash
 docker build -t teacher-ai . && docker run -p 8000:8000 --env-file .env teacher-ai
 ```
+
+Set `TKP_GATEWAY_TOKEN` in `.env` first: requests through `-p` do not arrive on
+loopback, so without a token the container answers only `/api/health`.
 
 ---
 
