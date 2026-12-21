@@ -32,8 +32,9 @@ from pydantic import BaseModel  # noqa: E402
 
 from app.config import settings  # noqa: E402
 from app.demo import guards as g  # noqa: E402
+from app.demo import ledger  # noqa: E402
 from app.demo import steps  # noqa: E402
-from app.demo.token import InvalidToken, seal, unseal  # noqa: E402
+from app.demo.token import InvalidToken, seal, unseal_with_age  # noqa: E402
 from app.limits import MB  # noqa: E402
 from app.orchestrator.graph import PipelineAborted  # noqa: E402
 from app.parsing.errors import TooManyWords, UnsupportedDocument  # noqa: E402
@@ -49,6 +50,8 @@ NOT_CONFIGURED = "Live runs are switched off on this deployment: no model key is
 
 app = FastAPI(title="Teacher AI Platform demo", docs_url=None, redoc_url=None, openapi_url=None)
 guards = g.Guards()
+# Shared record of finished steps, when Upstash is configured (see app.demo.ledger).
+store: ledger.Store | None = ledger.from_env()
 
 
 class ApiError(Exception):
@@ -144,6 +147,8 @@ async def health() -> dict[str, Any]:
             "formats": FORMATS, "periods": steps.MAX_PERIODS, "runs_per_day": g.DAILY_RUNS,
         },
         "topical_grounding_threshold": settings.topical_grounding_threshold,
+        # Whether a replayed step is stopped across instances, or per instance only.
+        "replay_protection": "shared" if store is not None else "per-instance",
     }
 
 
@@ -229,19 +234,41 @@ _PAUSED = {
 }
 
 
+STEP_RUNNING = ("This step is already running for this run, perhaps in another tab. "
+                "Wait a few seconds, then retry.")
+STEP_DONE = ("This step has already run. Continue in the tab that ran it, or upload "
+             "the chapter again for a new run.")
+STORE_DOWN = ("The demo cannot check this run's progress right now, so it will not risk "
+              "running a step twice. Retry in a minute.")
+
+
 @app.post("/api/demo/step")
 async def step(request: Request, body: StepRequest) -> dict[str, Any]:
     _need_provider()
     guards.check_rate("step", _ip(request), g.STEPS_PER_HOUR)
     try:
-        run = steps.DemoRun.load(unseal(body.token))
+        data, age = unseal_with_age(body.token)
+        run = steps.DemoRun.load(data)
     except InvalidToken as exc:
         raise ApiError(400, "invalid_run", str(exc)) from exc
     current = run.step
+    claim = None
     if _mode() == "live":
+        claim = await ledger.begin(store, run.state.run_id, current, token_age=age)
+        if claim.outcome == "done":
+            if claim.response is not None:
+                log.info("step %s of run %s replayed from the store", current,
+                         run.state.run_id)
+                return claim.response
+            raise ApiError(409, "step_done", STEP_DONE)
+        if claim.outcome == "running":
+            raise ApiError(409, "step_running", STEP_RUNNING, retry=True, retry_after=15)
+        if claim.outcome == "unavailable":
+            raise ApiError(503, "store_unavailable", STORE_DOWN, retry=True, retry_after=60)
         try:
             guards.start_step(run.state.run_id, current)
         except g.LimitHit as exc:
+            await ledger.abandon(store, claim)
             if current == "understand" or exc.code not in _PAUSED:
                 raise
             # Mid-run: nothing ran, so the browser keeps its token and can go on later.
@@ -251,6 +278,7 @@ async def step(request: Request, body: StepRequest) -> dict[str, Any]:
     try:
         result = await steps.run_step(run)
     except steps.StepStopped as exc:
+        await ledger.abandon(store, claim)
         log.warning("step %s stopped: %s", current, exc.reason)
         if exc.reason == "daily_quota":
             guards.mark_exhausted()
@@ -258,7 +286,15 @@ async def step(request: Request, body: StepRequest) -> dict[str, Any]:
         wait = {"daily_quota": g.seconds_to_reset(), "rate_limit": 60}.get(exc.reason)
         raise ApiError(status, code, message, retry=True, retry_after=wait,
                        token=seal(exc.run.dump())) from exc
+    except BaseException:
+        await ledger.abandon(store, claim)
+        raise
 
     if result is not None:
-        return {"done": True, **result}
-    return {"done": False, "token": seal(run.dump()), "steps": steps.remaining_steps(run)}
+        response = {"done": True, **result}
+    else:
+        response = {"done": False, "token": seal(run.dump()),
+                    "steps": steps.remaining_steps(run)}
+    if claim is not None:
+        await ledger.finish(store, claim, response)
+    return response

@@ -48,10 +48,16 @@ def seal(data: dict[str, Any]) -> str:
 
 
 def unseal(token: str) -> dict[str, Any]:
+    return unseal_with_age(token)[0]
+
+
+def unseal_with_age(token: str) -> tuple[dict[str, Any], float]:
+    """The run, and how many seconds ago this server issued the token."""
     body, _, signature = token.rpartition(".")
     if not body or not hmac.compare_digest(_sign(body).encode(), signature.encode()):
         raise InvalidToken("This run could not be verified. Please start again.")
     data = json.loads(gzip.decompress(base64.urlsafe_b64decode(body)))
-    if data["v"] != VERSION or time.time() - data["iat"] > MAX_AGE_SECONDS:
+    age = time.time() - data["iat"]
+    if data["v"] != VERSION or age > MAX_AGE_SECONDS:
         raise InvalidToken("This run has expired. Please start again.")
-    return data["run"]
+    return data["run"], age
