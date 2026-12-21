@@ -4,13 +4,13 @@ Counters live in this process. Vercel can run several instances and recycles idl
 ones, so a determined visitor can get past them: they stop accidents and casual
 abuse. The provider's own quota is the real ceiling.
 
-What a replayed step token can still do: the token is the run's whole state,
-signed, and nothing about it is stored. An earlier token is therefore a valid run
+What a replayed step token can do here: the token is the run's whole state,
+signed. Without a shared store (app.demo.ledger), an earlier token is a valid run
 on any instance that has not seen that run. Each such instance allows that run
 ATTEMPTS_PER_STEP tries of each step, of which only the first calls the model
 (the response cache answers the rest), and counts it as its one run of the day.
-Stopping replays across instances needs state shared between them, such as a
-key-value store, which this deployment does not have.
+With the store configured, a step that has run is answered from the store on every
+instance, and these counters only bound what reaches it.
 """
 
 from __future__ import annotations

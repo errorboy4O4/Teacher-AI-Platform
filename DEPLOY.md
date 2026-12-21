@@ -40,6 +40,7 @@ spend the quota, and mark the key as **Sensitive**.
 | `DEMO_MAX_REQUESTS_PER_RUN` | model requests one run may need, default `18` | no |
 | `DEMO_UPLOADS_PER_HOUR`, `DEMO_STEPS_PER_HOUR` | per visitor, defaults `10` and `40` | no |
 | `DEMO_STEP_BUDGET_SECONDS` | stop a step after this long, default `240` | no |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | a free Upstash Redis database, see README → Deployment | no, but stops replayed steps spending again |
 
 Without `LLM_API_KEY` the site still works: the samples are there and the live section
 says it is switched off. A change to a variable takes effect at the next deployment.
@@ -54,6 +55,7 @@ curl.exe https://YOUR-PROJECT.vercel.app/api/health
 ```
 
 Expect `"status":"ok"`, `"mode":"live"` and your model's name. The key never appears.
+With the Upstash variables set, expect `"replay_protection":"shared"` too.
 
 - `"mode":"off"`: `LLM_API_KEY` is missing in Production, or you have not redeployed since adding it.
 - An HTML page or a 404: Root Directory is not the repository root.
@@ -67,7 +69,9 @@ Then open the page and:
 ## 4. Optional: a limit that covers every instance
 
 The per-visitor and daily limits are kept in the function's memory. Vercel may run
-several instances or restart one, so treat them as a guard against accidents. Google's
+several instances or restart one, so treat them as a guard against accidents. The
+Upstash store above shares one thing between instances, which steps have run, so a
+replayed step does not spend twice; it does not share these counters. Google's
 daily quota is the hard limit. For a shared limit, add the one rate-limiting rule that
 Hobby includes: Firewall → Configure → New Rule, request path starts with `/api/demo/`,
 rate limit by IP address, for example 30 requests in 10 minutes.
