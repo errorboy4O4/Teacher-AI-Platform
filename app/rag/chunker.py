@@ -31,6 +31,9 @@ class Chunk:
 
 
 def _split_words(text: str, target: int, overlap: int) -> list[str]:
+    if target <= 0:
+        raise ValueError("Chunk size must be positive.")
+    overlap = max(0, min(overlap, target - 1))
     words = text.split()
     if len(words) <= target:
         return [text] if words else []
@@ -38,7 +41,7 @@ def _split_words(text: str, target: int, overlap: int) -> list[str]:
     step = max(1, target - overlap)
     for start in range(0, len(words), step):
         piece = words[start : start + target]
-        if len(piece) < max(30, overlap) and out:
+        if len(piece) < min(30, target) and out:
             out[-1] = out[-1] + " " + " ".join(piece[overlap:])
             break
         out.append(" ".join(piece))

@@ -18,12 +18,24 @@ from app.schemas.package import Citation
 
 
 class Retriever:
-    def __init__(self, doc: ParsedDocument) -> None:
+    def __init__(self, doc: ParsedDocument, *, defer_index: bool = False) -> None:
         self.doc = doc
         self.chunks: list[Chunk] = chunk_document(doc)
         self.embedder = get_embedder()
-        self.store = VectorStore(self.embedder)
-        self.store.add(self.chunks)
+        self._store: VectorStore | None = None
+        if not defer_index:
+            self._build_index()
+
+    def _build_index(self) -> VectorStore:
+        # A failed fit should not leave a half-built store for the next query.
+        store = VectorStore(self.embedder)
+        store.add(self.chunks)
+        self._store = store
+        return store
+
+    @property
+    def store(self) -> VectorStore:
+        return self._store if self._store is not None else self._build_index()
 
     # ------------------------------------------------------------------
     @property
@@ -98,7 +110,9 @@ class Retriever:
                     page=c.page, quote=c.snippet(160), relevance=1.0,
                 )
             )
-        truncated = used < sum(len(c.text) for c in self.chunks)
-        if truncated:
-            parts.append("[... document truncated to fit the context budget ...]")
-        return "\n\n".join(parts), cites
+        text = "\n\n".join(parts)
+        if len(cites) < len(self.chunks):
+            notice = ("\n\n" if text else "") + "[... document truncated to fit the context budget ...]"
+            if len(text) + len(notice) <= max_chars:
+                text += notice
+        return text, cites

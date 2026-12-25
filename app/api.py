@@ -96,7 +96,7 @@ app.add_middleware(
 class StartRequest(BaseModel):
     declared_profile: ContentProfile | Literal["not_sure"] = "unknown"
     grade_override: Optional[str] = Field(None, max_length=40)
-    period_length_minutes: Optional[int] = Field(None, ge=10, le=180)
+    period_length_minutes: Optional[int] = Field(None, ge=15, le=120)
     max_periods: Optional[int] = Field(None, ge=1, le=20)
     teaching_style: Optional[str] = Field(None, max_length=80)
     class_size: Optional[int] = Field(None, ge=1, le=500)

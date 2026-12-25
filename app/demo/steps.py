@@ -222,8 +222,10 @@ async def run_step(run: DemoRun) -> dict[str, Any] | None:
     state = run.state
     assert state.document is not None
     t0 = time.perf_counter()
-    # Deterministic for a given document, and cheaper to rebuild than to ship.
-    state.retriever = Retriever(state.document)
+    # Planning uses the knowledge base alone. Extraction reads ordered chunks.
+    # Fit the search index only when a step actually asks for ranked sources.
+    state.retriever = (None if run.step == "plan"
+                       else Retriever(state.document, defer_index=True))
 
     llm = LLMClient()
     llm.deadline = time.monotonic() + STEP_BUDGET_SECONDS

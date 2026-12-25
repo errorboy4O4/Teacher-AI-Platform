@@ -17,7 +17,7 @@ def run_rule_checks(state: PipelineState, report: ValidationReport) -> None:
     plan = state.plan
 
     # ---- completeness ------------------------------------------------
-    if not kb or not kb.learning_objectives:
+    if not kb or not any(o.strip() for o in kb.learning_objectives):
         report.add("objectives_present", "error",
                    "No learning objectives were extracted.")
     if not kb or not kb.concepts:

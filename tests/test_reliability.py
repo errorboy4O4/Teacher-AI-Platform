@@ -64,6 +64,8 @@ def test_context_and_citations_fit_budget(stem_doc):
     retriever = Retriever(parse_document(stem_doc))
     for limit in [0, 20, 200, 500, 9000]:
         text, cites = retriever.context_block("respiration", max_chars=limit)
+        ordered, sources = retriever.whole_document_context(max_chars=limit)
+        assert len(ordered) <= limit and all(c.chunk_id in ordered for c in sources)
         assert len(text) <= limit
         assert all(c.chunk_id in text and c.quote in " ".join(text.split()) for c in cites)
     assert [c.chunk_id for c in retriever.source_citations()] == [
@@ -118,3 +120,70 @@ def test_cancelled_upload_cleans_partial_file(one_slot):
     with pytest.raises(asyncio.CancelledError):
         asyncio.run(api.upload(upload))
     assert not list(one_slot.iterdir())
+
+
+def test_small_chunks_do_not_lose_words():
+    words = list(map(str, range(20)))
+    chunks = _split_words(" ".join(words), 4, 0)
+    assert " ".join(chunks).split() == words
+
+
+def test_ordered_sources_skip_index_until_first_search(stem_doc):
+    retriever = Retriever(parse_document(stem_doc), defer_index=True)
+    assert retriever.source_citations()
+    assert retriever._store is None
+    assert retriever.retrieve("respiration")
+    index = retriever.store
+    assert retriever.retrieve("nutrition")
+    assert retriever.store is index
+
+
+def test_gateway_period_bounds_match_published_schema():
+    from pydantic import ValidationError
+
+    for value in (14, 121):
+        with pytest.raises(ValidationError):
+            api.StartRequest(period_length_minutes=value)
+    for value in (15, 120):
+        assert api.StartRequest(period_length_minutes=value).period_length_minutes == value
+
+
+def test_invalid_mcq_and_blank_objective_are_not_credited():
+    from app.schemas.knowledge import KnowledgeBase
+    from app.schemas.teaching import AssessmentItem, Period, TeachingPlan
+    from app.validation.rules import run_rule_checks
+
+    state = PipelineState()
+    state.knowledge = KnowledgeBase(learning_objectives=["Compare the two processes"])
+    state.plan = TeachingPlan(period_count=1, default_period_minutes=40, periods=[
+        Period(period_number=1, duration_minutes=40, title="Lesson", objectives=[" "])])
+    state.assessment.items = [AssessmentItem(
+        item_id="q1", question=" ", marks=-3, item_type="mcq",
+        options=["one", "two", "three"], answer_key="D")]
+    state.assessment.total_marks = -3
+    run_rule_checks(state, state.validation)
+    assert state.validation.coverage["objectives"] == 0
+    errors = {i.check for i in state.validation.issues if i.severity == "error"}
+    assert {"graded_item", "answer_key"} <= errors
+
+
+def test_embedding_outage_after_corpus_uses_local_scoring(stem_doc, monkeypatch):
+    from unittest.mock import Mock
+
+    from app.schemas.knowledge import KnowledgeBase
+    from app.schemas.teaching import AssessmentItem
+    from app.stages import s09_validation
+
+    state = PipelineState()
+    state.knowledge = KnowledgeBase()
+    state.retriever = Retriever(parse_document(stem_doc))
+    state.retriever.embedder = Mock()
+    state.retriever.embedder.encode.side_effect = [object(), RuntimeError("provider down")]
+    state.assessment.items = [AssessmentItem(
+        item_id="q1", question="What is respiration?", item_type="short_answer",
+        answer_key="The process of respiration releases energy from food in cells.")]
+    monkeypatch.setattr(s09_validation, "run_rule_checks", lambda *_: None)
+    asyncio.run(s09_validation.run(state, ProgressBus(state.run_id)))
+    assert state.retriever.embedder.encode.call_count == 2
+    assert state.validation.coverage["claims_checked"] >= 1
+    assert any("local TF-IDF" in i.message for i in state.validation.issues)
