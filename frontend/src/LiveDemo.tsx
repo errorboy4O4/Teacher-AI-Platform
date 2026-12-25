@@ -49,6 +49,16 @@ function stepName(step: Step): string {
   }[step.id]!
 }
 
+// A used-up daily quota can mean hours, which nobody reads in seconds.
+function waitText(ms: number): string {
+  const seconds = Math.ceil(ms / 1000)
+  if (seconds < 120) return `${seconds}s`
+  const minutes = Math.ceil(seconds / 60)
+  if (minutes < 60) return `${minutes} min`
+  const rest = minutes % 60
+  return `${Math.floor(minutes / 60)} h${rest ? ` ${rest} min` : ''}`
+}
+
 function RetryButton({ retryAt, onRetry }: { retryAt: number; onRetry: () => void }) {
   const [now, setNow] = useState(Date.now)
   const waiting = retryAt > now
@@ -59,7 +69,7 @@ function RetryButton({ retryAt, onRetry }: { retryAt: number; onRetry: () => voi
   }, [waiting])
   return (
     <button type="button" className="button primary" onClick={onRetry} disabled={waiting}>
-      {waiting ? `Retry in ${Math.ceil((retryAt - now) / 1000)}s` : 'Retry this step'}
+      {waiting ? `Retry in ${waitText(retryAt - now)}` : 'Retry this step'}
     </button>
   )
 }

@@ -48,6 +48,12 @@ def test_embedded_fence_keeps_outer_object():
     assert extract_json(json.dumps(json.dumps(lesson))) == lesson
 
 
+def test_object_wrapped_in_a_list_is_accepted():
+    assert extract_json('[{"title": "Lesson"}]') == {"title": "Lesson"}
+    with pytest.raises(ValueError):
+        extract_json('[{"title": "One"}, {"title": "Two"}]')
+
+
 def test_last_chunk_never_repeats_its_own_tail():
     words = list(map(str, range(370)))
     assert _split_words(" ".join(words), 220, 40)[-1].split() == words[180:]

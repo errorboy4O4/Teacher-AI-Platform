@@ -23,6 +23,8 @@ def check_sample(page, index):
             select = panel.locator("select")
             select.select_option(index=1)
             expect(select).to_have_value("2")
+            label = panel.locator(".field label")
+            assert label.bounding_box()["height"] < 40, "the Period label wraps"
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
     page.keyboard.press("ArrowRight")
     expect(page.get_by_role("tab", name="Lesson plan")).to_be_focused()
@@ -61,6 +63,12 @@ def check_retry(page):
     page.get_by_role("button", name="Retry this step").click()
     expect(page.get_by_text("The host stopped", exact=False)).to_be_visible()
     assert sent == ["checkpoint", "checkpoint"]
+    page.unroute("**/api/demo/step")
+    page.route("**/api/demo/step", lambda route: route.fulfill(
+        status=429, headers={"Retry-After": "61320"}, json={
+            "error": {"message": "Quota used up", "retry": True, "code": "quota_exhausted"}}))
+    page.get_by_role("button", name="Retry this step").click()
+    expect(page.get_by_role("button", name="Retry in 17 h 2 min")).to_be_disabled()
 
 
 with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory="dist")) as server:

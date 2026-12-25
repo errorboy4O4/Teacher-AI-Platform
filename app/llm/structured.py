@@ -66,6 +66,10 @@ def extract_json(raw: str) -> dict[str, Any]:
         except json.JSONDecodeError:
             parsed = json.loads(repair_json(parsed))
 
+    # Others wrap the one object in a list.
+    if isinstance(parsed, list) and len(parsed) == 1:
+        parsed = parsed[0]
+
     if not isinstance(parsed, dict):
         raise ValueError("model response is not a JSON object")
 
