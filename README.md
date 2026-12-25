@@ -10,10 +10,10 @@ The page leads with the two committed samples (Science **PASS**, History **FAIL*
 Live runs use a free-tier key that allows roughly one chapter per day across all
 visitors, so a live run may be unavailable until the quota resets.
 
-![The demo page: the two samples, then a chapter uploaded and run step by step](docs/demo.gif)
+![The demo page: a sample's activities and learning gaps, then a chapter uploaded and run step by step](docs/demo.gif)
 
-*Recorded on a local copy in mock mode, so no model was called and the generated text
-is placeholder. The steps, checks and files are the real code path. For real output,
+*Recorded on a local copy. The Science sample is real output. The uploaded chapter ran in
+mock mode, so no model was called and its text is placeholder. The steps, checks and files are the real code path. For real output,
 open the two samples or use the [live demo](https://teacher-ai-platform-ten.vercel.app/).*
 
 There are three ways in: the Vercel demo (`frontend/` and `api/`), the FastAPI gateway
