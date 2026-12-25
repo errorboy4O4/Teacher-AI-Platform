@@ -7,6 +7,7 @@ export class ApiError extends Error {
     readonly retry: boolean,
     /** Run state that already includes what the failed attempt used. */
     readonly token?: string,
+    readonly retryAt = 0,
   ) {
     super(message)
   }
@@ -21,9 +22,12 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   }
   const body = await response.json().catch(() => null)
   if (response.ok && body) return body as T
-  if (body?.error) {
+  if (typeof body?.error?.message === 'string' && body.error.message.trim()
+      && typeof body.error.code === 'string' && typeof body.error.retry === 'boolean') {
     const { message, code, retry, token } = body.error
-    throw new ApiError(message, code, retry, token)
+    const delay = Number(response.headers.get('Retry-After'))
+    const retryAt = Number.isFinite(delay) && delay > 0 ? Date.now() + delay * 1000 : 0
+    throw new ApiError(message, code, retry, typeof token === 'string' ? token : undefined, retryAt)
   }
   // The host answered instead of the app: its own size limit, timeout or crash page.
   if (response.status === 413) {

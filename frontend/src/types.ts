@@ -50,6 +50,29 @@ export interface Package {
     exit_ticket: string
     homework: string
   }[]
+  activities: {
+    activities: {
+      activity_id: string
+      period_number: number
+      title: string
+      duration_minutes: number
+      materials_needed: string[]
+      teacher_instructions: string[]
+      student_task: string
+      low_resource_variant?: string | null
+      success_criteria: string[]
+    }[]
+  }
+  gap_analysis: {
+    gaps: {
+      gap_id: string
+      misconception: string
+      diagnostic_question: string
+      diagnostic_answer: string
+      remedial_action: string
+      remediation_time_minutes: number
+    }[]
+  }
   assessment: {
     title: string
     total_marks: number

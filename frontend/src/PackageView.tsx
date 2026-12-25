@@ -2,7 +2,7 @@ import { useId, useState, type KeyboardEvent } from 'react'
 import { Marked } from './Marked'
 import type { Package } from './types'
 
-const TABS = ['Lesson plan', 'Lessons', 'Assessment', 'Weak claims', 'Run record'] as const
+const TABS = ['Lesson plan', 'Lessons', 'Activities', 'Assessment', 'Learning gaps', 'Weak claims', 'Run record'] as const
 type Tab = (typeof TABS)[number]
 
 // "period_2.teacher_script" -> "Period 2, teacher script"
@@ -14,14 +14,16 @@ const place = (location: string) => {
 export function PackageView({ pkg }: { pkg: Package }) {
   const [tab, setTab] = useState<Tab>('Lesson plan')
   const id = useId()
+  const tabId = (name: Tab) => `${id}-tab-${TABS.indexOf(name)}`
 
   function onKeyDown(event: KeyboardEvent) {
     const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
-    if (!move) return
+    if (!move && event.key !== 'Home' && event.key !== 'End') return
     event.preventDefault()
-    const next = TABS[(TABS.indexOf(tab) + move + TABS.length) % TABS.length]
+    const next = event.key === 'Home' ? TABS[0] : event.key === 'End' ? TABS[TABS.length - 1]
+      : TABS[(TABS.indexOf(tab) + (move ?? 0) + TABS.length) % TABS.length]
     setTab(next)
-    document.getElementById(`${id}-${next}`)?.focus()
+    document.getElementById(tabId(next))?.focus()
   }
 
   return (
@@ -30,7 +32,7 @@ export function PackageView({ pkg }: { pkg: Package }) {
         {TABS.map((name) => (
           <button
             key={name}
-            id={`${id}-${name}`}
+            id={tabId(name)}
             type="button"
             role="tab"
             aria-selected={tab === name}
@@ -45,12 +47,14 @@ export function PackageView({ pkg }: { pkg: Package }) {
       <div
         id={`${id}-panel`}
         role="tabpanel"
-        aria-labelledby={`${id}-${tab}`}
+        aria-labelledby={tabId(tab)}
         tabIndex={0}
         className="panel"
       >
         {tab === 'Lesson plan' && <Plan pkg={pkg} />}
         {tab === 'Lessons' && <Lessons pkg={pkg} />}
+        {tab === 'Activities' && <Activities pkg={pkg} />}
+        {tab === 'Learning gaps' && <LearningGaps pkg={pkg} />}
         {tab === 'Assessment' && <Assessment pkg={pkg} />}
         {tab === 'Weak claims' && <WeakClaims pkg={pkg} />}
         {tab === 'Run record' && <RunRecord pkg={pkg} />}
@@ -122,8 +126,39 @@ function Lessons({ pkg }: { pkg: Package }) {
       </dl>
       <h4>Exit ticket</h4>
       <p className="generated">{lesson.exit_ticket}</p>
+      {lesson.homework && <><h4>Homework</h4><p className="generated">{lesson.homework}</p></>}
     </>
   )
+}
+
+function Activities({ pkg }: { pkg: Package }) {
+  const list = pkg.activities.activities
+  if (!list.length) return <p>This chapter has no activities.</p>
+  return list.map((a) => (
+    <details key={a.activity_id} className="workbook">
+      <summary>Period {a.period_number} · {a.title} <span className="aside">{a.duration_minutes} min</span></summary>
+      <p className="generated">{a.student_task}</p>
+      {a.materials_needed.length > 0 && <p><strong>Bring </strong>{a.materials_needed.join(', ')}</p>}
+      <ol>{a.teacher_instructions.map((step, i) => <li key={i}>{step}</li>)}</ol>
+      {a.low_resource_variant && <p><strong>With fewer materials</strong> {a.low_resource_variant}</p>}
+      {a.success_criteria.length > 0 && <p><strong>Look for </strong>{a.success_criteria.join(' ')}</p>}
+    </details>
+  ))
+}
+
+function LearningGaps({ pkg }: { pkg: Package }) {
+  const gaps = pkg.gap_analysis.gaps
+  if (!gaps.length) return <p>No learning gaps were listed for this chapter.</p>
+  return gaps.map((gap) => (
+    <details key={gap.gap_id} className="workbook">
+      <summary>{gap.misconception}</summary>
+      <h4>Ask the class</h4>
+      <p className="generated">{gap.diagnostic_question}</p>
+      <p>{gap.diagnostic_answer}</p>
+      <h4>Try this · {gap.remediation_time_minutes} min</h4>
+      <p className="generated">{gap.remedial_action}</p>
+    </details>
+  ))
 }
 
 function Assessment({ pkg }: { pkg: Package }) {

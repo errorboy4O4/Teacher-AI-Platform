@@ -49,6 +49,21 @@ function stepName(step: Step): string {
   }[step.id]!
 }
 
+function RetryButton({ retryAt, onRetry }: { retryAt: number; onRetry: () => void }) {
+  const [now, setNow] = useState(Date.now)
+  const waiting = retryAt > now
+  useEffect(() => {
+    if (!waiting) return
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [waiting])
+  return (
+    <button type="button" className="button primary" onClick={onRetry} disabled={waiting}>
+      {waiting ? `Retry in ${Math.ceil((retryAt - now) / 1000)}s` : 'Retry this step'}
+    </button>
+  )
+}
+
 export function LiveDemo() {
   const [health, setHealth] = useState<Health | 'loading' | 'unreachable'>('loading')
   const [phase, setPhase] = useState<Phase>({ at: 'choose' })
@@ -194,13 +209,10 @@ export function LiveDemo() {
             <p>{phase.error.message}</p>
             <div className="actions">
               {phase.error.retry && (
-                <button
-                  type="button"
-                  className="button primary"
-                  onClick={() => run(phase.chapter, phase.token, phase.done, phase.left)}
-                >
-                  Retry this step
-                </button>
+                <RetryButton
+                  retryAt={phase.error.retryAt}
+                  onRetry={() => run(phase.chapter, phase.token, phase.done, phase.left)}
+                />
               )}
               <button type="button" className="button" onClick={restart}>Discard this run</button>
             </div>
