@@ -30,7 +30,13 @@ export function App() {
     <>
       <a className="skip" href="#main">Skip to the content</a>
       <header className="site">
-        <a href="#main" className="name">Teacher AI Platform</a>
+        <a href="#main" className="name">
+          <svg width="32" height="28" viewBox="0 0 32 28" fill="none" aria-hidden="true">
+            <path d="M2 4Q9 2 16 7Q23 2 30 4V23Q22 21 16 26Q9 21 2 23Z M16 7V26" stroke="currentColor" strokeWidth="2" />
+            <path d="M6 12L9 15L14 9" stroke="var(--red)" strokeWidth="2" />
+          </svg>
+          Teacher AI Platform
+        </a>
         <nav aria-label="Page">
           <a href="#samples">Samples</a>
           <a href="#how">How it works</a>
@@ -45,7 +51,7 @@ export function App() {
         <Pipeline />
         <section id="live" aria-labelledby="live-title">
           <div className="intro">
-            <h2 id="live-title">Run it on your own chapter</h2>
+            <h2 id="live-title">Plan your next chapter</h2>
             <p>
               This calls a real model on a free plan that allows 20 requests a day. One chapter
               takes about 13, so there is room for roughly one run a day across all visitors. If
@@ -77,26 +83,26 @@ function Hero() {
   return (
     <div className="hero">
       <div className="lead">
-        <h1>Turn a textbook chapter into lessons, with the doubtful sentences marked</h1>
+        <span className="folio">Teacher’s workbook</span>
+        <h1>One chapter.<br />A plan for every <em>period.</em></h1>
         <p>
-          Upload a chapter and get a period-by-period plan, teacher scripts, activities and an
-          assessment with answers. Then the pipeline checks its own work against the chapter, and
-          fails it when too much drifts.
+          Get a lesson plan, board notes, activities and a test with answers.
+          Review the underlined passages against your chapter before you teach.
         </p>
         <div className="actions">
-          <a className="button primary" href="#samples">See two real results</a>
-          <a className="button" href="#live">Run your own chapter</a>
+          <a className="button primary" href="#samples">Explore sample lessons</a>
+          <a className="button" href="#live">Upload a chapter</a>
         </div>
       </div>
       <figure className="sheet">
+        <div className="folio">History <span>Period 02</span></div>
         <h2>{title}</h2>
         <p className="generated">
-          <Marked text={text.slice(0, end).trim()} flags={flags} />
+          <Marked text={(end < 0 ? text : text.slice(0, end)).trim()} flags={flags} />
         </p>
         <figcaption>
-          From the History sample, which failed. Red marks sentences far from the chapter’s
-          wording. Three of these four are harmless. The last is a real catch: the chapter never
-          mentions doctors or teachers.
+          <strong>Margin note</strong> Check the last underline. The chapter never mentions
+          doctors or teachers. Other marks may just be changes in wording.
         </figcaption>
       </figure>
     </div>
@@ -109,7 +115,7 @@ function Samples() {
   return (
     <section id="samples" aria-labelledby="samples-title">
       <div className="intro">
-        <h2 id="samples-title">Two real runs, one pass and one fail</h2>
+        <h2 id="samples-title">Open a sample chapter</h2>
         <p>
           Both are unedited output from <span className="nowrap">{first.model}</span>. A run fails when more than a quarter of its
           checked claims score below 0.35. History failed, and it is published as it came out.

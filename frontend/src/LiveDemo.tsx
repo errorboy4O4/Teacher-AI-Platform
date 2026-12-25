@@ -49,6 +49,31 @@ function stepName(step: Step): string {
   }[step.id]!
 }
 
+// A used-up daily quota can mean hours, which nobody reads in seconds.
+function waitText(ms: number): string {
+  const seconds = Math.ceil(ms / 1000)
+  if (seconds < 120) return `${seconds}s`
+  const minutes = Math.ceil(seconds / 60)
+  if (minutes < 60) return `${minutes} min`
+  const rest = minutes % 60
+  return `${Math.floor(minutes / 60)} h${rest ? ` ${rest} min` : ''}`
+}
+
+function RetryButton({ retryAt, onRetry }: { retryAt: number; onRetry: () => void }) {
+  const [now, setNow] = useState(Date.now)
+  const waiting = retryAt > now
+  useEffect(() => {
+    if (!waiting) return
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [waiting])
+  return (
+    <button type="button" className="button primary" onClick={onRetry} disabled={waiting}>
+      {waiting ? `Retry in ${waitText(retryAt - now)}` : 'Retry this step'}
+    </button>
+  )
+}
+
 export function LiveDemo() {
   const [health, setHealth] = useState<Health | 'loading' | 'unreachable'>('loading')
   const [phase, setPhase] = useState<Phase>({ at: 'choose' })
@@ -194,13 +219,10 @@ export function LiveDemo() {
             <p>{phase.error.message}</p>
             <div className="actions">
               {phase.error.retry && (
-                <button
-                  type="button"
-                  className="button primary"
-                  onClick={() => run(phase.chapter, phase.token, phase.done, phase.left)}
-                >
-                  Retry this step
-                </button>
+                <RetryButton
+                  retryAt={phase.error.retryAt}
+                  onRetry={() => run(phase.chapter, phase.token, phase.done, phase.left)}
+                />
               )}
               <button type="button" className="button" onClick={restart}>Discard this run</button>
             </div>

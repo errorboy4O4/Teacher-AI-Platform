@@ -1,12 +1,15 @@
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("TKP_OFFLINE", "1")          # no network in tests
-os.environ.setdefault("TKP_CACHE_DIR", "/tmp/tkp-test-cache")
-os.environ.setdefault("TKP_OUTPUT_DIR", "/tmp/tkp-test-out")
+# Use the test runner's writable temp location, including on Windows.
+_test_dir = tempfile.TemporaryDirectory(prefix="tkp-tests-")
+os.environ["TKP_CACHE_DIR"] = str(Path(_test_dir.name) / "cache")
+os.environ["TKP_OUTPUT_DIR"] = str(Path(_test_dir.name) / "out")
 # No shared step store in tests, even if a developer's .env names one: set empty
 # before app.config loads .env, which never overrides a variable already set.
 for _name in ("UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN",

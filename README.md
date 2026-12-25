@@ -81,7 +81,7 @@ is what makes the test suite hermetic and lets a reviewer verify the
 architecture in under a minute:
 
 ```bash
-pytest -q          # 162 tests, no network, no key
+pytest -q          # 178 tests, no network, no key
 ```
 
 ---
@@ -222,7 +222,7 @@ enrichment concept split, formula count, prerequisite gaps, misconception count
 
 - renumbers periods contiguously
 - enforces a teacher's `max_periods` cap by merging the tail
-- applies a fixed `period_length_minutes` if one was supplied
+- applies a fixed `period_length_minutes` if one was supplied (the HTTP gateway accepts 15–120 minutes)
 - appends any **core** concept the planner forgot to schedule
 
 Structural invariants are things code enforces better than a model.
@@ -574,8 +574,10 @@ model's daily quota is exhausted mid-run, the client walks
 
 ## Testing
 
+The pull request checks build the web app and exercise both sample chapters in Chrome at 390 and 1280 pixels. The browser test uses simulated API responses for upload errors, rate limits and retries. Run it from `frontend/` with Chrome and Python Playwright installed using `npm ci`, `npm run build` and `python check_workbook.py`.
+
 ```bash
-pytest -q        # 162 tests, hermetic — no network, no API key
+pytest -q        # 178 tests, hermetic — no network, no API key
 ```
 
 | File | Tests | Covers |
@@ -594,7 +596,8 @@ pytest -q        # 162 tests, hermetic — no network, no API key
 | `test_gateway.py` | 18 | Gateway answers only this machine without a token and only bearers with one; CORS limited to localhost; a run starts once; start options bounded; every SSE subscriber gets the whole run; runs and files bounded; no server paths in errors or events |
 | `test_tfidf.py` | 6 | The NumPy TF-IDF used on Vercel equals scikit-learn's numbers and gives both real samples the same verdict |
 | `test_replay_store.py` | 19 | With a shared store a replayed step spends nothing on any instance; a running step is not started twice; failed steps can be retried; without a store the per-instance bound holds; an unreachable store refuses old tokens and lets fresh ones run |
-| **Total** | **162** | |
+| `test_reliability.py` | 16 | Concurrent and interrupted uploads, validation failures, replay contention, JSON replies the parser must accept, and retrieval budgets |
+| **Total** | **178** | |
 
 ---
 
@@ -669,13 +672,13 @@ parse routing for PDF/DOCX/PPTX/TXT/MD · structure-aware chunking with section
 anchors · blended TF-IDF + BM25 retrieval (dense vectors optional via API) · citation traceability on every generated
 artifact · Pydantic-schema-constrained generation with a bounded self-repair
 loop · a calibrated topical grounding check (similarity, not entailment) with pedagogy
-carve-out · 25 deterministic
+carve-out · 26 deterministic
 cross-artifact rule checks · SSE progress streaming with weighted monotonic
 progress · concurrent per-period generation · disk response cache · retry with
 jittered backoff · **model fallback chain across providers/quota pools** ·
 embedding retry with graceful degradation to local scoring · per-stage
 token/cost accounting · JSON + 3 rendered PDFs ·
-Vercel demo page + FastAPI + CLI on the same stages · 162 hermetic tests.
+Vercel demo page + FastAPI + CLI on the same stages · 178 hermetic tests.
 
 ### Deliberately not built
 
@@ -789,5 +792,5 @@ vercel.json                 Vercel build and function settings, see DEPLOY.md
 scripts/generate_samples.py
 scripts/build_demo_pdfs.py  renders the sample PDFs the demo page links to
 samples/                    committed sample packages
-tests/                      162 hermetic tests + STEM, humanities & PDF fixtures
+tests/                      178 hermetic tests + STEM, humanities & PDF fixtures
 ```
