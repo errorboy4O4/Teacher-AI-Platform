@@ -1,7 +1,7 @@
 name: Quality
 on:
   push:
-    branches: [main, 'qa/**']
+    branches: [main]
   pull_request:
     branches: [main]
 permissions:
@@ -39,3 +39,5 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run build
+      - run: python -m pip install playwright==1.55.0
+      - run: python check_workbook.py
