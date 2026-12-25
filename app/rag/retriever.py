@@ -46,9 +46,15 @@ class Retriever:
             header = f"[{c.chunk_id}] section={c.section_title!r} page={c.page}"
             body = c.text.strip()
             block = f"{header}\n{body}"
-            if used + len(block) > max_chars and parts:
+            remaining = max_chars - used - (2 if parts else 0)
+            if remaining <= len(header) + 1:
                 break
-            used += len(block)
+            if len(block) > remaining:
+                if parts:
+                    break
+                body = body[:remaining - len(header) - 1]
+                block = f"{header}\n{body}"
+            used += len(block) + (2 if parts else 0)
             parts.append(block)
             cites.append(
                 Citation(
@@ -57,11 +63,20 @@ class Retriever:
                     section_id=c.section_id,
                     section_title=c.section_title,
                     page=c.page,
-                    quote=c.snippet(),
+                    quote=" ".join(body.split())[:240],
                     relevance=round(h.score, 4),
                 )
             )
         return "\n\n".join(parts), cites
+
+    def source_citations(self) -> list[Citation]:
+        """Stage 3 consumes every chunk across its extraction windows."""
+        return [
+            Citation(citation_id=f"cite{i:02d}", chunk_id=c.chunk_id,
+                     section_id=c.section_id, section_title=c.section_title,
+                     page=c.page, quote=c.snippet(160), relevance=1.0)
+            for i, c in enumerate(self.chunks, start=1)
+        ]
 
     def whole_document_context(self, max_chars: int = 24000) -> tuple[str, list[Citation]]:
         """Ordered full-text view, used by the classification/extraction stages
@@ -71,6 +86,7 @@ class Retriever:
         used = 0
         for i, c in enumerate(self.chunks, start=1):
             block = f"[{c.chunk_id}] section={c.section_title!r} page={c.page}\n{c.text.strip()}"
+            used += 2 if parts else 0
             if used + len(block) > max_chars:
                 break
             used += len(block)

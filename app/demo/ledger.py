@@ -98,10 +98,12 @@ class UpstashStore:
 
 def from_env() -> UpstashStore | None:
     """The configured store, or None. The Marketplace integration uses the KV_ names."""
-    url = os.getenv("UPSTASH_REDIS_REST_URL", "").strip() or os.getenv("KV_REST_API_URL", "").strip()
-    token = (os.getenv("UPSTASH_REDIS_REST_TOKEN", "").strip()
-             or os.getenv("KV_REST_API_TOKEN", "").strip())
-    return UpstashStore(url, token) if url and token else None
+    for prefix in ("UPSTASH_REDIS_REST_", "KV_REST_API_"):
+        url = os.getenv(prefix + "URL", "").strip()
+        token = os.getenv(prefix + "TOKEN", "").strip()
+        if url and token:
+            return UpstashStore(url, token)
+    return None
 
 
 def step_key(run_id: str, step: str) -> str:
@@ -123,7 +125,6 @@ async def begin(store: Store | None, run_id: str, step: str, *, token_age: float
     try:
         if await store.claim(key, RUNNING_TTL):
             return Claim("go", key)
-        value = await store.get(key)
     except StoreError as exc:
         if token_age <= FRESH_TOKEN_SECONDS:
             log.error("replay store unavailable (%s): step %s of run %s runs with "
@@ -131,6 +132,12 @@ async def begin(store: Store | None, run_id: str, step: str, *, token_age: float
             return Claim("go")
         log.error("replay store unavailable (%s): refusing a %.0f s old token for step %s",
                   exc, token_age, step)
+        return Claim("unavailable")
+    # A rejected claim is proof another worker owns or finished this step.
+    # A failed lookup must never authorize a second spend.
+    try:
+        value = await store.get(key)
+    except StoreError:
         return Claim("unavailable")
     if value is None or value == RUNNING:  # None: released between the two calls
         return Claim("running")

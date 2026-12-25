@@ -108,7 +108,7 @@ async def run(state: PipelineState, bus: ProgressBus,
     contents: list[PeriodContent] = list(state.classroom_content)
     for period, res in zip(periods, results):
         if isinstance(res, Exception):
-            msg = f"period {period.period_number} content generation failed: {res}"
+            msg = f"period {period.period_number} content generation failed ({res.__class__.__name__})"
             log.error(msg)
             state.errors.append(msg)
             bus.log(msg)
@@ -119,6 +119,8 @@ async def run(state: PipelineState, bus: ProgressBus,
         bus.tick(len(contents) / max(1, plan.period_count),
                  f"period {number} materials ready")
 
+    if periods and all(isinstance(result, Exception) for result in results):
+        raise RuntimeError("No lessons generated for the requested periods.")
     contents.sort(key=lambda c: c.period_number)
     state.classroom_content = contents
     bus.end(STAGE, f"{len(contents)}/{plan.period_count} periods generated",

@@ -122,6 +122,8 @@ def _remove(path: str) -> None:
 def _forget(run_id: str) -> None:
     """Drop a run and the files it left: its upload and its output folder."""
     entry = RUNS.pop(run_id)
+    if not entry["bus"].closed:
+        entry["bus"].done("Upload expired. Please upload the chapter again.")
     _remove(entry["path"])
     state = entry.get("state")
     if state is not None and state.artifacts.get("package_json"):
@@ -155,7 +157,6 @@ async def upload(file: UploadFile = File(...)) -> dict[str, str]:
     if suffix not in SUPPORTED:
         raise HTTPException(415, f"Unsupported file type {suffix!r}. "
                                  f"Supported: {sorted(SUPPORTED)}")
-    _make_room()
     run_id = uuid.uuid4().hex[:12]
     dest = UPLOAD_DIR / f"{run_id}{suffix}"
     written = 0
@@ -165,10 +166,16 @@ async def upload(file: UploadFile = File(...)) -> dict[str, str]:
                 written += len(block)
                 check_upload_size(written)
                 fh.write(block)
+        # Keep admission and insertion on the same event-loop turn.
+        _make_room()
     except UploadTooLarge:
-        dest.unlink(missing_ok=True)
+        _remove(str(dest))
         raise HTTPException(413, f"File too large: the limit is {settings.max_upload_mb} MB. "
                                  "Please upload a single chapter.") from None
+    except BaseException:
+        # Also handle cancellation while awaiting file.read().
+        _remove(str(dest))
+        raise
     name = Path((file.filename or "").replace("\\", "/")).name[:120] or dest.name
     RUNS[run_id] = {
         "status": "uploaded", "path": str(dest),

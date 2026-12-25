@@ -42,8 +42,8 @@ def run_rule_checks(state: PipelineState, report: ValidationReport) -> None:
                    f"{len(uncovered)} core concept(s) not scheduled in any period: "
                    f"{', '.join(uncovered[:5])}")
 
-    objectives = {o.lower().strip() for o in kb.learning_objectives}
-    planned_obj = {o.lower().strip() for p in plan.periods for o in p.objectives}
+    objectives = {o.lower().strip() for o in kb.learning_objectives if o.strip()}
+    planned_obj = {o.lower().strip() for p in plan.periods for o in p.objectives if o.strip()}
     if objectives:
         hit = sum(1 for o in objectives
                   if any(o[:40] in po or po[:40] in o for po in planned_obj))
@@ -107,8 +107,17 @@ def run_rule_checks(state: PipelineState, report: ValidationReport) -> None:
             report.add("marks_total", "error",
                        f"total_marks={a.total_marks} but items sum to {total}.")
         for item in a.items:
+            if not item.question.strip() or item.marks <= 0:
+                report.add("graded_item", "error",
+                           "Graded items need a question and positive marks.", item.item_id)
+            key = item.answer_key.strip().upper().rstrip(".)")
+            if (item.item_type == "mcq" and len(key) == 1 and "A" <= key <= "Z"
+                    and ord(key) - ord("A") >= len(item.options)
+                    and key not in {option.strip().upper() for option in item.options}):
+                report.add("answer_key", "error",
+                           "MCQ key refers to a missing option.", item.item_id)
             if item.item_type == "mcq" and len(item.options) < 3:
-                report.add("mcq_options", "warning",
+                report.add("mcq_options", "error",
                            f"MCQ {item.item_id} has {len(item.options)} options.",
                            item.item_id)
             if item.item_type == "numerical" and not item.solution_steps:

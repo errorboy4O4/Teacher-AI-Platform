@@ -44,23 +44,20 @@ def extract_json(raw: str) -> dict[str, Any]:
     if not raw:
         raise ValueError("empty response")
 
-    match = _FENCE.search(raw)
-    if match:
-        raw = match.group(1).strip()
-
-    # Remove surrounding explanation and isolate the JSON object.
-    start = raw.find("{")
-    end = raw.rfind("}")
-
-    if start != -1 and end > start:
-        raw = raw[start:end + 1]
-
-    # First try strict parsing.
+    # A valid lesson may itself contain a fenced JSON code example.
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError:
-        # Repair missing commas, incomplete quoting, etc.
-        parsed = json.loads(repair_json(raw))
+        match = _FENCE.search(raw)
+        if match:
+            raw = match.group(1).strip()
+        start, end = raw.find("{"), raw.rfind("}")
+        if start != -1 and end > start:
+            raw = raw[start:end + 1]
+        try:
+            parsed = json.loads(raw)
+        except json.JSONDecodeError:
+            parsed = json.loads(repair_json(raw))
 
     # Some providers return JSON encoded inside a string.
     if isinstance(parsed, str):

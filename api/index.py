@@ -71,7 +71,8 @@ async def _api_error(_: Request, exc: ApiError) -> JSONResponse:
 
 @app.exception_handler(g.LimitHit)
 async def _limit_hit(_: Request, exc: g.LimitHit) -> JSONResponse:
-    return JSONResponse({"error": {"code": exc.code, "message": str(exc), "retry": False}},
+    return JSONResponse({"error": {"code": exc.code, "message": str(exc),
+                                   "retry": exc.code == "rate_limited"}},
                         429, {"Retry-After": str(exc.retry_after)})
 
 

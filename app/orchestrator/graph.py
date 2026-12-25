@@ -91,6 +91,9 @@ async def _run_stage(
         reason = describe_failure(exc)
         bus.error(name, f"{name} failed: {reason}")
         state.errors.append(f"{name}: {reason}")
+        if name == "validation":
+            state.validation.add("stage_failure", "error",
+                                 "Validation could not finish. Review before classroom use.")
         if critical:
             raise PipelineAborted(f"critical stage {name!r} failed: {reason}") from exc
     finally:

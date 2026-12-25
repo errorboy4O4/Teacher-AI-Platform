@@ -81,7 +81,7 @@ is what makes the test suite hermetic and lets a reviewer verify the
 architecture in under a minute:
 
 ```bash
-pytest -q          # 162 tests, no network, no key
+pytest -q          # 172 tests, no network, no key
 ```
 
 ---
@@ -575,7 +575,7 @@ model's daily quota is exhausted mid-run, the client walks
 ## Testing
 
 ```bash
-pytest -q        # 162 tests, hermetic — no network, no API key
+pytest -q        # 172 tests, hermetic — no network, no API key
 ```
 
 | File | Tests | Covers |
@@ -594,7 +594,8 @@ pytest -q        # 162 tests, hermetic — no network, no API key
 | `test_gateway.py` | 18 | Gateway answers only this machine without a token and only bearers with one; CORS limited to localhost; a run starts once; start options bounded; every SSE subscriber gets the whole run; runs and files bounded; no server paths in errors or events |
 | `test_tfidf.py` | 6 | The NumPy TF-IDF used on Vercel equals scikit-learn's numbers and gives both real samples the same verdict |
 | `test_replay_store.py` | 19 | With a shared store a replayed step spends nothing on any instance; a running step is not started twice; failed steps can be retried; without a store the per-instance bound holds; an unreachable store refuses old tokens and lets fresh ones run |
-| **Total** | **162** | |
+| test_reliability.py | 10 | Concurrent and interrupted uploads, validation failures, replay contention, JSON examples and retrieval budgets |
+| **Total** | **172** | |
 
 ---
 
@@ -669,13 +670,13 @@ parse routing for PDF/DOCX/PPTX/TXT/MD · structure-aware chunking with section
 anchors · blended TF-IDF + BM25 retrieval (dense vectors optional via API) · citation traceability on every generated
 artifact · Pydantic-schema-constrained generation with a bounded self-repair
 loop · a calibrated topical grounding check (similarity, not entailment) with pedagogy
-carve-out · 25 deterministic
+carve-out · 26 deterministic
 cross-artifact rule checks · SSE progress streaming with weighted monotonic
 progress · concurrent per-period generation · disk response cache · retry with
 jittered backoff · **model fallback chain across providers/quota pools** ·
 embedding retry with graceful degradation to local scoring · per-stage
 token/cost accounting · JSON + 3 rendered PDFs ·
-Vercel demo page + FastAPI + CLI on the same stages · 162 hermetic tests.
+Vercel demo page + FastAPI + CLI on the same stages · 172 hermetic tests.
 
 ### Deliberately not built
 
@@ -789,5 +790,5 @@ vercel.json                 Vercel build and function settings, see DEPLOY.md
 scripts/generate_samples.py
 scripts/build_demo_pdfs.py  renders the sample PDFs the demo page links to
 samples/                    committed sample packages
-tests/                      162 hermetic tests + STEM, humanities & PDF fixtures
+tests/                      172 hermetic tests + STEM, humanities & PDF fixtures
 ```

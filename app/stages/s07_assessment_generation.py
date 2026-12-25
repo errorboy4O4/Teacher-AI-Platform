@@ -122,7 +122,7 @@ async def run(state: PipelineState, bus: ProgressBus) -> None:
 
     assessment = Assessment()
     if isinstance(summative, Exception):
-        message = f"summative assessment failed: {summative}"
+        message = f"summative assessment failed ({summative.__class__.__name__})"
         state.errors.append(message)
         log.error(message)
         assessment = Assessment(
@@ -136,7 +136,7 @@ async def run(state: PipelineState, bus: ProgressBus) -> None:
     bus.tick(0.6, "graded paper ready")
 
     if isinstance(formative, Exception):
-        state.errors.append(f"formative assessment failed: {formative}")
+        state.errors.append(f"formative assessment failed ({formative.__class__.__name__})")
         log.error("formative assessment failed: %s", formative)
     else:
         assessment.formative_items = formative.formative_items or formative.items

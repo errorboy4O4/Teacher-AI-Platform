@@ -57,8 +57,12 @@ async def run(state: PipelineState, bus: ProgressBus) -> None:
         corpus = [c.text for c in state.retriever.chunks] + \
                  state.knowledge.grounding_corpus()
         embedder = state.retriever.embedder
+        claims = _collect_claims(state)
+        bus.tick(0.55, f"scoring {len(claims)} generated statements")
+
         try:
             checker = TopicalGroundingChecker(embedder, corpus)
+            result = checker.check(claims)
         except Exception as exc:  # noqa: BLE001
             # API embedder exhausted (429) or down - degrade to local TF-IDF so
             # the run still completes with a grounding signal instead of dying.
@@ -68,10 +72,7 @@ async def run(state: PipelineState, bus: ProgressBus) -> None:
                        "API embedder unavailable; scored with the local TF-IDF "
                        "embedder instead (lexical, weaker on paraphrase).")
             checker = TopicalGroundingChecker(LocalTfidfEmbedder(), corpus)
-        claims = _collect_claims(state)
-        bus.tick(0.55, f"scoring {len(claims)} generated statements")
-
-        result = checker.check(claims)
+            result = checker.check(claims)
         report.topical_grounding_score = round(result.score, 4)
         report.coverage["claims_checked"] = float(result.checked)
         report.coverage["claims_exempted_as_pedagogy"] = float(result.exempted)

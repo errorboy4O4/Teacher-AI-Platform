@@ -119,8 +119,7 @@ SOURCE CONTEXT:
 
     # Record which chunks grounded the knowledge base, for the citation map.
     if state.retriever:
-        _, cites = state.retriever.whole_document_context(max_chars=4000)
-        state.cite("knowledge", cites)
+        state.cite("knowledge", state.retriever.source_citations())
 
     state.knowledge = kb
     log.info("knowledge base: %d concepts, %d definitions, %d formulae, "
