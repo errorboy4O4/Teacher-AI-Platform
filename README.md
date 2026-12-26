@@ -81,7 +81,7 @@ is what makes the test suite hermetic and lets a reviewer verify the
 architecture in under a minute:
 
 ```bash
-pytest -q          # 178 tests, no network, no key
+pytest -q          # 187 tests, no network, no key
 ```
 
 ---
@@ -577,7 +577,7 @@ model's daily quota is exhausted mid-run, the client walks
 The pull request checks build the web app and exercise both sample chapters in Chrome at 390 and 1280 pixels. The browser test uses simulated API responses for upload errors, rate limits and retries. Run it from `frontend/` with Chrome and Python Playwright installed using `npm ci`, `npm run build` and `python check_workbook.py`.
 
 ```bash
-pytest -q        # 178 tests, hermetic — no network, no API key
+pytest -q        # 187 tests, hermetic — no network, no API key
 ```
 
 | File | Tests | Covers |
@@ -588,6 +588,7 @@ pytest -q        # 178 tests, hermetic — no network, no API key
 | `test_manifest.py` | 5 | Totals on disk match the run; cost covers one run only; no USD figure without a configured price; the manifest names the models that answered |
 | `test_llm_client.py` | 8 | Mock and real caches never mix; bad keys fail fast; strong tier calls the strong model; fallbacks are attributed |
 | `test_pipeline.py` | 11 | All ten stages produce output; package round-trips its schema; teacher constraints honoured; activities fit their periods; marks add up; manifest timings; PDFs render; **progress monotonic to 100** |
+| `test_pdf_render.py` | 9 | No markup is printed in any PDF; checkpoint questions print in full; timetable text stays inside its cells; `<` and `&` in the content print as text; the committed sample PDFs match the renderer |
 | `test_limits.py` | 4 | Size cap (helper and API 413, nothing left on disk); word cap trips before any LLM call |
 | `test_office_guard.py` | 8 | DOCX and PPTX zip bombs (too many words, too much XML, too many paragraphs) refused in seconds, before parsing; ordinary Office files still parse; the demo quotes one length limit |
 | `test_text_encoding.py` | 16 | UTF-8, UTF-16, UTF-32 and Windows-1252 text read correctly, with or without a byte-order mark; binary or mixed-encoding files refused, so no replacement characters reach the model |
@@ -597,7 +598,7 @@ pytest -q        # 178 tests, hermetic — no network, no API key
 | `test_tfidf.py` | 6 | The NumPy TF-IDF used on Vercel equals scikit-learn's numbers and gives both real samples the same verdict |
 | `test_replay_store.py` | 19 | With a shared store a replayed step spends nothing on any instance; a running step is not started twice; failed steps can be retried; without a store the per-instance bound holds; an unreachable store refuses old tokens and lets fresh ones run |
 | `test_reliability.py` | 16 | Concurrent and interrupted uploads, validation failures, replay contention, JSON replies the parser must accept, and retrieval budgets |
-| **Total** | **178** | |
+| **Total** | **187** | |
 
 ---
 
@@ -678,7 +679,7 @@ progress · concurrent per-period generation · disk response cache · retry wit
 jittered backoff · **model fallback chain across providers/quota pools** ·
 embedding retry with graceful degradation to local scoring · per-stage
 token/cost accounting · JSON + 3 rendered PDFs ·
-Vercel demo page + FastAPI + CLI on the same stages · 178 hermetic tests.
+Vercel demo page + FastAPI + CLI on the same stages · 187 hermetic tests.
 
 ### Deliberately not built
 
@@ -792,5 +793,5 @@ vercel.json                 Vercel build and function settings, see DEPLOY.md
 scripts/generate_samples.py
 scripts/build_demo_pdfs.py  renders the sample PDFs the demo page links to
 samples/                    committed sample packages
-tests/                      178 hermetic tests + STEM, humanities & PDF fixtures
+tests/                      187 hermetic tests + STEM, humanities & PDF fixtures
 ```

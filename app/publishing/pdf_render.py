@@ -42,6 +42,9 @@ def _styles() -> dict[str, ParagraphStyle]:
         "mono": ParagraphStyle("m", parent=base["BodyText"], fontName="Courier",
                                fontSize=8.6, leading=12,
                                backColor=colors.HexColor("#f4f6f8")),
+        "cell": ParagraphStyle("c", parent=base["Normal"], fontSize=8.4, leading=10.5),
+        "cell_head": ParagraphStyle("ch", parent=base["Normal"], fontSize=8.4,
+                                    leading=10.5, textColor=colors.white),
         "note": ParagraphStyle("n", parent=base["BodyText"], fontSize=9,
                                textColor=MUTED, leading=12),
     }
@@ -54,8 +57,14 @@ def _esc(text: Any) -> str:
 
 
 def _bullets(items: list[str], st: dict, style: str = "body") -> ListFlowable:
+    """Bullets of plain text. Everything is escaped, so nothing in it can be markup."""
+    return _markup_bullets([_esc(i) for i in items or []], st, style)
+
+
+def _markup_bullets(items: list[str], st: dict, style: str = "body") -> ListFlowable:
+    """Bullets that carry our own <b>/<br/>. The caller escapes the content inside."""
     return ListFlowable(
-        [ListItem(Paragraph(_esc(i), st[style]), leftIndent=10) for i in items or ["-"]],
+        [ListItem(Paragraph(i, st[style]), leftIndent=10) for i in items or ["-"]],
         bulletType="bullet", start="•", leftIndent=12,
     )
 
@@ -87,16 +96,17 @@ def lesson_plan_pdf(pkg: TeacherKnowledgePackage, path: Path) -> Path:
     story = _header(pkg, st, "Lesson Plan")
     plan = pkg.teaching_plan
 
-    rows = [["#", "Period", "Min", "Bloom", "Concepts"]] + [
-        [str(p.period_number), p.title, str(p.duration_minutes), p.bloom_focus,
-         ", ".join(p.concepts_covered)[:60]]
+    # ReportLab never wraps a plain string in a cell; a Paragraph wraps to the column.
+    rows = [[Paragraph(h, st["cell_head"])
+             for h in ("#", "Period", "Min", "Bloom", "Concepts")]] + [
+        [Paragraph(_esc(value), st["cell"])
+         for value in (p.period_number, p.title, p.duration_minutes, p.bloom_focus,
+                       ", ".join(p.concepts_covered))]
         for p in plan.periods
     ]
     tbl = Table(rows, colWidths=[10 * mm, 52 * mm, 14 * mm, 22 * mm, 76 * mm])
     tbl.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), ACCENT),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTSIZE", (0, 0), (-1, -1), 8.4),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#c9d2dc")),
         ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f6f8fa")]),
@@ -172,7 +182,7 @@ def teacher_guide_pdf(pkg: TeacherKnowledgePackage, path: Path) -> Path:
 
         if content.checkpoint_questions:
             story.append(Paragraph("Checkpoint questions", st["h2"]))
-            story.append(_bullets(
+            story.append(_markup_bullets(
                 [f"<b>{_esc(q.question)}</b><br/>Expected: {_esc(q.expected_answer)}"
                  + (f"<br/><i>If they struggle:</i> {_esc(q.if_students_struggle)}"
                     if q.if_students_struggle else "")
